@@ -4,11 +4,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ReactorLab // Цифровой двойник ВВЭР-1200</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%230284C7%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%274%27 fill=%27white%27/%3E%3C/svg%3E">
+  <title>ReactorLab — Атомная инженерия и живые цифровые двойники</title>
+  <link rel="icon" type="image/png" href="img/reactorlab_avatar.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="controls_panel.css">
     <link rel="stylesheet" href="containment_view.css">
     <link rel="stylesheet" href="hub_view.css">
+    <link rel="stylesheet" href="stories_view.css">
 </head>
 
 <body>
@@ -37,18 +38,61 @@
       <div class="header-left">
         <div class="brand-block" id="brandHome" role="button" tabindex="0" title="Вернуться на главную страницу ReactorLab">
           <div class="atom-logo" title="ReactorLab // Инженерная платформа">
-            <svg width="22" height="22" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <ellipse cx="18" cy="18" rx="14.5" ry="5.2" stroke="#0284C7" stroke-width="1.5" />
-              <ellipse cx="18" cy="18" rx="14.5" ry="5.2" transform="rotate(60 18 18)" stroke="#0284C7" stroke-width="1.5" />
-              <ellipse cx="18" cy="18" rx="14.5" ry="5.2" transform="rotate(120 18 18)" stroke="#0284C7" stroke-width="1.5" />
-              <circle cx="18" cy="18" r="3.2" fill="#0F172A" />
-            </svg>
+            <img class="atom-logo-img" src="img/reactorlab_avatar.png" width="40" height="40" alt="ReactorLab" decoding="async">
           </div>
           <div>
             <div class="brand-title">ReactorLab</div>
             <div class="brand-sub">Инженерная платформа</div>
           </div>
         </div>
+
+        <!-- НАВИГАЦИЯ ГЛАВНОЙ СТРАНИЦЫ (ВИДНА ТОЛЬКО НА #hub) -->
+        <nav class="hub-top-nav" id="hubTopNav" aria-label="Навигация по платформе">
+          <ul class="hub-top-list">
+            <li class="hub-top-item">
+              <button type="button" class="hub-top-trigger" aria-expanded="false" aria-controls="hubMenuDirections" popovertarget="hubMenuDirections">
+                Направления <span class="hub-caret" aria-hidden="true">▾</span>
+              </button>
+              <ul id="hubMenuDirections" class="hub-top-dropdown" popover="auto">
+                <li><a class="hub-drop-link" href="#hub/fission">Ядерная энергетика <span class="hub-drop-hint">и типы реакторов</span></a></li>
+                <li><a class="hub-drop-link" href="#hub/fusion">Термоядерный синтез</a></li>
+                <li><a class="hub-drop-link" href="#hub/accelerator">Ускорительная физика и мегасайенс</a></li>
+                <li><a class="hub-drop-link" href="#hub/medicine">Ядерная медицина и изотопы</a></li>
+              </ul>
+            </li>
+            <li class="hub-top-item">
+              <button type="button" class="hub-top-trigger" aria-expanded="false" aria-controls="hubMenuHistory" popovertarget="hubMenuHistory">
+                История <span class="hub-caret" aria-hidden="true">▾</span>
+              </button>
+              <ul id="hubMenuHistory" class="hub-top-dropdown" popover="auto">
+                <li><a class="hub-drop-link" href="#hub/history">История атома <span class="hub-drop-hint">наука и строение ядра</span></a></li>
+                <li><a class="hub-drop-link" href="#hub/peaceful-atom">История мирного атома <span class="hub-drop-hint">АЭС, флот, медицина</span></a></li>
+              </ul>
+            </li>
+            <li class="hub-top-item">
+              <button type="button" class="hub-top-trigger" aria-expanded="false" aria-controls="hubMenuLearn" popovertarget="hubMenuLearn">
+                Обучение <span class="hub-caret" aria-hidden="true">▾</span>
+              </button>
+              <ul id="hubMenuLearn" class="hub-top-dropdown" popover="auto">
+                <li><a class="hub-drop-link" href="#hub/basics">Атомная энергетика простыми словами</a></li>
+                <li><a class="hub-drop-link" href="#hub/why-nuclear">Почему атом развивается сейчас</a></li>
+                <li><a class="hub-drop-link" href="#hub/universities">Профильные вузы мира</a></li>
+                <li><button type="button" class="hub-drop-link" data-hub-theory="sources">Инженерный базис и источники</button></li>
+              </ul>
+            </li>
+            <li class="hub-top-item">
+              <button type="button" class="hub-top-trigger" aria-expanded="false" aria-controls="hubMenuModules" popovertarget="hubMenuModules">
+                Установки <span class="hub-caret" aria-hidden="true">▾</span>
+              </button>
+              <ul id="hubMenuModules" class="hub-top-dropdown" popover="auto">
+                <li><a class="hub-drop-link" href="#systems">Энергоблок ВВЭР-1200 <span class="hub-drop-hint">Живой цифровой двойник</span></a></li>
+                <li><a class="hub-drop-link" href="#reactor">О реакторе ВВЭР-1200 <span class="hub-drop-hint">Паспорт и характеристики</span></a></li>
+                <li><span class="hub-drop-soon">БН-800 / БН-1200 · в разработке</span></li>
+                <li><span class="hub-drop-soon">Токамак КТМ · в разработке</span></li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
 
         <!-- ПЕРЕКЛЮЧАТЕЛИ РЕЖИМОВ МОДУЛЯ В-491 В ШАПКЕ (СКРЫТЫ НА ГЛАВНОЙ) -->
         <nav class="mode-tabs" id="modeTabsNav" aria-label="Режимы симулятора" style="display: none;">
@@ -64,6 +108,9 @@
             </button>
             <button class="view-tab" data-view="3d" id="tab3D">
               <span class="tab-code">[3D МОДЕЛЬ]</span>
+            </button>
+            <button class="view-tab" data-view="reactor" id="tabReactor">
+              <span class="tab-code">[О РЕАКТОРЕ]</span>
             </button>
           </div>
         </nav>
@@ -107,6 +154,11 @@
         <div class="kpi-secondary">
           <b id="kpiFreq">50.00 Гц</b> • P₂: <b id="kpiP2">7.00 МПа</b>
         </div>
+      </div>
+
+      <!-- СПРАВА НА ГЛАВНОЙ: ОБРАТНАЯ СВЯЗЬ -->
+      <div class="hub-top-right" id="hubTopRight">
+        <button type="button" class="hub-top-feedback-btn" data-hub-feedback title="Написать об опечатке, неточности в цифрах или сбое интерфейса">Нашли ошибку?</button>
       </div>
 
       <!-- СПРАВА: СЦЕНАРИЙ, СКОРОСТЬ ВРЕМЕНИ, ТАЙМСКИП, ЗВУК -->
@@ -319,6 +371,9 @@
         </div>
       </section>
 
+      <!-- ЭКРАН [О РЕАКТОРЕ]: ПАСПОРТ ЭНЕРГОБЛОКА ВВЭР-1200 (В-491) (наполняется reactor_passport.js) -->
+      <section class="reactor-screen" id="reactorScreen" aria-label="Паспорт реактора ВВЭР-1200 (В-491)"></section>
+
   </div>
 
   <!-- ПОЛНОЭКРАННОЕ МОДАЛЬНОЕ ОКНО [ИНЖЕНЕРНЫЙ БАЗИС] (#theory) -->
@@ -351,7 +406,10 @@
   <script src="main.js"></script>
   <script src="controls_panel.js"></script>
   <script src="containment_view.js"></script>
+  <script src="stories_view.js"></script>
+  <script src="intro_rooms.js"></script>
   <script src="hub_view.js"></script>
+  <script src="reactor_passport.js"></script>
 </body>
 
 </html>

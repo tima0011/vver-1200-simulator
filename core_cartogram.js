@@ -367,19 +367,29 @@ function getCladStatusColor(assembly) {
   return assembly.cladTempC > 350 ? '#D97706' : '#16A34A';
 }
 
-// Слой «Органы СУЗ»: цвет кассеты — принадлежность к группе ОР СУЗ (Slate Light)
-// Карточка уровня 1 на холсте: белая заливка, рамка #C4C4C4 и мягкая тень (как box-shadow в CSS)
+// Общий градиент фона Arctic Harbor (25% баланс, совпадает с CSS --bg-gradient)
+function fillLightSkyBackdrop(context, w, h) {
+  const grad = context.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#E9EFF4');
+  grad.addColorStop(0.52, '#DFE8EF');
+  grad.addColorStop(1, '#D5E0E8');
+  context.fillStyle = grad;
+  context.fillRect(0, 0, w, h);
+}
+
+// Слой «Органы СУЗ»: цвет кассеты — принадлежность к группе ОР СУЗ
+// Карточка уровня 1 на холсте: белая заливка, рамка #A9BDC9 и мягкая тень
 function drawSurfaceCard(context, x, y, w, h, fill) {
   context.save();
-  context.shadowColor = 'rgba(15, 23, 42, 0.10)';
-  context.shadowBlur = 4;
-  context.shadowOffsetY = 1;
+  context.shadowColor = 'rgba(8, 19, 31, 0.11)';
+  context.shadowBlur = 6;
+  context.shadowOffsetY = 2;
   context.fillStyle = fill;
   context.beginPath();
   context.roundRect(x, y, w, h, 8);
   context.fill();
   context.restore();
-  context.strokeStyle = '#C4C4C4';
+  context.strokeStyle = '#A9BDC9';
   context.lineWidth = 1.2;
   context.beginPath();
   context.roundRect(x, y, w, h, 8);
@@ -492,45 +502,52 @@ function toggleCoreYearLabels() {
 
 // Подписи паспорта ТВС: общие для холста и скрытого DOM-дубля
 function getAssemblyPassport(a, rodState) {
+  const s = (typeof sim !== 'undefined') ? sim : (typeof window !== 'undefined' ? window.sim : null);
+  const p1 = s && typeof s.primaryPressureMPa === 'number' ? s.primaryPressureMPa : 16.20;
+  const tSat = (typeof calcSaturationTempC === 'function')
+    ? calcSaturationTempC(p1)
+    : ((typeof window !== 'undefined' && typeof window.calcSaturationTempC === 'function') ? window.calcSaturationTempC(p1) : 348.36);
+  const subcoolFA = Math.max(0, tSat - a.outletTemp);
+  const subcoolCol = subcoolFA < 7 ? '#DC2626' : (subcoolFA < 12 ? '#D97706' : '#16A34A');
+
   const kq = a.currentKq;
   const bankText = a.bank
     ? (a.bank === WORKING_BANK ? '№12 (рабочая, АРМ)' : `№${a.bank} (аварийная защита)`)
     : 'нет ОР СУЗ в этой ТВС';
-  const posText = a.bank
-    ? `${rodState.heightCm.toFixed(0)} см (${rodState.heightPct.toFixed(1)} %)`
-    : '—';
   return {
     badge: a.bank ? (a.bank === WORKING_BANK ? 'РАБОЧАЯ ГРУППА №12' : `ГРУППА АЗ №${a.bank}`) : 'БЕЗ ОР СУЗ',
     sections: [
       {
         title: 'Положение и загрузка',
         rows: [
-          { k: 'Тип ТВС, год работы', v: `${a.fuelType}, ${a.campaignYear}-й год` },
-          { k: 'Выгорание', v: `${a.burnupMWd.toFixed(1)} МВт·сут/кгU` },
-          { k: 'Ячейка решётки', v: `ряд ${String(a.coordLabel).split(' (')[0]}` },
-          { k: 'Расстояние от оси зоны', v: `${(a.dist * 236).toFixed(0)} мм` }
+          { k: 'Тип ТВС, год работы', v: `${a.fuelType}, ${a.campaignYear}-й год`, prose: true },
+          { k: 'Обогащение по ²³⁵U', v: a.enrichment.toFixed(2), u: '%' },
+          { k: 'Выгорание', v: a.burnupMWd.toFixed(1), u: 'МВт·сут/кгU' },
+          { k: 'Ячейка решётки', v: `ряд ${String(a.rowNumber).padStart(2, '0')}, поз. ${String(a.colInRow).padStart(2, '0')}`, prose: true },
+          { k: 'Расстояние от оси зоны', v: (a.dist * 236).toFixed(0), u: 'мм' }
         ]
       },
       {
         title: 'ОР СУЗ (привод ШЭМ-3)',
         rows: [
-          { k: 'Группа', v: bankText },
-          { k: 'Положение Н от низа зоны', v: posText }
+          { k: 'Группа', v: bankText, prose: true },
+          { k: 'Положение Н от низа', v: a.bank ? rodState.heightCm.toFixed(0) : '—', u: a.bank ? `см (${rodState.heightPct.toFixed(1)} %)` : '' }
         ]
       },
       {
         title: 'Тепловыделение',
         rows: [
           { k: 'Kq по ТВС', v: kq.toFixed(3), col: kq >= 1.24 ? '#E11D48' : (kq >= 1.15 ? '#D97706' : '#0284C7') },
-          { k: 'Мощность ТВС', v: `${a.powerMW.toFixed(2)} МВт` },
-          { k: 'Подогрев / T на выходе', v: `+${a.deltaT.toFixed(1)} / ${a.outletTemp.toFixed(1)} °C` }
+          { k: 'Мощность ТВС', v: a.powerMW.toFixed(2), u: 'МВт' },
+          { k: 'Подогрев / T на выходе', v: `+${a.deltaT.toFixed(1)} / ${a.outletTemp.toFixed(1)}`, u: '°C' }
         ]
       },
       {
         title: 'Пределы безопасности (модель)',
         rows: [
           { k: 'Kзк (DNBR), допуск ≥ 1.30', v: a.dnbr.toFixed(2), col: a.dnbr >= 1.30 ? '#16A34A' : '#DC2626' },
-          { k: 'T оболочки твэла (Э110)', v: `${a.cladTempC.toFixed(1)} °C`, col: getCladStatusColor(a) }
+          { k: 'T оболочки твэла (Э110)', v: a.cladTempC.toFixed(1), u: '°C', col: getCladStatusColor(a) },
+          { k: 'Запас до кипения ТВС', v: subcoolFA.toFixed(1), u: '°C', col: subcoolCol }
         ]
       }
     ]
@@ -547,7 +564,7 @@ function syncCoreInfoPanelDOM(activeAssembly, rodState) {
     panel.id = 'coreInfoPanel';
     panel.className = 'core-info-panel';
     panel.setAttribute('aria-live', 'polite');
-    panel.style.cssText = 'position:absolute;right:12px;top:52px;width:320px;background:#FFFFFF;border:1px solid #C4C4C4;border-radius:8px;color:#0F172A;pointer-events:none;opacity:0;z-index:-1;';
+    panel.style.cssText = 'position:absolute;right:12px;top:52px;width:320px;background:#FFFFFF;border:1px solid #A9BDC9;border-radius:8px;color:#08131F;pointer-events:none;opacity:0;z-index:-1;';
     host.appendChild(panel);
   }
   const passport = getAssemblyPassport(activeAssembly, rodState);
@@ -560,7 +577,7 @@ function syncCoreInfoPanelDOM(activeAssembly, rodState) {
     `</div>` +
     passport.sections.map(sec =>
       `<div class="cip-section"><div class="cip-section-title">${sec.title}</div>` +
-      sec.rows.map(r => `<div class="cip-row"><span>${r.k}:</span><b>${r.v}</b></div>`).join('') +
+      sec.rows.map(r => `<div class="cip-row"><span>${r.k}:</span><b>${r.v}${r.u ? ' ' + r.u : ''}</b></div>`).join('') +
       `</div>`
     ).join('');
 }
@@ -581,15 +598,14 @@ function renderCoreCartogramView() {
   const hexR = CORE_GRID_LAYOUT.hexR;
 
   // --------------------------------------------------------------------------
-  // 4.1. СВЕТЛАЯ ПОДЛОЖКА КАРТОЧКИ (SLATE LIGHT SCADA: #FFFFFF, БЕЗ ЧЕРНОГО ФОНА)
+  // 4.1. СВЕТЛАЯ ПОДЛОЖКА КАРТОЧКИ (ARCTIC HARBOR 25%)
   // --------------------------------------------------------------------------
   ctx.save();
-  ctx.fillStyle = '#DDDDDD'; // уровень 0: нейтральная серая подложка
-  ctx.fillRect(0, 0, 1160, 720);
+  fillLightSkyBackdrop(ctx, 1160, 720);
   drawSurfaceCard(ctx, 18, 60, 748, 596, '#FFFFFF'); // уровень 1: карточка картограммы
 
-  // Тонкая инженерная координатная сетка (#64748B с низкой непрозрачностью)
-  ctx.strokeStyle = 'rgba(100, 116, 139, 0.10)';
+  // Тонкая инженерная координатная сетка
+  ctx.strokeStyle = 'rgba(46, 79, 107, 0.08)';
   ctx.lineWidth = 1;
   for (let gx = 40; gx < 780; gx += 40) {
     ctx.beginPath();
@@ -609,11 +625,11 @@ function renderCoreCartogramView() {
   // --------------------------------------------------------------------------
   drawSurfaceCard(ctx, 18, 12, 748, 44, '#FFFFFF');
 
-  ctx.fillStyle = '#0F172A';
+  ctx.fillStyle = '#08131F';
   ctx.font = '700 12.5px "Inter", "Segoe UI", sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('КАРТОГРАММА АКТИВНОЙ ЗОНЫ ВВЭР-1200', 30, 31);
-  ctx.fillStyle = '#64748B';
+  ctx.fillStyle = '#2E4F6B';
   ctx.font = '500 10px "JetBrains Mono", monospace';
   ctx.fillText('163 ТВС-2М • 121 ПС СУЗ • 12 групп', 30, 47);
 
@@ -625,15 +641,15 @@ function renderCoreCartogramView() {
 
   layerButtons.forEach(btn => {
     const isActive = coreLayerMode === btn.id;
-    ctx.fillStyle = isActive ? 'rgba(2, 132, 199, 0.12)' : '#FFFFFF';
-    ctx.strokeStyle = isActive ? '#0284C7' : '#C4C4C4';
+    ctx.fillStyle = isActive ? '#E8EFF3' : '#FFFFFF';
+    ctx.strokeStyle = isActive ? '#2E4F6B' : '#A9BDC9';
     ctx.lineWidth = isActive ? 1.5 : 1.0;
     ctx.beginPath();
     ctx.roundRect(btn.x, 19, btn.w, 30, 5);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = isActive ? '#0284C7' : '#475569';
+    ctx.fillStyle = isActive ? '#16314A' : '#2E4F6B';
     ctx.font = (isActive ? '700 ' : '600 ') + '11px "Inter", "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -990,8 +1006,8 @@ function renderCoreCartogramView() {
 
     // Флажок «Подпись: год загрузки»
     const cbX = 566;
-    ctx.fillStyle = coreShowYear ? '#0284C7' : '#FFFFFF';
-    ctx.strokeStyle = coreShowYear ? '#0369A1' : '#94A3B8';
+    ctx.fillStyle = coreShowYear ? '#2E4F6B' : '#FFFFFF';
+    ctx.strokeStyle = coreShowYear ? '#16314A' : '#A9BDC9';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.roundRect(cbX, 677, 14, 14, 3);
@@ -1006,7 +1022,7 @@ function renderCoreCartogramView() {
       ctx.lineTo(cbX + 10.8, 680.5);
       ctx.stroke();
     }
-    ctx.fillStyle = '#0F172A';
+    ctx.fillStyle = '#08131F';
     ctx.font = '600 10.5px "Inter", "Segoe UI", sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
@@ -1055,12 +1071,12 @@ function renderCoreCartogramView() {
     });
     const noneX = 78 + 11 * 31 + 98;
     const noneStyle = getRodLayerStyle({ bank: null });
-    legendChip(noneX, 84, noneStyle.fill, '#C4C4C4', '#475569', 'без ОР СУЗ');
+    legendChip(noneX, 84, noneStyle.fill, '#A9BDC9', '#2E4F6B', 'без ОР СУЗ');
 
     // Пояснение к столбику положения
     const noteX = noneX + 94;
-    drawRodPositionBar(ctx, noteX, 675, 18, 60, '#0F172A');
-    ctx.fillStyle = '#475569';
+    drawRodPositionBar(ctx, noteX, 675, 18, 60, '#08131F');
+    ctx.fillStyle = '#2E4F6B';
     ctx.font = '500 10px "Inter", "Segoe UI", sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
@@ -1087,23 +1103,23 @@ function renderCoreCartogramView() {
   ctx.textBaseline = 'alphabetic';
   drawSurfaceCard(ctx, px, py, pw, ph, '#FFFFFF');
 
-  ctx.fillStyle = '#0284C7';
+  ctx.fillStyle = '#2E4F6B';
   ctx.beginPath();
   ctx.roundRect(px, py, pw, 4, [8, 8, 0, 0]);
   ctx.fill();
 
   // Заголовок паспорта
-  ctx.fillStyle = '#64748B';
+  ctx.fillStyle = '#2E4F6B';
   ctx.font = '700 10px "Inter", "Segoe UI", sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('ПАСПОРТ ТВС', px + 16, py + 24);
 
-  ctx.fillStyle = '#0F172A';
+  ctx.fillStyle = '#08131F';
   ctx.font = '700 18px "Inter", "Segoe UI", sans-serif';
   ctx.fillText(`ТВС-2М №${activeFA.id}`, px + 16, py + 46);
 
   // Бейдж группы ОР СУЗ в цветах слоя «Органы СУЗ»
-  const badgeStyle = activeFA.bank ? getRodLayerStyle(activeFA) : { fill: '#F1F5F9', text: '#475569', stroke: '#C4C4C4' };
+  const badgeStyle = activeFA.bank ? getRodLayerStyle(activeFA) : { fill: '#E8EFF3', text: '#2E4F6B', stroke: '#A9BDC9' };
   const badgeW = 150;
   const badgeX = px + pw - badgeW - 16;
   const badgeY = py + 22;
@@ -1123,7 +1139,7 @@ function renderCoreCartogramView() {
 
   // Состояние выбора
   ctx.textAlign = 'left';
-  ctx.fillStyle = hoveredId !== null ? '#0284C7' : '#64748B';
+  ctx.fillStyle = hoveredId !== null ? '#16314A' : '#2E4F6B';
   ctx.font = '500 10px "Inter", "Segoe UI", sans-serif';
   ctx.fillText(
     hoveredId !== null
@@ -1133,44 +1149,56 @@ function renderCoreCartogramView() {
     py + 66
   );
 
-  ctx.strokeStyle = '#C4C4C4';
+  ctx.strokeStyle = '#C6D5DF';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(px + 16, py + 76);
   ctx.lineTo(px + pw - 16, py + 76);
   ctx.stroke();
 
-  // Секции паспорта: заголовок 20 px, строка 18 px
+  // Секции паспорта: заголовок 22 px, строка 21 px
   let sy = py + 86;
-  const rowH = 18;
-  const secGap = 6;
+  const rowH = 21;
+  const secGap = 10;
   passport.sections.forEach(sec => {
     const secH = 26 + sec.rows.length * rowH;
-    ctx.fillStyle = '#F8FAFC';
-    ctx.strokeStyle = '#C4C4C4';
+    ctx.fillStyle = '#E8EFF3';
+    ctx.strokeStyle = '#C6D5DF';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.roundRect(px + 16, sy, pw - 32, secH, 6);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#0284C7';
+    ctx.fillStyle = '#2E4F6B';
     ctx.fillRect(px + 16, sy, 3, secH);
 
-    ctx.fillStyle = '#0369A1';
+    ctx.fillStyle = '#16314A';
     ctx.font = '700 10.5px "Inter", "Segoe UI", sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(sec.title, px + 26, sy + 16);
 
-    let ry = sy + 34;
+    let ry = sy + 35;
     sec.rows.forEach(r => {
-      ctx.fillStyle = '#64748B';
+      ctx.fillStyle = '#2E4F6B';
       ctx.font = '500 10.5px "Inter", "Segoe UI", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(r.k, px + 26, ry);
-      ctx.fillStyle = r.col || '#0F172A';
-      ctx.font = '700 10.5px "JetBrains Mono", monospace';
+
+      let valRightX = px + pw - 26;
+      if (r.u) {
+        ctx.fillStyle = '#4F6D85';
+        ctx.font = '500 10px "Inter", "Segoe UI", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(r.u, valRightX, ry);
+        valRightX -= ctx.measureText(' ' + r.u).width;
+      }
+
+      ctx.fillStyle = r.col || '#08131F';
+      ctx.font = r.prose
+        ? '600 10.5px "Inter", "Segoe UI", sans-serif'
+        : '700 10.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'right';
-      ctx.fillText(r.v, px + pw - 26, ry);
+      ctx.fillText(r.v, valRightX, ry);
       ry += rowH;
     });
     sy += secH + secGap;
@@ -1178,24 +1206,24 @@ function renderCoreCartogramView() {
 
   // Положение ОР СУЗ в кассете: шкала от низа зоны (слева) до верха (справа)
   const rodBoxY = sy;
-  const rodBoxH = 64;
-  ctx.fillStyle = '#F8FAFC';
-  ctx.strokeStyle = '#C4C4C4';
+  const rodBoxH = 66;
+  ctx.fillStyle = '#E8EFF3';
+  ctx.strokeStyle = '#C6D5DF';
   ctx.beginPath();
   ctx.roundRect(px + 16, rodBoxY, pw - 32, rodBoxH, 6);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#0369A1';
+  ctx.fillStyle = '#16314A';
   ctx.font = '700 10.5px "Inter", "Segoe UI", sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('ОР СУЗ в кассете (высота зоны 373 см)', px + 26, rodBoxY + 16);
 
   const trackX = px + 26;
-  const trackY = rodBoxY + 24;
+  const trackY = rodBoxY + 25;
   const trackW = pw - 52;
   const trackH = 14;
   ctx.fillStyle = '#FFFFFF';
-  ctx.strokeStyle = '#C4C4C4';
+  ctx.strokeStyle = '#A9BDC9';
   ctx.beginPath();
   ctx.roundRect(trackX, trackY, trackW, trackH, 3);
   ctx.fill();
@@ -1206,21 +1234,21 @@ function renderCoreCartogramView() {
       ctx.fillStyle = getRodLayerStyle(activeFA).fill;
       ctx.fillRect(tipX, trackY + 1, trackX + trackW - tipX - 1, trackH - 2);
     }
-    ctx.strokeStyle = '#0F172A';
+    ctx.strokeStyle = '#08131F';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(tipX, trackY - 3);
     ctx.lineTo(tipX, trackY + trackH + 3);
     ctx.stroke();
   }
-  ctx.fillStyle = '#64748B';
+  ctx.fillStyle = '#2E4F6B';
   ctx.font = '500 9.5px "Inter", "Segoe UI", sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('низ зоны', trackX, trackY + trackH + 13);
   ctx.textAlign = 'right';
   ctx.fillText('верх зоны', trackX + trackW, trackY + trackH + 13);
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#0F172A';
+  ctx.fillStyle = '#08131F';
   ctx.font = '700 9.5px "JetBrains Mono", monospace';
   ctx.fillText(
     activeFA.bank
@@ -1243,18 +1271,18 @@ function renderCoreCartogramView() {
   ];
   const zoneH = 24 + zoneLines.length * 16;
   const zoneY = Math.max(rodBoxY + rodBoxH + secGap, py + ph - 12 - zoneH);
-  ctx.fillStyle = '#F8FAFC';
-  ctx.strokeStyle = '#C4C4C4';
+  ctx.fillStyle = '#E8EFF3';
+  ctx.strokeStyle = '#C6D5DF';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.roundRect(px + 16, zoneY, pw - 32, zoneH, 6);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#0369A1';
+  ctx.fillStyle = '#16314A';
   ctx.font = '700 10.5px "Inter", "Segoe UI", sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('Состояние зоны', px + 26, zoneY + 16);
-  ctx.fillStyle = '#334155';
+  ctx.fillStyle = '#2E4F6B';
   ctx.font = '500 9.5px "JetBrains Mono", monospace';
   zoneLines.forEach((line, idx) => {
     ctx.fillText(line, px + 26, zoneY + 33 + idx * 16);
@@ -1283,4 +1311,5 @@ if (typeof window !== 'undefined') {
   window.updateAssemblyTelemetry = updateAssemblyTelemetry;
   window.getAssemblyRodState = getAssemblyRodState;
   window.syncCoreInfoPanelDOM = syncCoreInfoPanelDOM;
+  window.fillLightSkyBackdrop = fillLightSkyBackdrop;
 }

@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="fissionSvgTitle fissionSvgDesc">
+  <title id="fissionSvgTitle">Схема деления ядра урана-235 и преобразования тепла в электроэнергию на ВВЭР-1200</title>
+  <desc id="fissionSvgDesc">Тепловой нейтрон поглощается ядром урана-235, образуется составное ядро урана-236, которое делится на осколки барий-141 и криптон-92, три быстрых нейтрона и около 200 МэВ энергии. Далее тепло передаётся воде первого контура (16,2 МПа; 298,6–329,7 °C), в парогенераторе образуется пар 7,0 МПа, вращающий турбину с генератором мощностью 1200 МВт.</desc>
+
+  <defs>
+    <marker id="arrowSteel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2E4F6B"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#15803D"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+    <style>
+      .svg-root { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .sec-title { font-size: 13px; font-weight: 700; fill: #08131F; }
+      .node-title { font-size: 13px; font-weight: 700; fill: #08131F; }
+      .node-sub { font-size: 10.5px; font-weight: 600; fill: #2E4F6B; }
+      .node-note { font-size: 9.5px; font-weight: 500; fill: #2E4F6B; }
+      .card-title { font-size: 11.5px; font-weight: 700; fill: #08131F; }
+      .card-line { font-size: 10px; font-weight: 500; fill: #2E4F6B; }
+      .card-num { font-size: 10.5px; font-weight: 700; fill: #16314A; }
+      .pill-text { font-size: 10px; font-weight: 700; fill: #16314A; }
+      .footnote { font-size: 9.5px; font-weight: 500; fill: #2E4F6B; }
+    </style>
+  </defs>
+
+  <g class="svg-root">
+    <!-- Фон -->
+    <rect x="0" y="0" width="760" height="400" rx="8" fill="#F4F7FA"/>
+
+    <!-- БЛОК 1: Акт деления ядра и цепная реакция -->
+    <rect x="10" y="10" width="740" height="236" rx="8" fill="#FFFFFF" stroke="#A9BDC9" stroke-width="1"/>
+    <rect x="22" y="21" width="3" height="14" rx="1.5" fill="#2E4F6B"/>
+    <text x="31" y="32" class="sec-title">1. Акт деления ядра ²³⁵U и цепная реакция</text>
+
+    <!-- Узел 1: Тепловой нейтрон -->
+    <circle cx="56" cy="120" r="12" fill="#2E4F6B" stroke="#16314A" stroke-width="1.5"/>
+    <text x="56" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">n</text>
+    <text x="56" y="146" text-anchor="middle" class="node-sub">нейтрон</text>
+    <text x="56" y="158" text-anchor="middle" class="node-note">(тепловой)</text>
+
+    <line x1="72" y1="120" x2="112" y2="120" stroke="#2E4F6B" stroke-width="2" marker-end="url(#arrowSteel)"/>
+
+    <!-- Узел 2: Ядро U-235 -->
+    <circle cx="154" cy="120" r="34" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+    <!-- Декоративные нуклоны по периметру ядра -->
+    <circle cx="136" cy="100" r="3.5" fill="#D97706" opacity="0.35"/>
+    <circle cx="170" cy="99" r="3.5" fill="#2E4F6B" opacity="0.25"/>
+    <circle cx="133" cy="136" r="3.5" fill="#2E4F6B" opacity="0.25"/>
+    <circle cx="174" cy="137" r="3.5" fill="#D97706" opacity="0.35"/>
+    <circle cx="154" cy="93" r="3" fill="#D97706" opacity="0.3"/>
+    <circle cx="154" cy="147" r="3" fill="#2E4F6B" opacity="0.25"/>
+    <text x="154" y="119" text-anchor="middle" font-size="15" font-weight="700" fill="#08131F">²³⁵U</text>
+    <text x="154" y="134" text-anchor="middle" font-size="9.5" font-weight="600" fill="#92400E">92p · 143n</text>
+    <text x="154" y="170" text-anchor="middle" class="node-sub">Ядро урана-235</text>
+
+    <line x1="193" y1="120" x2="229" y2="120" stroke="#2E4F6B" stroke-width="2" marker-end="url(#arrowSteel)"/>
+
+    <!-- Узел 3: Деформированное составное ядро U-236* (капельная модель) -->
+    <path d="M 237 120 C 237 95, 267 91, 287 106 C 307 91, 337 95, 337 120 C 337 145, 307 149, 287 134 C 267 149, 237 145, 237 120 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+    <text x="287" y="124" text-anchor="middle" font-size="14" font-weight="700" fill="#08131F">²³⁶U*</text>
+    <text x="287" y="162" text-anchor="middle" class="node-sub">Деформация ядра</text>
+    <text x="287" y="174" text-anchor="middle" class="node-note">(капельная модель)</text>
+
+    <!-- Стрелки распада на осколки и нейтроны -->
+    <line x1="341" y1="108" x2="394" y2="75" stroke="#2E4F6B" stroke-width="1.8" marker-end="url(#arrowSteel)"/>
+    <line x1="342" y1="120" x2="404" y2="120" stroke="#2E4F6B" stroke-width="1.8" marker-end="url(#arrowSteel)"/>
+    <line x1="341" y1="132" x2="394" y2="165" stroke="#2E4F6B" stroke-width="1.8" marker-end="url(#arrowSteel)"/>
+
+    <!-- Узел 4а: Верхний осколок Ba-141 -->
+    <circle cx="424" cy="70" r="23" fill="#E8EFF3" stroke="#2E4F6B" stroke-width="1.8"/>
+    <text x="424" y="69" text-anchor="middle" font-size="12.5" font-weight="700" fill="#08131F">¹⁴¹Ba</text>
+    <text x="424" y="82" text-anchor="middle" font-size="9" font-weight="600" fill="#2E4F6B">Z = 56</text>
+    <text x="454" y="67" class="node-note">Осколок</text>
+    <text x="454" y="79" class="node-note">деления</text>
+
+    <!-- Узел 4б: 3 быстрых нейтрона -->
+    <circle cx="420" cy="112" r="6.5" fill="#2E4F6B" stroke="#16314A" stroke-width="1.2"/>
+    <circle cx="436" cy="120" r="6.5" fill="#2E4F6B" stroke="#16314A" stroke-width="1.2"/>
+    <circle cx="420" cy="128" r="6.5" fill="#2E4F6B" stroke="#16314A" stroke-width="1.2"/>
+    <text x="452" y="118" font-size="11.5" font-weight="700" fill="#16314A">3n</text>
+    <text x="452" y="131" class="node-note">быстрые</text>
+
+    <!-- Узел 4в: Нижний осколок Kr-92 -->
+    <circle cx="424" cy="169" r="21" fill="#E8EFF3" stroke="#2E4F6B" stroke-width="1.8"/>
+    <text x="424" y="168" text-anchor="middle" font-size="12.5" font-weight="700" fill="#08131F">⁹²Kr</text>
+    <text x="424" y="180" text-anchor="middle" font-size="9" font-weight="600" fill="#2E4F6B">Z = 36</text>
+
+    <!-- Стрелка энергии к плашке ~200 МэВ -->
+    <line x1="450" y1="168" x2="516" y2="168" stroke="#D97706" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
+
+    <!-- Замедлитель H2O -->
+    <line x1="498" y1="114" x2="528" y2="92" stroke="#15803D" stroke-width="1.8" marker-end="url(#arrowGreen)"/>
+    <rect x="534" y="54" width="190" height="58" rx="7" fill="#E8EFF3" stroke="#15803D" stroke-width="1.6"/>
+    <rect x="534" y="54" width="4" height="58" rx="2" fill="#15803D"/>
+    <text x="546" y="75" class="card-title">Замедлитель (вода H₂O)</text>
+    <text x="546" y="91" class="card-line">Снижает скорость 3n до тепловой,</text>
+    <text x="546" y="103" class="card-line">поддерживая деление ²³⁵U</text>
+
+    <!-- Энергия деления ~200 МэВ -->
+    <rect x="522" y="138" width="202" height="44" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+    <text x="534" y="156" font-size="12" font-weight="700" fill="#92400E">~200 МэВ на 1 деление</text>
+    <text x="534" y="172" font-size="10" font-weight="600" fill="#78350F">Осколки тормозятся в UO₂ → тепло</text>
+
+    <!-- Пунктирная дуга цепной реакции назад к тепловому нейтрону (огибает блок энергии справа) -->
+    <path d="M 724 83 L 733 83 Q 739 83 739 89 L 739 199 Q 739 205 733 205 L 62 205 Q 56 205 56 199 L 56 168" fill="none" stroke="#2E4F6B" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrowSteel)"/>
+    <rect x="244" y="195" width="268" height="20" rx="10" fill="#E8EFF3" stroke="#A9BDC9" stroke-width="1"/>
+    <text x="378" y="208.5" text-anchor="middle" class="pill-text">Цепная реакция: замедленный n делит новый ²³⁵U</text>
+
+    <!-- Сноска про пример канала -->
+    <text x="24" y="234" class="footnote">Пример одного из каналов: n + ²³⁵U → ²³⁶U* → ¹⁴¹Ba + ⁹²Kr + 3n + ~200 МэВ (каналов деления десятки)</text>
+
+    <!-- БЛОК 2: От тепла деления к электроэнергии ВВЭР-1200 -->
+    <rect x="10" y="258" width="740" height="132" rx="8" fill="#FFFFFF" stroke="#A9BDC9" stroke-width="1"/>
+    <rect x="22" y="269" width="3" height="14" rx="1.5" fill="#2E4F6B"/>
+    <text x="31" y="280" class="sec-title">2. От тепла деления — к электроэнергии на энергоблоке ВВЭР-1200 (В-491)</text>
+
+    <!-- Карточка 1: Топливо UO2 -->
+    <rect x="24" y="294" width="160" height="82" rx="6" fill="#E8EFF3" stroke="#C6D5DF" stroke-width="1"/>
+    <rect x="24" y="294" width="160" height="4" rx="2" fill="#D97706"/>
+    <text x="34" y="314" class="card-title">1. Топливо UO₂</text>
+    <text x="34" y="331" class="card-line">Энергия осколков</text>
+    <text x="34" y="344" class="card-line">греет таблетки и твэлы</text>
+    <text x="34" y="364" class="card-num">3200 МВт(т) в зоне</text>
+
+    <line x1="188" y1="335" x2="207" y2="335" stroke="#2E4F6B" stroke-width="1.8" marker-end="url(#arrowSteel)"/>
+
+    <!-- Карточка 2: 1-й контур -->
+    <rect x="211" y="294" width="160" height="82" rx="6" fill="#E8EFF3" stroke="#C6D5DF" stroke-width="1"/>
+    <rect x="211" y="294" width="160" height="4" rx="2" fill="#15803D"/>
+    <text x="221" y="314" class="card-title">2. 1-й контур (вода)</text>
+    <text x="221" y="331" class="card-line">Отводит тепло под</text>
+    <text x="221" y="344" class="card-line">давлением 16,2 МПа</text>
+    <text x="221" y="364" class="card-num">298,6 → 329,7 °C</text>
+
+    <line x1="375" y1="335" x2="394" y2="335" stroke="#2E4F6B" stroke-width="1.8" marker-end="url(#arrowSteel)"/>
+
+    <!-- Карточка 3: Парогенератор -->
+    <rect x="398" y="294" width="160" height="82" rx="6" fill="#E8EFF3" stroke="#C6D5DF" stroke-width="1"/>
+    <rect x="398" y="294" width="160" height="4" rx="2" fill="#DC2626"/>
+    <text x="408" y="314" class="card-title">3. Парогенератор</text>
+    <text x="408" y="331" class="card-line">Изолированно кипятит</text>
+    <text x="408" y="344" class="card-line">воду 2-го контура</text>
+    <text x="408" y="364" class="card-num">Пар 7,0 МПа · 285,8 °C</text>
+
+    <line x1="562" y1="335" x2="581" y2="335" stroke="#2E4F6B" stroke-width="1.8" marker-end="url(#arrowSteel)"/>
+
+    <!-- Карточка 4: Турбина и генератор -->
+    <rect x="585" y="294" width="152" height="82" rx="6" fill="#E8EFF3" stroke="#C6D5DF" stroke-width="1"/>
+    <rect x="585" y="294" width="152" height="4" rx="2" fill="#2E4F6B"/>
+    <text x="595" y="314" class="card-title">4. Турбогенератор</text>
+    <text x="595" y="331" class="card-line">Пар вращает турбину</text>
+    <text x="595" y="344" class="card-line">К-1200 и генератор</text>
+    <text x="595" y="364" class="card-num">1200 МВт(э) в сеть</text>
+  </g>
+</svg>

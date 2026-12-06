@@ -164,10 +164,10 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
 
     // Словарь понятных объяснений «Простыми словами» для всех узлов (включая 3D-сцену)
     const plainExplanations = {
-      reactor: 'Реактор — это «сердце» станции. Внутри него урановое топливо делится и выделяет огромное количество тепла, нагревая воду 1-го контура почти до 329 °C.',
+      reactor: 'Реактор — это «сердце» станции. Внутри него урановое топливо делится и выделяет огромное количество тепла, нагревая воду 1-го контура до 329,7 °C.',
       core: 'Активная зона — это 163 шестигранных кассеты с урановыми таблетками. Чем выше поток нейтронов, тем сильнее греется топливо и ярче голубое свечение Черенкова.',
       drives: 'Приводы СУЗ удерживают поглощающие стержни над зоной. При опасности они обесточиваются, и стержни под собственным весом падают вниз за 3–4 секунды, мгновенно глуша реактор.',
-      kd: 'Компенсатор давления (КД) работает как «паровая подушка» в скороварке: он держит давление 160 атмосфер (16,2 МПа), чтобы вода в реакторе не закипала даже при 329 °C.',
+      kd: 'Компенсатор давления (КД) работает как «паровая подушка» в скороварке: он держит давление 160 атмосфер (16,2 МПа), чтобы вода в реакторе не закипала даже при 329,7 °C.',
       pgv: 'Парогенератор (ПГВ) — это гигантский теплообменник. Радиоактивная вода 1-го контура течет внутри 11 тысяч тонких трубок и через их стенки кипятит чистую воду 2-го контура, превращая её в пар, но не смешиваясь с ней.',
       gcna: 'Главный циркуляционный насос (ГЦНА) — мощнейший насос с тяжелым маховиком, который непрерывно прокачивает горячую воду через реактор и парогенераторы.',
       gpk: 'Главный паровой коллектор (ГПК) собирает чистый пар от всех четырех парогенераторов в одну магистраль, чтобы направить его на лопатки паровой турбины.',
@@ -177,8 +177,8 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       generator: 'Генератор сидит на одном валу с турбиной и превращает механическое вращение в электрический ток мощностью 1200 МВт для городов и заводов.',
       condenser: 'Конденсатор охлаждает отработавший после турбины пар холодной водой из градирен, снова превращая пар в жидкую воду для повторного цикла.',
       pen: 'Питательные электронасосы (ПЭН) под высоким давлением закачивают остывшую воду из конденсатора обратно в парогенераторы, замыкая 2-й контур.',
-      saoz: 'САОЗ — пассивная «скорая помощь» реактора. Это баки с водой и борной кислотой под давлением азота: если давление в реакторе упадет из-за течи, клапаны откроются сами без электричества и зальют зону.',
-      spot: 'СПОТ — система пассивного отвода тепла. Даже если на станции полностью пропадет электричество, пар из парогенераторов будет охлаждаться уличным воздухом в теплообменниках на куполе.',
+      saoz: 'САОЗ — система аварийного охлаждения зоны. В проекте В-491 она объединяет 4 канала активных насосов высокого и низкого давления (JND, JNG-1) и 4 пассивные гидроёмкости ГЕ-1 с раствором борной кислоты под давлением азота 5,9 МПа.',
+      spot: 'СПОТ ПГ — водоохлаждаемая система пассивного отвода тепла (проект В-491). При обесточивании пар из парогенераторов конденсируется в теплообменниках ТОАР, погружённых в баки запаса воды БАОТ (4 × 538 м³) на куполе, а конденсат самотёком возвращается в ПГ.',
       ulr: 'Ловушка расплава (УЛР) — стальная воронка со специальным керамическим наполнителем под днищем реактора. При самой тяжелой запроектной аварии она удержит и остудит расплав внутри здания.',
       tvs: 'Каждая шестигранная кассета ТВС-2М содержит 312 тонких циркониевых трубочек (твэлов) с таблетками диоксида урана. Вода проходит снизу вверх вдоль твэлов и забирает тепло.'
     };
@@ -344,7 +344,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       seriesList.forEach((sr, i) => { if (typeof sr.scaleOf === 'number') ranges[i] = ranges[sr.scaleOf]; });
 
       // Сетка: 4 горизонтальные линии
-      ctxC.strokeStyle = '#E5E5E5';
+      ctxC.strokeStyle = '#C6D5DF';
       ctxC.lineWidth = 1;
       ctxC.beginPath();
       for (let k = 0; k <= 4; k++) {
@@ -353,7 +353,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         ctxC.lineTo(w - padR, y);
       }
       ctxC.stroke();
-      ctxC.strokeStyle = '#C4C4C4';
+      ctxC.strokeStyle = '#A9BDC9';
       ctxC.beginPath();
       ctxC.moveTo(padL + 0.5, padT);
       ctxC.lineTo(padL + 0.5, padT + plotH);
@@ -375,7 +375,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       // Ось времени: окно в секундах модели
       const tArr = chartHistory.t.filter((v) => typeof v === 'number');
       const windowS = tArr.length > 1 ? tArr[tArr.length - 1] - tArr[0] : 0;
-      ctxC.fillStyle = '#64748B';
+      ctxC.fillStyle = '#2E4F6B';
       ctxC.textBaseline = 'alphabetic';
       ctxC.textAlign = 'left';
       ctxC.fillText(windowS > 0 ? `−${windowS >= 120 ? (windowS / 60).toFixed(1).replace('.', ',') + ' мин' : Math.round(windowS) + ' с'}` : '', padL + 2, h - 2);
@@ -649,37 +649,37 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       if (tabKey === 'sources') {
         let html = `
           <div class="theory-section-lead">
-            <div style="font-size:10px; font-weight:700; color:#0284C7; text-transform:uppercase; margin-bottom:3px;">
+            <div style="font-size:10px; font-weight:700; color:#2E4F6B; text-transform:uppercase; margin-bottom:3px;">
               ИСТОЧНИКИ И АРХИВЫ
             </div>
-            <div style="font-weight:700; color:#0F172A; margin-bottom:4px; font-size:13px;">
+            <div style="font-weight:700; color:#08131F; margin-bottom:4px; font-size:13px;">
               📚 Источники данных РУ В-491 (ВВЭР-1200)
             </div>
-            <div style="color:#64748B;">
+            <div style="color:#2E4F6B;">
               Основной источник — учебное пособие НИЯУ МИФИ «Атомные электростанции с реакторами типа ВВЭР/PWR» (2025), раздел 2.2 «Проект В-491. Ленинградская АЭС-2». Дополнительно: пособие по турбинному цеху ВВЭР-1200, материалы по В-491 Белорусской АЭС, справочные ядерные данные, стандарт IAPWS-IF97 и правила ядерной безопасности НП-082-07. Номера таблиц и страниц — в карточках ниже.
             </div>
           </div>
 
           <!-- Видеоматериал по РУ ВВЭР-1200 (название сверено со страницей видео) -->
-          <div class="theory-card" style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:6px; padding:16px 20px;">
+          <div class="theory-card" style="background:#FFFFFF; border:1px solid #A9BDC9; border-radius:6px; padding:16px 20px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
               <span class="theory-org-badge">[ВИДЕОМАТЕРИАЛ]</span>
-              <span style="font-size:10px; color:#64748B; font-weight:600;">ВВЭР-1200 / АЭС-2006</span>
+              <span style="font-size:10px; color:#2E4F6B; font-weight:600;">ВВЭР-1200 / АЭС-2006</span>
             </div>
-            <div style="font-weight:700; color:#0F172A; font-size:13.5px; line-height:1.4;">
+            <div style="font-weight:700; color:#08131F; font-size:13.5px; line-height:1.4;">
               «Конструкция реактор ВВЭР-1200»
             </div>
-            <div style="font-size:12px; color:#334155; line-height:1.5;">
+            <div style="font-size:12px; color:#2E4F6B; line-height:1.5;">
               Видео о конструкции реактора ВВЭР-1200 (YouTube, сторонний материал; не является проектной документацией).
             </div>
             <div style="margin-top:6px;">
-              <a href="https://www.youtube.com/watch?v=xbFMs2_Ek3o" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:8px; background:#0284C7; color:#FFFFFF; padding:8px 16px; border-radius:6px; text-decoration:none; font-size:11.5px; font-weight:700; transition:background-color 0.15s ease;">
+              <a href="https://www.youtube.com/watch?v=xbFMs2_Ek3o" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:8px; background:#2E4F6B; color:#FFFFFF; padding:8px 16px; border-radius:6px; text-decoration:none; font-size:11.5px; font-weight:700; transition:background-color 0.15s ease;">
                 ▶ Смотреть видеоматериал (YouTube) ↗
               </a>
             </div>
           </div>
 
-          <div style="font-size:11px; font-weight:700; color:#0F172A; text-transform:uppercase; letter-spacing:0.5px; margin-top:2px;">
+          <div style="font-size:11px; font-weight:700; color:#08131F; text-transform:uppercase; letter-spacing:0.5px; margin-top:2px;">
             Проектная и нормативная документация
           </div>
 
@@ -693,14 +693,14 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <span class="theory-org-badge">[${escapeHtml(src.badge)}]</span>
               </div>
-              <div style="font-weight:700; color:#0F172A; font-size:13px; line-height:1.45;">
+              <div style="font-weight:700; color:#08131F; font-size:13px; line-height:1.45;">
                 «${escapeHtml(src.title)}»
               </div>
-              <div style="font-size:11.5px; color:#64748B; line-height:1.4;">
-                <b style="color:#0F172A;">${escapeHtml(src.orgLabel || 'Организация')}:</b> ${escapeHtml(src.organization || src.authors || '')}
+              <div style="font-size:11.5px; color:#2E4F6B; line-height:1.4;">
+                <b style="color:#08131F;">${escapeHtml(src.orgLabel || 'Организация')}:</b> ${escapeHtml(src.organization || src.authors || '')}
               </div>
-              <div style="font-size:11.5px; background:#F1F5F9; padding:10px 12px; border-radius:6px; color:#0F172A; border:1px solid #E2E8F0; line-height:1.45;">
-                <b style="color:#0284C7;">Применение в модели:</b> ${escapeHtml(src.application || src.note || '')}
+              <div style="font-size:11.5px; background:#E8EFF3; padding:10px 12px; border-radius:6px; color:#08131F; border:1px solid #C6D5DF; line-height:1.45;">
+                <b style="color:#2E4F6B;">Применение в модели:</b> ${escapeHtml(src.application || src.note || '')}
               </div>
             </div>
           `;
@@ -718,11 +718,11 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
 
       let html = `
         <div class="theory-section-lead">
-          <div style="font-size:10px; font-weight:700; color:#0284C7; text-transform:uppercase; margin-bottom:3px;">
+          <div style="font-size:10px; font-weight:700; color:#2E4F6B; text-transform:uppercase; margin-bottom:3px;">
             ${escapeHtml(section.badge || 'ТЕОРЕТИЧЕСКИЙ БАЗИС')}
           </div>
-          <div style="font-weight:700; color:#0F172A; margin-bottom:4px; font-size:13.5px;">${escapeHtml(section.title)}</div>
-          <div style="color:#64748B;">${escapeHtml(section.summary)}</div>
+          <div style="font-weight:700; color:#08131F; margin-bottom:4px; font-size:13.5px;">${escapeHtml(section.title)}</div>
+          <div style="color:#2E4F6B;">${escapeHtml(section.summary)}</div>
         </div>
       `;
 
@@ -830,14 +830,15 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     const simpleTooltipEl = document.getElementById('ttSimple');
     if (simpleTooltipEl) simpleTooltipEl.style.display = 'none';
 
-    // --- URL HASH-РОУТИНГ (#systems, #controls, #core, #model3d, #theory) ---
+    // --- URL HASH-РОУТИНГ (#systems, #controls, #core, #model3d, #reactor, #theory) ---
     // [ГЛАВНАЯ] (#hub) — обзорная стартовая вкладка (hub_view.js); открывается по умолчанию без хэша
     const VIEW_TO_HASH = {
       hub: '#hub',
       systems: '#systems',
       controls: '#controls',
       core: '#core',
-      '3d': '#model3d'
+      '3d': '#model3d',
+      reactor: '#reactor'
     };
 
     const HASH_TO_VIEW = {
@@ -846,19 +847,23 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       '#controls': 'controls',
       '#core': 'core',
       '#model3d': '3d',
-      '#3d': '3d'
+      '#3d': '3d',
+      '#reactor': 'reactor'
     };
 
     let lastActiveViewHash = '#systems';
 
-    function updateUrlHash(targetHash) {
+    function updateUrlHash(targetHash, options = {}) {
       if (window.location.hash !== targetHash) {
-        if (window.history && window.history.replaceState) {
+        if (options.push && window.history && window.history.pushState) {
+          window.history.pushState(null, '', targetHash);
+        } else if (window.history && window.history.replaceState) {
           window.history.replaceState(null, '', targetHash);
         } else {
           window.location.hash = targetHash;
         }
       }
+      if (typeof window.syncHubTopNav === 'function') window.syncHubTopNav();
     }
 
     function openTheoryDrawer(updateHash = true) {
@@ -867,7 +872,11 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       if (theoryBackdropEl) theoryBackdropEl.classList.add('open');
       renderMathInTheory();
       if (updateHash) {
-        updateUrlHash('#theory');
+        const curHash = (window.location.hash || '').trim();
+        if (curHash && curHash.toLowerCase() !== '#theory') {
+          lastActiveViewHash = curHash;
+        }
+        updateUrlHash('#theory', { push: true });
       }
       sound.click(610);
     }
@@ -877,7 +886,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       if (modalTheory) modalTheory.classList.remove('open');
       if (theoryBackdropEl) theoryBackdropEl.classList.remove('open');
       if (restoreHash && (window.location.hash || '').toLowerCase() === '#theory') {
-        updateUrlHash(lastActiveViewHash || '#systems');
+        updateUrlHash(lastActiveViewHash || '#systems', { push: false });
       }
       sound.click(610);
     }
@@ -932,14 +941,31 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       });
 
       sim.viewMode = normalizedMode;
-      lastActiveViewHash = VIEW_TO_HASH[normalizedMode] || '#systems';
 
       if (shouldUpdateHash) {
+        const nextHash = (typeof options.hash === 'string' && options.hash)
+          ? options.hash
+          : (VIEW_TO_HASH[normalizedMode] || '#systems');
+        lastActiveViewHash = nextHash;
         if (theoryDrawerEl && theoryDrawerEl.classList.contains('open')) {
           theoryDrawerEl.classList.remove('open');
           if (theoryBackdropEl) theoryBackdropEl.classList.remove('open');
         }
-        updateUrlHash(lastActiveViewHash);
+        updateUrlHash(nextHash, { push: options.push !== false });
+      } else {
+        const curHash = (window.location.hash || '').trim();
+        if (curHash && curHash.toLowerCase() !== '#theory') {
+          if (normalizedMode !== 'hub' || curHash.toLowerCase().startsWith('#hub')) {
+            lastActiveViewHash = curHash;
+          } else {
+            lastActiveViewHash = VIEW_TO_HASH[normalizedMode] || '#systems';
+          }
+        }
+      }
+
+      if (normalizedMode === 'hub' && options.resetSubpage) {
+        if (typeof window.setHubSubpage === 'function') window.setHubSubpage(null, { updateHash: false });
+        else if (typeof window.resetHubView === 'function') window.resetHubView();
       }
 
       cam.x = 0;
@@ -949,29 +975,50 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
 
       const viewportScreen = document.getElementById('viewportScreen');
       const controlsScreen = document.getElementById('controlsScreen');
+      const reactorScreen = document.getElementById('reactorScreen');
       const isControls = normalizedMode === 'controls';
       const is3D = normalizedMode === '3d';
       const isSystems = normalizedMode === 'systems';
       const isCore = normalizedMode === 'core';
       const isHub = normalizedMode === 'hub';
+      const isReactor = normalizedMode === 'reactor';
+
+      try {
+        document.querySelectorAll('.hub-top-dropdown').forEach(p => {
+          if (typeof p.hidePopover === 'function' && p.matches && p.matches(':popover-open')) {
+            p.hidePopover();
+          }
+        });
+      } catch (_err) {}
 
       const hubScreen = document.getElementById('tab-hub');
       if (hubScreen) hubScreen.classList.toggle('active', isHub);
+      const hubTopNav = document.getElementById('hubTopNav');
+      if (hubTopNav) hubTopNav.style.display = isHub ? 'flex' : 'none';
+      const hubTopRight = document.getElementById('hubTopRight');
+      if (hubTopRight) hubTopRight.style.display = (isHub || isReactor) ? 'flex' : 'none';
       const modeTabsNav = document.getElementById('modeTabsNav') || document.querySelector('.mode-tabs');
       if (modeTabsNav) modeTabsNav.style.display = isHub ? 'none' : 'flex';
       const v491NavGroup = document.getElementById('v491-nav-group');
       if (v491NavGroup) v491NavGroup.style.display = isHub ? 'none' : 'flex';
       const headerRight = document.querySelector('.top-controls.header-right');
-      if (headerRight) headerRight.style.display = isHub ? 'none' : 'flex';
+      if (headerRight) headerRight.style.display = (isHub || isReactor) ? 'none' : 'flex';
       const btnTheoryEl = document.getElementById('btnTheory');
       if (btnTheoryEl) btnTheoryEl.style.display = isHub ? 'none' : 'inline-flex';
       // Полоса баланса реактивности живёт внутри экрана БЩУ и видна только на [УПРАВЛЕНИЕ]
       const reactivityBarEl = document.getElementById('globalTelemetryBar');
       if (reactivityBarEl) reactivityBarEl.style.display = isControls ? 'flex' : 'none';
       controlsScreen.classList.toggle('active', isControls);
-      viewportScreen.style.display = (isControls || isHub) ? 'none' : 'flex';
+      if (reactorScreen) {
+        reactorScreen.classList.toggle('active', isReactor);
+        if (isReactor) reactorScreen.scrollTop = 0;
+      }
+      viewportScreen.style.display = (isControls || isHub || isReactor) ? 'none' : 'flex';
       tooltipEl.style.display = 'none';
-      if (isHub) return;
+      const briefElOnSwitch = document.getElementById('scenarioBrief');
+      if (briefElOnSwitch && (isHub || isReactor)) briefElOnSwitch.hidden = true;
+      if (typeof window.syncHubTopNav === 'function') window.syncHubTopNav();
+      if (isHub || isReactor) return;
 
       document.getElementById('systemsSubSwitch').style.display = isSystems ? 'flex' : 'none';
       // Панорама P&ID скрыта: на [СИСТЕМЫ] единственный вид — разрез гермооболочки
@@ -1008,9 +1055,10 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     }
 
     function applyHashRoute() {
-      const rawHash = (window.location.hash || '').trim().toLowerCase();
-      if (rawHash === '#theory') {
-        activateViewMode(sim.viewMode || 'systems', { updateHash: false });
+      const rawHash = (window.location.hash || '').trim();
+      const lowerHash = rawHash.toLowerCase();
+      if (lowerHash === '#theory') {
+        activateViewMode(sim.viewMode || 'hub', { updateHash: false });
         openTheoryDrawer(false);
         return;
       }
@@ -1019,33 +1067,65 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         closeTheoryDrawer(false);
       }
 
-      const targetMode = HASH_TO_VIEW[rawHash] || 'hub';
-      const canonicalHash = VIEW_TO_HASH[targetMode] || '#hub';
-      activateViewMode(targetMode, { updateHash: false });
-      if (rawHash !== canonicalHash && rawHash !== '#3d') {
-        updateUrlHash(canonicalHash);
+      if (lowerHash === '' || lowerHash === '#' || lowerHash === '#hub' || lowerHash === '#hub/') {
+        activateViewMode('hub', { updateHash: false });
+        if (typeof window.setHubSubpage === 'function') window.setHubSubpage(null, { updateHash: false });
+        else if (typeof window.resetHubView === 'function') window.resetHubView();
+        lastActiveViewHash = '#hub';
+        if (lowerHash !== '#hub') {
+          updateUrlHash('#hub', { push: false });
+        }
+        return;
       }
+
+      if (lowerHash.startsWith('#hub/')) {
+        const slug = lowerHash.slice(5).replace(/\/+$/, '');
+        activateViewMode('hub', { updateHash: false });
+        if (typeof window.hasHubSubpage === 'function' && window.hasHubSubpage(slug)) {
+          window.setHubSubpage(slug, { updateHash: false });
+        } else if (typeof window.showHubNotFound === 'function') {
+          window.showHubNotFound(rawHash);
+        }
+        return;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(HASH_TO_VIEW, lowerHash)) {
+        const targetMode = HASH_TO_VIEW[lowerHash];
+        const canonicalHash = VIEW_TO_HASH[targetMode] || '#systems';
+        activateViewMode(targetMode, { updateHash: false });
+        if (lowerHash !== canonicalHash && lowerHash !== '#3d') {
+          updateUrlHash(canonicalHash, { push: false });
+        }
+        return;
+      }
+
+      // Неизвестный хэш: показываем экран 404 внутри [ГЛАВНАЯ], не затирая адресную строку
+      activateViewMode('hub', { updateHash: false });
+      if (typeof window.showHubNotFound === 'function') {
+        window.showHubNotFound(rawHash);
+      }
+      if (typeof window.syncHubTopNav === 'function') window.syncHubTopNav();
     }
 
     // Главные переключатели 4 полноэкранных режимов ([СИСТЕМЫ], [УПРАВЛЕНИЕ], [АКТИВНАЯ ЗОНА], [3D МОДЕЛЬ])
     document.querySelectorAll('.view-tab').forEach(btn => {
       btn.addEventListener('click', () => {
-        activateViewMode(btn.dataset.view, { updateHash: true });
+        activateViewMode(btn.dataset.view, { updateHash: true, push: true });
         sound.click(620);
       });
     });
 
-    // Клик по логотипу ReactorLab возвращает на стартовую страницу платформа (#hub)
+    // Клик по логотипу ReactorLab возвращает на стартовую страницу платформы (#hub)
     const brandHomeEl = document.getElementById('brandHome') || document.querySelector('.brand-block');
     if (brandHomeEl) {
       brandHomeEl.addEventListener('click', () => {
-        activateViewMode('hub', { updateHash: true });
+        activateViewMode('hub', { updateHash: true, push: true, resetSubpage: true });
         sound.click(620);
       });
       brandHomeEl.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          activateViewMode('hub', { updateHash: true });
+          activateViewMode('hub', { updateHash: true, push: true, resetSubpage: true });
           sound.click(620);
         }
       });
@@ -1093,6 +1173,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     }
 
     window.addEventListener('hashchange', applyHashRoute);
+    window.addEventListener('popstate', applyHashRoute);
     window.addEventListener('DOMContentLoaded', applyHashRoute);
     applyHashRoute();
 
@@ -1120,7 +1201,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     }
 
     function checkHotspotHover(rect) {
-      if (sim.viewMode === '3d' || sim.viewMode === 'controls') return;
+      if (sim.viewMode === '3d' || sim.viewMode === 'controls' || sim.viewMode === 'hub' || sim.viewMode === 'reactor') return;
       let found = null;
       for (let i = activeHotspots.length - 1; i >= 0; i--) {
         const h = activeHotspots[i];
@@ -1164,7 +1245,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         threeCtrl.updateAndRender(dtReal);
         return;
       }
-      if (sim.viewMode === 'controls' || sim.viewMode === 'hub') {
+      if (sim.viewMode === 'controls' || sim.viewMode === 'hub' || sim.viewMode === 'reactor') {
         return;
       }
       const rect = canvasContainer.getBoundingClientRect();
@@ -1181,10 +1262,14 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, rect.width, rect.height);
       const isCore = (sim.viewMode === 'core');
-      // Картограмма вписывается с сохранением пропорций: поля по бокам заливаются тем же серым,
+      // Картограмма вписывается с сохранением пропорций: поля по бокам заливаются тем же градиентом,
       // что и подложка картограммы, без сетки, — фон выглядит сплошным на любом экране
-      ctx.fillStyle = isCore ? '#DDDDDD' : '#FFFFFF';
-      ctx.fillRect(0, 0, rect.width, rect.height);
+      if (isCore && typeof window.fillLightSkyBackdrop === 'function') {
+        window.fillLightSkyBackdrop(ctx, rect.width, rect.height);
+      } else {
+        ctx.fillStyle = isCore ? '#DFE8EF' : '#FFFFFF';
+        ctx.fillRect(0, 0, rect.width, rect.height);
+      }
 
       // Строгая инженерная координатная сетка (Slate Light SCADA #64748B)
       ctx.save();
@@ -1585,8 +1670,11 @@ window.addLog = typeof addLog !== 'undefined' ? addLog : null;
 window.setSystemsSubMode = typeof setSystemsSubMode !== 'undefined' ? setSystemsSubMode : null;
 window.activateViewMode = typeof activateViewMode !== 'undefined' ? activateViewMode : null;
 window.applyHashRoute = typeof applyHashRoute !== 'undefined' ? applyHashRoute : null;
+window.updateUrlHash = typeof updateUrlHash !== 'undefined' ? updateUrlHash : null;
 window.renderCanvas = typeof renderCanvas !== 'undefined' ? renderCanvas : null;
 window.updateDOMTelemetry = typeof updateDOMTelemetry !== 'undefined' ? updateDOMTelemetry : null;
 window.sampleCharts = typeof sampleCharts !== 'undefined' ? sampleCharts : null;
 window.applyScenario = typeof applyScenario !== 'undefined' ? applyScenario : null;
+window.openTheoryDrawer = typeof openTheoryDrawer !== 'undefined' ? openTheoryDrawer : null;
+window.switchTheoryTab = typeof switchTheoryTab !== 'undefined' ? switchTheoryTab : null;
 window.mainLoop = typeof mainLoop !== 'undefined' ? mainLoop : null;

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Страница не найдена // ReactorLab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%2316314A%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%274%27 fill=%27white%27/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #E9EFF4 0%, #DFE8EF 52%, #D5E0E8 100%);
+      --header-bg: #16314A;
+      --header-border: #08131F;
+      --surface: #FFFFFF;
+      --surface-deep: #E8EFF3;
+      --border-subtle: #A9BDC9;
+      --border-inner: #C6D5DF;
+      --text-main: #08131F;
+      --text-muted: #2E4F6B;
+      --accent-primary: #2E4F6B;
+      --accent-hover: #16314A;
+      --surface-shadow: 0 2px 8px rgba(8, 19, 31, 0.09), 0 1px 2px rgba(8, 19, 31, 0.05);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--header-border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #FFFFFF;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #B7C8D4;
+      line-height: 1.2;
+    }
+
+    .topbar-status {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #E8EFF3;
+      background: #0D2134;
+      border: 1px solid #2E4F6B;
+      border-radius: 5px;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent-primary);
+      border-radius: 10px;
+      box-shadow: var(--surface-shadow);
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .code-badge {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      background: var(--accent-hover);
+      border-radius: 5px;
+      padding: 4px 10px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+
+    .lead {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .path-box {
+      background: var(--surface-deep);
+      border: 1px solid var(--border-inner);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .path-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 2px 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .note {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-inner);
+      padding-top: 12px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      border: 1px solid var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-deep);
+      border-color: var(--accent-hover);
+      color: var(--accent-hover);
+    }
+
+    .btn:focus-visible,
+    .brand:focus-visible {
+      outline: 2px solid var(--accent-hover);
+      outline-offset: 2px;
+    }
+
+    .footer {
+      padding: 12px 24px 18px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" id="brandHomeLink" href="./index.html" title="Перейти на главную страницу ReactorLab">
+      <svg width="24" height="24" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <ellipse cx="18" cy="18" rx="14.5" ry="5.2" stroke="#A9BDC9" stroke-width="1.5" />
+        <ellipse cx="18" cy="18" rx="14.5" ry="5.2" transform="rotate(60 18 18)" stroke="#A9BDC9" stroke-width="1.5" />
+        <ellipse cx="18" cy="18" rx="14.5" ry="5.2" transform="rotate(120 18 18)" stroke="#A9BDC9" stroke-width="1.5" />
+        <circle cx="18" cy="18" r="3.2" fill="#FFFFFF" />
+      </svg>
+      <div>
+        <div class="brand-title">ReactorLab</div>
+        <div class="brand-sub">Инженерная платформа</div>
+      </div>
+    </a>
+    <div class="topbar-status">HTTP 404 // Маршрут не найден</div>
+  </header>
+
+  <main class="stage">
+    <section class="card" aria-labelledby="notFoundTitle">
+      <span class="code-badge">Ошибка 404</span>
+      <h1 id="notFoundTitle">Страница не найдена</h1>
+      <p class="lead">
+        Платформа ReactorLab работает, но по этому адресу страницы нет. Скорее всего, ссылка устарела или в пути допущена опечатка.
+      </p>
+      <div class="path-box">
+        <span>Запрошенный путь:</span>
+        <code class="path-code" id="requestedPath">/</code>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" id="btnGoHome" href="./index.html">На главную ReactorLab</a>
+        <a class="btn btn-secondary" id="btnGoSim" href="./index.html#systems">Открыть симулятор В-491 →</a>
+      </div>
+      <p class="note">
+        Если вы перешли сюда по внутренней ссылке сайта и адрес точно должен работать, вернитесь на главную и нажмите «Сообщить об ошибке» внизу страницы.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    ReactorLab // Учебный цифровой двойник ВВЭР-1200 (В-491)
+  </footer>
+
+  <script>
+    (function () {
+      var pathEl = document.getElementById('requestedPath');
+      var fullPath = (window.location.pathname || '/') + (window.location.search || '') + (window.location.hash || '');
+      if (pathEl) pathEl.textContent = fullPath;
+
+      // При вложенном несуществующем пути на HTTP-хостинге корректируем переход на корень сайта
+      if (window.location.protocol !== 'file:' && !/\/404\.html$/i.test(window.location.pathname || '')) {
+        var rootIndex = '/index.html';
+        var brandLink = document.getElementById('brandHomeLink');
+        var homeLink = document.getElementById('btnGoHome');
+        var simLink = document.getElementById('btnGoSim');
+        if (brandLink) brandLink.setAttribute('href', rootIndex);
+        if (homeLink) homeLink.setAttribute('href', rootIndex);
+        if (simLink) simLink.setAttribute('href', rootIndex + '#systems');
+      }
+    })();
+  </script>
+</body>
+
+</html>

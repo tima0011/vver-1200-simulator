@@ -623,11 +623,11 @@ const threeCtrl = {
       .vver-pin-dot.hot { background: #ff5500; box-shadow: 0 0 8px #ff5500; }
       .vver-pin-stem { width: 1.5px; height: 16px; background: linear-gradient(to bottom, rgba(0, 240, 255, 0.85), rgba(0, 240, 255, 0.1)); }
       .vver-pin-anchor { width: 5px; height: 5px; border-radius: 50%; background: #ffffff; border: 1px solid #00f0ff; box-shadow: 0 0 6px #00f0ff; }
-      /* Карточка инспектора 3D: Slate Light (вьюпорт Three.js остаётся тёмным) */
+      /* Карточка инспектора 3D: Arctic Harbor (вьюпорт Three.js остаётся тёмным) */
       #vver-info-card {
         width: 325px; max-width: calc(100% - 32px); max-height: calc(100% - 32px); overflow-y: auto;
         box-sizing: border-box; padding: 12px 14px; border-radius: 8px; background: #FFFFFF;
-        border: 1px solid #C4C4C4; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); color: #0F172A;
+        border: 1px solid #A9BDC9; box-shadow: 0 4px 14px rgba(8, 19, 31, 0.16); color: #08131F;
         pointer-events: auto; transition: opacity 0.25s ease, transform 0.25s ease;
       }
       #vver-info-card.hidden { opacity: 0; pointer-events: none; transform: translateY(-8px) scale(0.98); display: none; }
@@ -635,23 +635,23 @@ const threeCtrl = {
       .vver-card-header > div { min-width: 0; }
       .vver-card-tag {
         display: inline-block; max-width: 100%; font-size: 10px; font-weight: 600; letter-spacing: 0.02em;
-        padding: 2px 7px; border-radius: 5px; background: #F2F2F2; color: #64748B; border: 1px solid #C4C4C4;
+        padding: 2px 7px; border-radius: 5px; background: #E8EFF3; color: #2E4F6B; border: 1px solid #C6D5DF;
         margin-bottom: 4px; overflow-wrap: anywhere;
       }
-      .vver-card-title { font-size: 14px; font-weight: 700; color: #0F172A; line-height: 1.3; overflow-wrap: anywhere; }
+      .vver-card-title { font-size: 14px; font-weight: 700; color: #08131F; line-height: 1.3; overflow-wrap: anywhere; }
       .vver-card-close {
-        background: #FFFFFF; border: 1px solid #C4C4C4; color: #64748B;
+        background: #FFFFFF; border: 1px solid #A9BDC9; color: #2E4F6B;
         width: 24px; height: 24px; padding: 0; border-radius: 6px; cursor: pointer; font-size: 12px; line-height: 1;
         display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s ease;
       }
-      .vver-card-close:hover { background: #F2F2F2; border-color: #94A3B8; color: #0F172A; }
-      .vver-card-desc { font-size: 11.5px; line-height: 1.45; color: #334155; margin-bottom: 10px; }
-      .vver-specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; border-top: 1px solid #E5E5E5; padding-top: 8px; }
-      .vver-spec-item { min-width: 0; background: #F2F2F2; border: 1px solid #E5E5E5; border-radius: 6px; padding: 5px 8px; }
-      .vver-node-btn { color: #0F172A; font-family: inherit; font-size: 11px; font-weight: 600; text-align: left; cursor: pointer; border-color: #C4C4C4; }
-      .vver-node-btn:hover { border-color: #0284C7; color: #0284C7; background: #FFFFFF; }
-      .vver-spec-label { font-size: 9.5px; color: #64748B; text-transform: uppercase; letter-spacing: 0.03em; }
-      .vver-spec-val { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #0F172A; margin-top: 2px; overflow-wrap: anywhere; }
+      .vver-card-close:hover { background: #E8EFF3; border-color: #2E4F6B; color: #08131F; }
+      .vver-card-desc { font-size: 11.5px; line-height: 1.45; color: #16314A; margin-bottom: 10px; }
+      .vver-specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; border-top: 1px solid #C6D5DF; padding-top: 8px; }
+      .vver-spec-item { min-width: 0; background: #E8EFF3; border: 1px solid #C6D5DF; border-radius: 6px; padding: 5px 8px; }
+      .vver-node-btn { color: #08131F; font-family: inherit; font-size: 11px; font-weight: 600; text-align: left; cursor: pointer; border-color: #A9BDC9; }
+      .vver-node-btn:hover { border-color: #2E4F6B; color: #16314A; background: #E8EFF3; }
+      .vver-spec-label { font-size: 9.5px; color: #2E4F6B; text-transform: uppercase; letter-spacing: 0.03em; }
+      .vver-spec-val { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #08131F; margin-top: 2px; overflow-wrap: anywhere; }
       #vver-hover-tooltip {
         position: absolute; pointer-events: none; z-index: 35; transform: translate(-50%, -140%);
         padding: 4px 10px; border-radius: 6px; background: rgba(8, 14, 24, 0.92);

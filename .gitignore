@@ -21,6 +21,6 @@ docs/archive/
 PROJECT_MAP.md
 
 # Временные бэкапы и скриншоты в корне
-*.png
+/*.png
 *.old.js
 *.backup.js

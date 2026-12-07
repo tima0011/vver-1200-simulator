@@ -5,8 +5,9 @@
  * 1. Создай новую Google Таблицу (например, «ReactorLab — Обратная связь»).
  * 2. Открой: Расширения → Apps Script.
  * 3. Удали шаблонный код и вставь содержимое этого файла, сохрани (Ctrl+S).
- * 4. (Необязательно, для защиты от прямого спама) В «Настройках проекта → Свойства скрипта»
- *    добавь свойство FEEDBACK_SECRET со случайной строкой и продублируй его в Vercel Env.
+ * 4. ОБЯЗАТЕЛЬНО для работы: в «Настройках проекта → Свойства скрипта» добавь свойство
+ *    FEEDBACK_SECRET (минимум 16 символов, желательно 64 hex) и продублируй его в Vercel Env.
+ *    Без установленного FEEDBACK_SECRET вебхук отклоняет все POST-запросы (fail-closed).
  * 5. Нажми: Развёртывание → Новое развёртывание → Тип: Веб-приложение.
  *    - Выполнять от имени: Меня
  *    - У кого есть доступ: Все (Anyone)
@@ -33,11 +34,31 @@ function jsonReply(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-// Защита от spreadsheet formula injection (=, +, -, @, табуляция, перенос строки)
-function safeCell(value) {
-  var str = String(value == null ? '' : value).trim();
+function timingSafeEqualStr(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  var maxLen = Math.max(a.length, b.length);
+  var diff = a.length ^ b.length;
+  for (var i = 0; i < maxLen; i++) {
+    var ca = i < a.length ? a.charCodeAt(i) : 0;
+    var cb = i < b.length ? b.charCodeAt(i) : 0;
+    diff |= (ca ^ cb);
+  }
+  return diff === 0;
+}
+
+// Защита от spreadsheet formula injection (=, +, -, @, |, табуляция, перенос строки) и управляющих символов
+function safeCell(value, maxLen) {
+  if (value == null) return '';
+  if (typeof value === 'object') return '';
+  var str = String(value)
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+    .trim();
+  if (typeof maxLen === 'number' && maxLen > 0) {
+    str = str.slice(0, maxLen);
+  }
   if (!str) return '';
-  if (/^[=+\-@\t\r]/.test(str)) {
+  if (/^[=+\-@|\t\r\n]/.test(str)) {
     return "'" + str;
   }
   return str;
@@ -58,7 +79,7 @@ function getOrCreateSheet() {
 }
 
 function doGet() {
-  return jsonReply({ ok: true, service: 'ReactorLab feedback receiver' });
+  return jsonReply({ ok: false, error: 'method_not_allowed' });
 }
 
 function doPost(e) {
@@ -70,33 +91,48 @@ function doPost(e) {
   try {
     var raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
     var data = JSON.parse(raw);
+    if (!data || typeof data !== 'object' || Object.prototype.toString.call(data) === '[object Array]') {
+      return jsonReply({ ok: false, error: 'invalid_body' });
+    }
 
+    // Fail-closed: без настроенного секрета в PropertiesService запросы отклоняются
     var expectedSecret = PropertiesService.getScriptProperties().getProperty('FEEDBACK_SECRET');
-    if (expectedSecret && String(data.secret || '') !== expectedSecret) {
+    if (
+      !expectedSecret ||
+      expectedSecret.length < 16 ||
+      typeof data.secret !== 'string' ||
+      !timingSafeEqualStr(data.secret, expectedSecret)
+    ) {
       return jsonReply({ ok: false, error: 'unauthorized' });
     }
 
-    var description = safeCell(data.description);
-    if (!description || description.length < 8) {
+    if (typeof data.description !== 'string') {
+      return jsonReply({ ok: false, error: 'invalid_description' });
+    }
+    var rawDesc = data.description.trim();
+    if (rawDesc.length < 8 || rawDesc.length > 4000) {
       return jsonReply({ ok: false, error: 'invalid_description' });
     }
 
     var sheet = getOrCreateSheet();
-    sheet.appendRow([
-      safeCell(data.timestamp || new Date().toISOString()),
-      safeCell(data.category),
-      safeCell(data.location),
-      safeCell(data.hash),
-      description.slice(0, 4000),
-      safeCell(data.contact).slice(0, 200),
-      safeCell(data.viewport).slice(0, 40),
-      safeCell(data.pageUrl).slice(0, 500),
+    var rowValues = [
+      safeCell(new Date().toISOString(), 40),
+      safeCell(data.category, 120),
+      safeCell(data.location, 200),
+      safeCell(data.hash, 120),
+      safeCell(rawDesc, 4000),
+      safeCell(data.contact, 200),
+      safeCell(data.viewport, 40),
+      safeCell(data.pageUrl, 300),
       'Новый'
-    ]);
+    ];
+    sheet.appendRow(rowValues);
+    var lastRow = sheet.getLastRow();
+    sheet.getRange(lastRow, 1, 1, rowValues.length).setNumberFormat('@');
 
     return jsonReply({ ok: true });
-  } catch (err) {
-    return jsonReply({ ok: false, error: String(err && err.message ? err.message : err) });
+  } catch (_err) {
+    return jsonReply({ ok: false, error: 'internal_error' });
   } finally {
     lock.releaseLock();
   }

@@ -1,56 +1,232 @@
 const MAX_BODY_BYTES = 32 * 1024;
 const MIN_DESCRIPTION_LEN = 8;
 const MAX_DESCRIPTION_LEN = 4000;
+const MIN_SECRET_LEN = 16;
 const UPSTREAM_TIMEOUT_MS = 8000;
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_MAX_REQUESTS = 5;
+const DEFAULT_CANONICAL_ORIGIN = 'https://reactorlab.vercel.app';
 
-function trimField(value, maxLen) {
-  if (typeof value !== 'string') return '';
-  return value.trim().slice(0, maxLen);
+const ALLOWED_CATEGORIES = new Set([
+  'Ошибка в фактах или цифрах',
+  'Сбой интерфейса или симулятора',
+  'Опечатка или непонятный текст',
+  'Идея или предложение'
+]);
+
+const rateLimitStore = new Map();
+
+export function resetRateLimitForTests() {
+  rateLimitStore.clear();
 }
 
-function sanitizeHttpUrl(value, maxLen = 500) {
-  const raw = trimField(value, maxLen);
+function stripControlChars(str, preserveNewlines = false) {
+  if (preserveNewlines) {
+    return str.replace(/\r\n?/g, '\n').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
+  }
+  return str.replace(/[\x00-\x1F\x7F]/g, ' ');
+}
+
+function trimField(value, maxLen, { preserveNewlines = false } = {}) {
+  if (typeof value !== 'string') return '';
+  return stripControlChars(value, preserveNewlines).trim().slice(0, maxLen);
+}
+
+function buildAllowedOrigins(request, env) {
+  const allowed = new Set([DEFAULT_CANONICAL_ORIGIN]);
+  try {
+    const reqUrl = new URL(request.url);
+    if (reqUrl.origin && reqUrl.origin !== 'null') {
+      allowed.add(reqUrl.origin);
+    }
+  } catch (_err) {}
+
+  const extra = typeof env.ALLOWED_ORIGINS === 'string' ? env.ALLOWED_ORIGINS : '';
+  if (extra) {
+    for (const part of extra.split(',')) {
+      const candidate = part.trim();
+      if (!candidate) continue;
+      try {
+        const parsed = new URL(candidate);
+        if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && parsed.origin !== 'null') {
+          allowed.add(parsed.origin);
+        }
+      } catch (_err) {}
+    }
+  }
+  return allowed;
+}
+
+function sanitizeSameOriginUrl(value, allowedOrigins, maxLen = 300) {
+  const raw = trimField(value, 1000);
   if (!raw) return '';
   try {
     const parsed = new URL(raw);
-    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-      return parsed.toString().slice(0, maxLen);
-    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+    if (parsed.username || parsed.password) return '';
+    if (!allowedOrigins.has(parsed.origin)) return '';
+    return parsed.toString().slice(0, maxLen);
   } catch (_err) {
     return '';
   }
-  return '';
 }
 
-function jsonResponse(payload, status = 200) {
-  return Response.json(payload, {
-    status,
-    headers: { 'Cache-Control': 'no-store' }
-  });
+function isValidAppsScriptWebhookUrl(rawUrl) {
+  if (!rawUrl) return false;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:') return false;
+    if (parsed.hostname !== 'script.google.com') return false;
+    if (parsed.username || parsed.password || parsed.port) return false;
+    return /^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(parsed.pathname);
+  } catch (_err) {
+    return false;
+  }
 }
 
-export async function handleFeedbackRequest(request, env = process.env, fetchImpl = fetch) {
+function getClientIp(request) {
+  const realIp = (request.headers.get('x-real-ip') || '').trim();
+  if (realIp) return realIp;
+  const xff = request.headers.get('x-forwarded-for') || '';
+  const first = xff.split(',')[0].trim();
+  return first || 'unknown';
+}
+
+function checkRateLimit(clientKey, now = Date.now()) {
+  if (rateLimitStore.size > 500) {
+    for (const [key, timestamps] of rateLimitStore.entries()) {
+      const fresh = timestamps.filter(ts => now - ts < RATE_LIMIT_WINDOW_MS);
+      if (fresh.length === 0) rateLimitStore.delete(key);
+      else rateLimitStore.set(key, fresh);
+    }
+  }
+
+  const prev = rateLimitStore.get(clientKey) || [];
+  const recent = prev.filter(ts => now - ts < RATE_LIMIT_WINDOW_MS);
+  if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
+    rateLimitStore.set(clientKey, recent);
+    return false;
+  }
+  recent.push(now);
+  rateLimitStore.set(clientKey, recent);
+  return true;
+}
+
+async function readBodyWithinLimit(request) {
   const contentLengthHeader = request.headers.get('content-length');
   if (contentLengthHeader) {
     const contentLength = Number(contentLengthHeader);
     if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-      return jsonResponse(
-        { ok: false, code: 'PAYLOAD_TOO_LARGE', error: 'Слишком большой размер запроса.' },
-        413
-      );
+      return { tooLarge: true, text: null };
     }
+  }
+
+  if (request.body && typeof request.body.getReader === 'function') {
+    const reader = request.body.getReader();
+    const chunks = [];
+    let totalBytes = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_BODY_BYTES) {
+        try {
+          await reader.cancel();
+        } catch (_err) {}
+        return { tooLarge: true, text: null };
+      }
+      chunks.push(value);
+    }
+
+    const merged = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(merged);
+    return { tooLarge: false, text };
+  }
+
+  const buf = await request.arrayBuffer();
+  if (buf.byteLength > MAX_BODY_BYTES) {
+    return { tooLarge: true, text: null };
+  }
+  const text = new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(buf));
+  return { tooLarge: false, text };
+}
+
+function jsonResponse(payload, status = 200, extraHeaders = {}) {
+  return Response.json(payload, {
+    status,
+    headers: {
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Vary': 'Origin, Sec-Fetch-Site',
+      ...extraHeaders
+    }
+  });
+}
+
+export async function handleFeedbackRequest(request, env = process.env, fetchImpl = fetch) {
+  if (request.method && request.method.toUpperCase() !== 'POST') {
+    return jsonResponse(
+      { ok: false, code: 'METHOD_NOT_ALLOWED', error: 'Метод не поддерживается.' },
+      405,
+      { Allow: 'POST' }
+    );
+  }
+
+  const contentType = (request.headers.get('content-type') || '').trim();
+  if (!/^application\/json\b/i.test(contentType)) {
+    return jsonResponse(
+      { ok: false, code: 'INVALID_CONTENT_TYPE', error: 'Ожидался заголовок Content-Type: application/json.' },
+      415
+    );
+  }
+
+  const secFetchSite = (request.headers.get('sec-fetch-site') || '').trim().toLowerCase();
+  if (secFetchSite && secFetchSite !== 'same-origin') {
+    return jsonResponse(
+      { ok: false, code: 'FORBIDDEN_ORIGIN', error: 'Запрос отклонён политикой источника.' },
+      403
+    );
+  }
+
+  const allowedOrigins = buildAllowedOrigins(request, env);
+  const origin = (request.headers.get('origin') || '').trim();
+  if (!origin || !allowedOrigins.has(origin)) {
+    return jsonResponse(
+      { ok: false, code: 'FORBIDDEN_ORIGIN', error: 'Запрос разрешён только со страниц сайта.' },
+      403
+    );
+  }
+
+  const clientIp = getClientIp(request);
+  if (!checkRateLimit(clientIp)) {
+    return jsonResponse(
+      {
+        ok: false,
+        code: 'RATE_LIMITED',
+        error: 'Слишком много сообщений подряд. Подождите минуту и попробуйте снова.'
+      },
+      429,
+      { 'Retry-After': '60' }
+    );
   }
 
   let body;
   try {
-    const rawText = await request.text();
-    if (rawText.length > MAX_BODY_BYTES) {
+    const readRes = await readBodyWithinLimit(request);
+    if (readRes.tooLarge) {
       return jsonResponse(
         { ok: false, code: 'PAYLOAD_TOO_LARGE', error: 'Слишком большой размер запроса.' },
         413
       );
     }
-    body = JSON.parse(rawText);
+    body = JSON.parse(readRes.text);
   } catch (_err) {
     return jsonResponse(
       { ok: false, code: 'INVALID_JSON', error: 'Некорректный формат данных.' },
@@ -70,7 +246,19 @@ export async function handleFeedbackRequest(request, env = process.env, fetchImp
     return jsonResponse({ ok: true, ignored: true }, 200);
   }
 
-  const description = trimField(body.description, MAX_DESCRIPTION_LEN + 1);
+  let category = 'Ошибка в фактах или цифрах';
+  if (body.category !== undefined && body.category !== null && body.category !== '') {
+    const trimmedCategory = trimField(body.category, 120);
+    if (!trimmedCategory || !ALLOWED_CATEGORIES.has(trimmedCategory)) {
+      return jsonResponse(
+        { ok: false, code: 'VALIDATION_ERROR', error: 'Недопустимая категория обращения.' },
+        400
+      );
+    }
+    category = trimmedCategory;
+  }
+
+  const description = trimField(body.description, MAX_DESCRIPTION_LEN + 1, { preserveNewlines: true });
   if (description.length < MIN_DESCRIPTION_LEN || description.length > MAX_DESCRIPTION_LEN) {
     return jsonResponse(
       {
@@ -83,7 +271,8 @@ export async function handleFeedbackRequest(request, env = process.env, fetchImp
   }
 
   const webhookUrl = trimField(env.FEEDBACK_WEBHOOK_URL, 1000);
-  if (!webhookUrl || !webhookUrl.startsWith('https://')) {
+  const sharedSecret = trimField(env.FEEDBACK_SECRET, 256);
+  if (!isValidAppsScriptWebhookUrl(webhookUrl) || sharedSecret.length < MIN_SECRET_LEN) {
     return jsonResponse(
       {
         ok: false,
@@ -94,21 +283,25 @@ export async function handleFeedbackRequest(request, env = process.env, fetchImp
     );
   }
 
+  const rawHash = trimField(body.hash, 120);
+  const safeHash = /^#[A-Za-z0-9/_-]{1,120}$/.test(rawHash) ? rawHash : '#hub';
+
+  const rawViewport = trimField(body.viewport, 40);
+  const safeViewport = /^\d{2,5}[×x]\d{2,5}$/.test(rawViewport) ? rawViewport : '';
+
   const upstreamPayload = {
     timestamp: new Date().toISOString(),
-    category: trimField(body.category, 120) || 'Ошибка в фактах или цифрах',
+    category,
     location: trimField(body.location, 200) || 'Не указано',
-    hash: trimField(body.hash, 200) || '#hub',
+    hash: safeHash,
     description,
     contact: trimField(body.contact, 200),
-    viewport: trimField(body.viewport, 40),
-    pageUrl: sanitizeHttpUrl(body.pageUrl) || sanitizeHttpUrl(request.headers.get('referer'))
+    viewport: safeViewport,
+    pageUrl:
+      sanitizeSameOriginUrl(body.pageUrl, allowedOrigins) ||
+      sanitizeSameOriginUrl(request.headers.get('referer'), allowedOrigins),
+    secret: sharedSecret
   };
-
-  const sharedSecret = trimField(env.FEEDBACK_SECRET, 256);
-  if (sharedSecret) {
-    upstreamPayload.secret = sharedSecret;
-  }
 
   let upstreamRes;
   try {
@@ -144,14 +337,17 @@ export async function handleFeedbackRequest(request, env = process.env, fetchImp
       {
         ok: false,
         code: 'UPSTREAM_INVALID_RESPONSE',
-        error: 'Приёмник вернул неожиданный ответ (проверьте права доступа Apps Script).'
+        error: 'Приёмник сообщений временно недоступен.'
       },
       502
     );
   }
 
   if (!upstreamJson || upstreamJson.ok !== true) {
-    console.error('Feedback upstream rejected payload:', upstreamJson && upstreamJson.error ? upstreamJson.error : 'unknown');
+    console.error(
+      'Feedback upstream rejected payload:',
+      upstreamJson && upstreamJson.error ? upstreamJson.error : 'unknown'
+    );
     return jsonResponse(
       { ok: false, code: 'UPSTREAM_REJECTED', error: 'Приёмник отклонил запись.' },
       502

@@ -470,7 +470,7 @@ const threeCtrl = {
 
     if (!container) return;
 
-    if (window.__threeLoadError || typeof THREE === 'undefined') {
+    if (window.__threeLoadError || typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined') {
       if (errBanner) errBanner.style.display = 'flex';
       if (errText) errText.textContent = 'Библиотека Three.js загружается или недоступна. Проверьте подключение.';
       return;
@@ -820,7 +820,7 @@ const threeCtrl = {
     }
 
     const draco = new THREE.DRACOLoader();
-    draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/gltf/');
+    draco.setDecoderPath('./vendor/three/draco/gltf/');
     const loader = new THREE.GLTFLoader();
     loader.setDRACOLoader(draco);
 
@@ -1082,7 +1082,7 @@ const threeCtrl = {
     if (typeof THREE.DRACOLoader !== 'undefined') {
       // Модель собрана скриптом docs/blender/vver1200_reactor_v491.py со сжатием Draco
       const draco = new THREE.DRACOLoader();
-      draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/gltf/');
+      draco.setDecoderPath('./vendor/three/draco/gltf/');
       loader.setDRACOLoader(draco);
     }
     loader.load(

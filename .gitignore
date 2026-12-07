@@ -1,9 +1,9 @@
 # Локальные зависимости, секреты окружения и ОС
 node_modules/
 .vercel/
-.env
-.env.local
-.env.*.local
+.env*
+!.env.example
+verify*.txt
 .DS_Store
 Thumbs.db
 

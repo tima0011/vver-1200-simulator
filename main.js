@@ -24,7 +24,11 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       const ss = String(now.getSeconds()).padStart(2, '0');
       const entry = document.createElement('div');
       entry.className = 'log-entry ' + (type === 'warn' ? 'warn' : type === 'danger' ? 'danger' : type === 'ok' ? 'ok' : '');
-      entry.innerHTML = `<span class="log-time">[${hh}:${mm}:${ss}]</span>${message}`;
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'log-time';
+      timeSpan.textContent = `[${hh}:${mm}:${ss}]`;
+      entry.appendChild(timeSpan);
+      entry.appendChild(document.createTextNode(String(message)));
       eventLogEl.prepend(entry);
       while (eventLogEl.children.length > 60) {
         eventLogEl.removeChild(eventLogEl.lastChild);
@@ -624,7 +628,8 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function renderMathInTheory() {

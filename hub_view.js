@@ -191,7 +191,8 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function renderFissionBlock(includeBasicsBtn) {
@@ -1094,7 +1095,11 @@
                 failureKind = 'local_static';
               } else if (res.status === 503 || (resJson && resJson.code === 'WEBHOOK_NOT_CONFIGURED')) {
                 failureKind = 'not_configured';
-              } else if (res.status === 400 && resJson && resJson.error) {
+              } else if (
+                (res.status === 400 || res.status === 429 || res.status === 403 || res.status === 413 || res.status === 415) &&
+                resJson &&
+                resJson.error
+              ) {
                 failureKind = 'validation';
                 serverErrorMsg = resJson.error;
               } else {
@@ -1103,24 +1108,6 @@
             } catch (_netErr) {
               failureKind = 'network';
             }
-          }
-
-          if (failureKind !== 'validation') {
-            try {
-              const prev = JSON.parse(localStorage.getItem('reactorlab_feedback_log') || '[]');
-              const next = Array.isArray(prev) ? prev.slice(-19) : [];
-              next.push({
-                ts: new Date().toISOString(),
-                category,
-                location: locationVal,
-                hash: curHash,
-                description: descVal,
-                contact: contactVal || null,
-                viewport,
-                delivered
-              });
-              localStorage.setItem('reactorlab_feedback_log', JSON.stringify(next));
-            } catch (_err) {}
           }
 
           if (delivered) {
@@ -1212,6 +1199,9 @@
   }
 
   function bindGlobalFeedbackTriggers() {
+    try {
+      localStorage.removeItem('reactorlab_feedback_log');
+    } catch (_err) {}
     if (document.documentElement.dataset.rlFeedbackBound === '1') return;
     document.documentElement.dataset.rlFeedbackBound = '1';
     document.addEventListener('click', e => {

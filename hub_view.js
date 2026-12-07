@@ -739,6 +739,25 @@
     '#theory': 'Инженерный базис и источники'
   };
 
+  function getFeedbackContext() {
+    const theoryModal = document.getElementById('modalTheory') || document.getElementById('theoryDrawer');
+    if (theoryModal && theoryModal.classList.contains('open')) {
+      const activeTab = theoryModal.querySelector('.theory-tab.active');
+      const tabTitle = activeTab ? activeTab.textContent.replace(/\s+/g, ' ').trim() : '';
+      return {
+        hash: '#theory',
+        label: tabTitle ? `Инженерный базис — ${tabTitle}` : FEEDBACK_LOCATION_MAP['#theory']
+      };
+    }
+    const simModeHash = window.sim && window.sim.viewMode ? `#${window.sim.viewMode}` : '#hub';
+    const rawHash = (window.location.hash || '').trim() || simModeHash;
+    const clean = rawHash.toLowerCase().replace(/\/+$/, '') || '#hub';
+    if (Object.prototype.hasOwnProperty.call(FEEDBACK_LOCATION_MAP, clean)) {
+      return { hash: rawHash, label: FEEDBACK_LOCATION_MAP[clean] };
+    }
+    return { hash: rawHash, label: `Страница не найдена (${rawHash || clean})` };
+  }
+
   function getFeedbackLocationLabel(rawHash) {
     const clean = (rawHash || '#hub').trim().toLowerCase().replace(/\/+$/, '') || '#hub';
     if (Object.prototype.hasOwnProperty.call(FEEDBACK_LOCATION_MAP, clean)) {
@@ -768,9 +787,11 @@
           </form>
         </div>
         <p class="hub-text">
-          Нашли неточность в цифрах, опечатку, непонятный текст или сбой симулятора? Опишите проблему ниже.
+          Нашли неточность в цифрах, опечатку, непонятный текст или сбой симулятора? Опишите проблему — сообщение уйдёт напрямую автору.
         </p>
         <form id="hubFeedbackForm" class="hub-fb-form" novalidate>
+          <input class="hub-fb-hp" type="text" name="rl_hp_field" tabindex="-1" autocomplete="off" aria-hidden="true">
+
           <fieldset class="hub-fb-fieldset">
             <legend class="hub-fb-legend">О чём ошибка?</legend>
             <div class="hub-fb-radios">
@@ -795,7 +816,7 @@
 
           <div class="hub-fb-field">
             <label class="hub-fb-label" for="hubFbLocation">Раздел сайта</label>
-            <input class="hub-fb-input" type="text" id="hubFbLocation" name="location">
+            <input class="hub-fb-input" type="text" id="hubFbLocation" name="location" maxlength="200">
           </div>
 
           <div class="hub-fb-field">
@@ -808,6 +829,7 @@
               rows="4"
               required
               minlength="8"
+              maxlength="4000"
               autofocus
               aria-describedby="hubFbDescHint"
               data-error="hubFbDescError"
@@ -827,6 +849,7 @@
               type="text"
               id="hubFbContact"
               name="contact"
+              maxlength="200"
               autocomplete="email"
               autocorrect="off"
               autocapitalize="none"
@@ -835,14 +858,15 @@
             >
           </div>
 
+          <div class="hub-dialog-status" id="hubFeedbackCopyStatus" role="status" aria-live="polite" hidden></div>
+
           <div class="hub-fb-preview" id="hubFbPreviewWrap" hidden>
-            <div class="hub-dialog-status" id="hubFeedbackCopyStatus" role="status" aria-live="polite"></div>
             <textarea id="hubFbOutput" class="hub-fb-output" rows="4" readonly aria-label="Сформированный текст обращения"></textarea>
           </div>
 
           <div class="hub-dialog-actions">
             <button type="button" class="hub-btn hub-btn-ghost" id="hubFbCancel">Закрыть</button>
-            <button type="submit" class="hub-btn hub-btn-primary" id="hubFbSubmit">Сформировать и скопировать</button>
+            <button type="submit" class="hub-btn hub-btn-primary" id="hubFbSubmit">Отправить сообщение</button>
           </div>
         </form>
       </div>`;
@@ -879,10 +903,13 @@
     const descEl = dialog.querySelector('#hubFbDesc');
     const locEl = dialog.querySelector('#hubFbLocation');
     const contactEl = dialog.querySelector('#hubFbContact');
+    const hpEl = dialog.querySelector('input[name="rl_hp_field"]');
+    const submitBtn = dialog.querySelector('#hubFbSubmit');
     const cancelBtn = dialog.querySelector('#hubFbCancel');
     const previewWrap = dialog.querySelector('#hubFbPreviewWrap');
     const outputEl = dialog.querySelector('#hubFbOutput');
     const statusEl = dialog.querySelector('#hubFeedbackCopyStatus');
+    let isSubmitting = false;
 
     const announcer = document.createElement('div');
     announcer.setAttribute('aria-live', 'polite');
@@ -942,6 +969,7 @@
 
     dialog._resetFeedbackState = locationLabel => {
       if (form) form.reset();
+      isSubmitting = false;
       descDirty = false;
       descActivated = false;
       clearTimeout(announceTimer);
@@ -955,7 +983,16 @@
       if (locEl) locEl.value = locationLabel || 'Главная страница';
       if (previewWrap) previewWrap.hidden = true;
       if (outputEl) outputEl.value = '';
-      if (statusEl) statusEl.textContent = '';
+      if (statusEl) {
+        statusEl.textContent = '';
+        statusEl.hidden = true;
+        delete statusEl.dataset.state;
+      }
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.removeAttribute('aria-busy');
+        submitBtn.textContent = 'Отправить сообщение';
+      }
     };
 
     if (descEl) {
@@ -982,6 +1019,8 @@
     if (form) {
       form.addEventListener('submit', async event => {
         event.preventDefault();
+        if (isSubmitting) return;
+
         descActivated = true;
         const ok = syncDescValidation(true, false);
         if (!ok) {
@@ -991,8 +1030,9 @@
         }
 
         const category = (form.querySelector('input[name="category"]:checked') || {}).value || 'Ошибка в фактах или цифрах';
-        const curHash = window.location.hash || '#hub';
-        const locationVal = (locEl ? locEl.value.trim() : '') || getFeedbackLocationLabel(curHash);
+        const ctx = getFeedbackContext();
+        const curHash = ctx.hash;
+        const locationVal = (locEl ? locEl.value.trim() : '') || ctx.label || getFeedbackLocationLabel(curHash);
         const descVal = descEl ? descEl.value.trim() : '';
         const contactVal = contactEl ? contactEl.value.trim() : '';
         const viewport = `${window.innerWidth}×${window.innerHeight}`;
@@ -1007,37 +1047,153 @@
         lines.push(`Экран: ${viewport}`);
         const reportText = lines.join('\n');
 
-        try {
-          const prev = JSON.parse(localStorage.getItem('reactorlab_feedback_log') || '[]');
-          const next = Array.isArray(prev) ? prev.slice(-19) : [];
-          next.push({
-            ts: new Date().toISOString(),
-            category,
-            location: locationVal,
-            hash: curHash,
-            description: descVal,
-            contact: contactVal || null,
-            viewport
-          });
-          localStorage.setItem('reactorlab_feedback_log', JSON.stringify(next));
-        } catch (_err) {}
-
-        let copied = false;
-        try {
-          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-            await navigator.clipboard.writeText(reportText);
-            copied = true;
-          }
-        } catch (_err) {}
-
-        if (outputEl) outputEl.value = reportText;
-        if (previewWrap) previewWrap.hidden = false;
-        if (statusEl) {
-          statusEl.textContent = copied
-            ? 'Обращение сформировано и скопировано в буфер обмена — можно сразу отправить автору.'
-            : 'Обращение сформировано — скопируйте готовый текст из поля ниже.';
+        isSubmitting = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.setAttribute('aria-busy', 'true');
+          submitBtn.textContent = 'Отправка…';
         }
-        if (window.sound && typeof window.sound.click === 'function') window.sound.click(680);
+        if (statusEl) {
+          statusEl.hidden = true;
+          statusEl.textContent = '';
+          delete statusEl.dataset.state;
+        }
+
+        let delivered = false;
+        let failureKind = 'network';
+        let serverErrorMsg = '';
+        const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+
+        try {
+          if (!isHttp) {
+            failureKind = 'file_protocol';
+          } else {
+            try {
+              const res = await fetch('/api/feedback', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  category,
+                  location: locationVal,
+                  hash: curHash,
+                  description: descVal,
+                  contact: contactVal,
+                  viewport,
+                  pageUrl: window.location.href,
+                  rl_hp_field: hpEl ? hpEl.value : ''
+                })
+              });
+              let resJson = null;
+              try {
+                resJson = await res.json();
+              } catch (_jsonErr) {}
+
+              if (res.ok && resJson && resJson.ok === true) {
+                delivered = true;
+              } else if (res.status === 404 || res.status === 501) {
+                failureKind = 'local_static';
+              } else if (res.status === 503 || (resJson && resJson.code === 'WEBHOOK_NOT_CONFIGURED')) {
+                failureKind = 'not_configured';
+              } else if (res.status === 400 && resJson && resJson.error) {
+                failureKind = 'validation';
+                serverErrorMsg = resJson.error;
+              } else {
+                failureKind = 'server';
+              }
+            } catch (_netErr) {
+              failureKind = 'network';
+            }
+          }
+
+          if (failureKind !== 'validation') {
+            try {
+              const prev = JSON.parse(localStorage.getItem('reactorlab_feedback_log') || '[]');
+              const next = Array.isArray(prev) ? prev.slice(-19) : [];
+              next.push({
+                ts: new Date().toISOString(),
+                category,
+                location: locationVal,
+                hash: curHash,
+                description: descVal,
+                contact: contactVal || null,
+                viewport,
+                delivered
+              });
+              localStorage.setItem('reactorlab_feedback_log', JSON.stringify(next));
+            } catch (_err) {}
+          }
+
+          if (delivered) {
+            form.reset();
+            if (locEl) locEl.value = locationVal;
+            if (contactEl && contactVal) contactEl.value = contactVal;
+            descDirty = false;
+            descActivated = false;
+            if (descEl) {
+              descEl.setCustomValidity('');
+              descEl.classList.remove('user-invalid-fallback');
+              descEl.setAttribute('aria-invalid', 'false');
+              linkError(descEl, false);
+            }
+            if (outputEl) outputEl.value = '';
+            if (previewWrap) previewWrap.hidden = true;
+            if (statusEl) {
+              statusEl.dataset.state = 'success';
+              statusEl.textContent = '✓ Сообщение отправлено — спасибо! Запись передана автору на проверку.';
+              statusEl.hidden = false;
+            }
+            if (window.sound && typeof window.sound.click === 'function') window.sound.click(720);
+          } else if (failureKind === 'validation') {
+            if (previewWrap) previewWrap.hidden = true;
+            if (statusEl) {
+              statusEl.dataset.state = 'error';
+              statusEl.textContent = `⚠ ${serverErrorMsg || 'Проверьте заполнение формы.'}`;
+              statusEl.hidden = false;
+            }
+            if (descEl) descEl.focus();
+            if (window.sound && typeof window.sound.click === 'function') window.sound.click(420);
+          } else {
+            let copied = false;
+            try {
+              if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                await navigator.clipboard.writeText(reportText);
+                copied = true;
+              }
+            } catch (_err) {}
+
+            if (outputEl) outputEl.value = reportText;
+            if (previewWrap) previewWrap.hidden = false;
+            if (statusEl) {
+              statusEl.dataset.state = 'fallback';
+              if (failureKind === 'file_protocol' || failureKind === 'local_static') {
+                statusEl.textContent = copied
+                  ? '⚠ Локальный просмотр не обрабатывает серверную отправку — текст скопирован в буфер обмена (на хостинге Vercel сообщение уйдёт автоматически).'
+                  : '⚠ Локальный просмотр не обрабатывает серверную отправку — скопируйте текст из поля ниже.';
+              } else if (failureKind === 'not_configured') {
+                statusEl.textContent = copied
+                  ? '⚠ Приёмник сообщений на сервере ещё не подключён — текст обращения скопирован в буфер обмена.'
+                  : '⚠ Приёмник сообщений на сервере ещё не подключён — скопируйте готовый текст из поля ниже.';
+              } else {
+                statusEl.textContent = copied
+                  ? '⚠ Не удалось отправить на сервер — текст обращения скопирован в буфер обмена.'
+                  : '⚠ Не удалось отправить на сервер — скопируйте готовый текст из поля ниже.';
+              }
+              statusEl.hidden = false;
+            }
+            const actionsEl = dialog.querySelector('.hub-dialog-actions');
+            if (actionsEl && typeof actionsEl.scrollIntoView === 'function') {
+              actionsEl.scrollIntoView({ block: 'nearest' });
+            }
+            if (window.sound && typeof window.sound.click === 'function') window.sound.click(560);
+          }
+        } finally {
+          isSubmitting = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.removeAttribute('aria-busy');
+            submitBtn.textContent = 'Отправить сообщение';
+          }
+        }
       });
     }
 
@@ -1046,13 +1202,29 @@
 
   function openFeedbackDialog() {
     const dialog = ensureFeedbackDialog();
-    const curHash = window.location.hash || '#hub';
+    const ctx = getFeedbackContext();
     if (typeof dialog._resetFeedbackState === 'function') {
-      dialog._resetFeedbackState(getFeedbackLocationLabel(curHash));
+      dialog._resetFeedbackState(ctx.label);
     }
     if (typeof dialog.showModal === 'function' && !dialog.open) {
       dialog.showModal();
     }
+  }
+
+  function bindGlobalFeedbackTriggers() {
+    if (document.documentElement.dataset.rlFeedbackBound === '1') return;
+    document.documentElement.dataset.rlFeedbackBound = '1';
+    document.addEventListener('click', e => {
+      const feedbackBtn = e.target.closest('[data-hub-feedback]');
+      if (!feedbackBtn) return;
+      try {
+        document.querySelectorAll('.hub-top-dropdown').forEach(p => {
+          if (typeof p.hidePopover === 'function' && p.matches && p.matches(':popover-open')) p.hidePopover();
+        });
+      } catch (_err) {}
+      openFeedbackDialog(feedbackBtn);
+      if (window.sound && typeof window.sound.click === 'function') window.sound.click(620);
+    });
   }
 
   function bindFallbacks(root) {
@@ -1106,7 +1278,6 @@
 
   function initHubTopNav() {
     const nav = document.getElementById('hubTopNav');
-    const rightBar = document.getElementById('hubTopRight');
 
     if (nav && !nav.dataset.bound) {
       nav.dataset.bound = '1';
@@ -1146,21 +1317,6 @@
           return;
         }
         if (window.sound && typeof window.sound.click === 'function') window.sound.click(640);
-      });
-    }
-
-    if (rightBar && !rightBar.dataset.bound) {
-      rightBar.dataset.bound = '1';
-      rightBar.addEventListener('click', e => {
-        const feedbackBtn = e.target.closest('[data-hub-feedback]');
-        if (!feedbackBtn) return;
-        try {
-          document.querySelectorAll('.hub-top-dropdown').forEach(p => {
-            if (typeof p.hidePopover === 'function' && p.matches && p.matches(':popover-open')) p.hidePopover();
-          });
-        } catch (_err) {}
-        openFeedbackDialog(feedbackBtn);
-        if (window.sound && typeof window.sound.click === 'function') window.sound.click(620);
       });
     }
 
@@ -1304,13 +1460,6 @@
         return;
       }
 
-      const feedbackBtn = e.target.closest('[data-hub-feedback]');
-      if (feedbackBtn) {
-        openFeedbackDialog(feedbackBtn);
-        if (window.sound && typeof window.sound.click === 'function') window.sound.click(620);
-        return;
-      }
-
       const launchBtn = e.target.closest('[data-hub-launch]');
       if (launchBtn) {
         const target = launchBtn.dataset.hubLaunch;
@@ -1343,6 +1492,7 @@
     }
   }
 
+  bindGlobalFeedbackTriggers();
   const root = document.getElementById('tab-hub');
   if (root) render(root);
 })();

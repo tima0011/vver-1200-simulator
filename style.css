@@ -327,6 +327,11 @@ code,
   color: #FFFFFF;
 }
 
+.btn-icon-toggle:focus-visible {
+  outline: 2px solid #A9BDC9;
+  outline-offset: 2px;
+}
+
 .btn-icon-toggle.active {
   border-color: #A9BDC9;
   background: #2E4F6B;
@@ -1261,6 +1266,14 @@ code,
   color: var(--header-muted);
 }
 
+.theory-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.theory-feedback-btn,
 .theory-close-btn {
   background: var(--header-surface);
   border: 1px solid var(--header-control-border);
@@ -1278,10 +1291,23 @@ code,
   flex-shrink: 0;
 }
 
+.theory-feedback-btn {
+  background: transparent;
+  color: #D6E2EA;
+  padding: 6px 12px;
+}
+
+.theory-feedback-btn:hover,
 .theory-close-btn:hover {
   background: #2E4F6B;
   color: #FFFFFF;
   border-color: #A9BDC9;
+}
+
+.theory-feedback-btn:focus-visible,
+.theory-close-btn:focus-visible {
+  outline: 2px solid #A9BDC9;
+  outline-offset: 2px;
 }
 
 /* Переключатель вкладок по 5 разделам физики + первоисточники (в одну строку на 1366px) */

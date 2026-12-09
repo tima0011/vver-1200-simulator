@@ -142,20 +142,29 @@
   };
 
   const holdButton = (parent, label, direction) => {
-    const btn = el('button', 'ctl-btn', label);
+    const btn = el('button', 'ctl-btn ctl-btn-hold', label);
     btn.type = 'button';
     const release = () => {
       sim.rodCommand = 0;
       btn.classList.remove('on');
     };
-    btn.addEventListener('pointerdown', () => {
+    btn.addEventListener('pointerdown', (e) => {
       if (sim.armEnabled || sim.az1Tripped) return;
+      e.preventDefault();
+      try {
+        btn.setPointerCapture(e.pointerId);
+      } catch (_err) {}
       sim.rodCommand = direction;
       btn.classList.add('on');
       click(540);
     });
     btn.addEventListener('pointerup', release);
-    btn.addEventListener('pointerleave', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('lostpointercapture', release);
+    btn.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'touch') release();
+    });
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
     parent.appendChild(btn);
     onRefresh(() => { btn.disabled = sim.armEnabled || sim.az1Tripped; });
   };
@@ -469,6 +478,82 @@
     root.insertBefore(charts, eventLog);
   }
 
+  function buildMobileDeskTabs() {
+    const controlsScreen = document.getElementById('controlsScreen');
+    const tabControls = document.getElementById('tabControls');
+    if (!controlsScreen || !tabControls || document.getElementById('bshuMobileTabs')) return;
+
+    const desks = [
+      { id: 'panelViur', label: 'ВИУР · Реактор' },
+      { id: 'panelViut', label: 'ВИУТ · Турбина' },
+      { id: 'panelTelemetry', label: 'Табло и журнал', withDot: true }
+    ];
+
+    const bar = el('div', 'bshu-mobile-tabs');
+    bar.id = 'bshuMobileTabs';
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', 'Посты БЩУ');
+
+    let activeDesk = 'panelViur';
+    let alarmDot = null;
+
+    const applyDesk = (targetId) => {
+      activeDesk = targetId;
+      bar.querySelectorAll('.bshu-mobile-tab').forEach((btn) => {
+        const isOn = btn.dataset.desk === targetId;
+        btn.classList.toggle('is-active', isOn);
+        btn.setAttribute('aria-selected', isOn ? 'true' : 'false');
+      });
+      desks.forEach((d) => {
+        const panel = document.getElementById(d.id);
+        if (panel) panel.classList.toggle('is-mobile-active', d.id === targetId);
+      });
+      if (targetId === 'panelTelemetry' && typeof window.sampleCharts === 'function') {
+        requestAnimationFrame(() => window.sampleCharts(performance.now(), true));
+      }
+    };
+
+    desks.forEach((d) => {
+      const btn = el('button', 'bshu-mobile-tab', d.label);
+      btn.type = 'button';
+      btn.dataset.desk = d.id;
+      btn.setAttribute('role', 'tab');
+      if (d.withDot) {
+        const dot = el('span', 'bshu-alarm-dot');
+        dot.id = 'bshuAlarmDot';
+        dot.hidden = true;
+        btn.appendChild(dot);
+        alarmDot = dot;
+      }
+      btn.addEventListener('click', () => {
+        applyDesk(d.id);
+        click(610);
+      });
+      bar.appendChild(btn);
+    });
+
+    controlsScreen.insertBefore(bar, tabControls);
+    applyDesk(activeDesk);
+
+    onRefresh(() => {
+      if (!alarmDot) return;
+      const telemetryPanel = document.getElementById('panelTelemetry');
+      if (!telemetryPanel) return;
+      const hasDanger = Boolean(telemetryPanel.querySelector('.ctl-alarm[data-state="danger"]'));
+      const hasWarn = Boolean(telemetryPanel.querySelector('.ctl-alarm[data-state="warn"]'));
+      if (hasDanger) {
+        alarmDot.hidden = false;
+        alarmDot.dataset.state = 'danger';
+      } else if (hasWarn) {
+        alarmDot.hidden = false;
+        alarmDot.dataset.state = 'warn';
+      } else {
+        alarmDot.hidden = true;
+        alarmDot.dataset.state = '';
+      }
+    });
+  }
+
   function refresh(force = false) {
     if (!force && sim.viewMode !== 'controls') return;
     updaters.forEach((update) => update());
@@ -483,8 +568,9 @@
     buildViur(viur);
     buildViut(viut);
     buildSignals(telemetry);
+    buildMobileDeskTabs();
     setInterval(refresh, REFRESH_MS);
-    refresh();
+    refresh(true);
   }
 
   init();

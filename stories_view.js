@@ -1381,9 +1381,12 @@
       <div class="story-lightbox-inner">
         <div class="story-lightbox-bar">
           <span class="story-lightbox-hint">Нажмите Esc или кликните вне снимка, чтобы закрыть</span>
-          <form method="dialog">
-            <button type="submit" class="story-lightbox-close" aria-label="Закрыть просмотр">✕</button>
-          </form>
+          <div class="story-lightbox-actions">
+            <button type="button" class="story-lightbox-zoom-btn" id="storyLightboxZoom" aria-pressed="false">2× масштаб</button>
+            <form method="dialog">
+              <button type="submit" class="story-lightbox-close" aria-label="Закрыть просмотр">✕</button>
+            </form>
+          </div>
         </div>
         <figure class="story-lightbox-figure">
           <img id="storyLightboxImg" class="story-lightbox-img" src="" alt="">
@@ -1392,6 +1395,16 @@
       </div>`;
 
     document.body.appendChild(dialog);
+
+    const zoomBtn = dialog.querySelector('#storyLightboxZoom');
+    if (zoomBtn) {
+      zoomBtn.addEventListener('click', () => {
+        const nextZoomed = !dialog.classList.contains('is-zoomed');
+        dialog.classList.toggle('is-zoomed', nextZoomed);
+        zoomBtn.setAttribute('aria-pressed', nextZoomed ? 'true' : 'false');
+        zoomBtn.textContent = nextZoomed ? '1× вписать' : '2× масштаб';
+      });
+    }
 
     // Fallback для браузеров без нативной поддержки closedby="any"
     if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -1434,6 +1447,12 @@
     const imgEl = dialog.querySelector('#storyLightboxImg');
     const capEl = dialog.querySelector('#storyLightboxCaption');
     dialog.classList.toggle('story-lightbox--wide', triggerBtn.dataset.zoomWide === '1');
+    dialog.classList.remove('is-zoomed');
+    const zoomBtn = dialog.querySelector('#storyLightboxZoom');
+    if (zoomBtn) {
+      zoomBtn.setAttribute('aria-pressed', 'false');
+      zoomBtn.textContent = '2× масштаб';
+    }
     if (imgEl) {
       imgEl.src = src;
       imgEl.alt = triggerBtn.dataset.zoomAlt || '';
@@ -1557,12 +1576,23 @@
       const actionBtn = e.target.closest('[data-story-close-popover]');
       if (!actionBtn || !container.contains(actionBtn)) return;
       const pop = document.getElementById(actionBtn.dataset.storyClosePopover);
-      if (pop && typeof pop.hidePopover === 'function') {
+      if (!pop) return;
+      pop.classList.remove('is-open-fallback');
+      if (typeof pop.hidePopover === 'function') {
         try {
           if (pop.matches && pop.matches(':popover-open')) pop.hidePopover();
         } catch (_err) {}
       }
     };
+    const vverPin = container.querySelector('#storyVver491Trigger');
+    const vverPop = container.querySelector('#storyVver491Popover');
+    if (vverPin && vverPop && typeof vverPop.showPopover !== 'function') {
+      const toggleFallback = () => {
+        vverPop.classList.toggle('is-open-fallback');
+      };
+      vverPin.addEventListener('click', toggleFallback);
+      cleanups.push(() => vverPin.removeEventListener('click', toggleFallback));
+    }
     container.addEventListener('click', onPopoverAction, { capture: true });
     container.addEventListener('click', onZoomClick);
     cleanups.push(() => {
@@ -1581,6 +1611,11 @@
         const active = btn.dataset.storyToc === chapterId;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-current', active ? 'true' : 'false');
+        const nav = btn.parentElement;
+        if (active && nav && nav.scrollWidth > nav.clientWidth + 4) {
+          const targetLeft = btn.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2;
+          nav.scrollLeft = Math.max(0, targetLeft);
+        }
       });
     };
 

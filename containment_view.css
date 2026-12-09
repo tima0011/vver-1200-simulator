@@ -2,8 +2,9 @@
    РАЗРЕЗ ГЕРМООБОЛОЧКИ В-491 (containment_view.js) — Arctic Harbor SCADA
    ========================================================================== */
 .ctn-root {
+  --ctn-top: 52px;
   position: absolute;
-  top: var(--header-h, 52px);
+  top: var(--ctn-top);
   right: 0;
   bottom: 0;
   left: 0;
@@ -40,6 +41,7 @@
   height: auto;
   min-height: 0;
   user-select: none;
+  touch-action: none;
 }
 
 .ctn-ground { fill: #DFE8EF; }
@@ -646,4 +648,189 @@
   fill: #15803D;
   stroke: #FFFFFF;
   stroke-width: 1;
+}
+
+/* ---------- Подложка выдвижного реестра и подсказка жестов ---------- */
+.ctn-drawer-backdrop {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(8, 19, 31, 0.38);
+  backdrop-filter: blur(1px);
+}
+
+.ctn-touch-hint {
+  display: none;
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 5;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border-subtle, #A9BDC9);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted, #425466);
+  pointer-events: none;
+  box-shadow: var(--surface-shadow);
+}
+
+@media (pointer: coarse) {
+  .ctn-stage:not(.has-selection) .ctn-touch-hint {
+    display: block;
+  }
+}
+
+@media (hover: none) {
+  .ctn-tooltip {
+    display: none !important;
+  }
+}
+
+/* ---------- Планшеты и телефоны: схема 100% ширины, выдвижной реестр ---------- */
+@media (max-width: 960px) {
+  .ctn-root,
+  .ctn-root.is-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0 6px 6px;
+  }
+  .ctn-root:not(.is-collapsed) .ctn-drawer-backdrop {
+    display: block;
+  }
+  .ctn-panel {
+    position: absolute;
+    top: 0;
+    right: 6px;
+    bottom: 6px;
+    width: min(350px, calc(100vw - 24px));
+    z-index: 25;
+    border-radius: 8px;
+    border-width: 1px !important;
+    box-shadow: -8px 0 28px rgba(8, 19, 31, 0.24) !important;
+    transition: transform 0.24s ease, opacity 0.2s ease;
+    transform: translateX(0);
+    opacity: 1;
+  }
+  .ctn-root.is-collapsed .ctn-panel {
+    transform: translateX(calc(100% + 20px));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ctn-panel-inner,
+  .ctn-root.is-collapsed .ctn-panel-inner {
+    min-width: 0;
+    transform: none;
+  }
+  .ctn-list {
+    -webkit-overflow-scrolling: touch;
+  }
+  .ctn-row,
+  .ctn-chip,
+  .ctn-drawer-open,
+  .ctn-collapse {
+    min-height: 36px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ctn-search {
+    font-size: 16px;
+    min-height: 40px;
+  }
+  .ctn-status {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin: 0 6px 6px;
+    padding: 8px 10px;
+  }
+  .ctn-st-tabs {
+    padding-right: 6px;
+  }
+  .ctn-st-tab {
+    min-width: 32px;
+    min-height: 32px;
+  }
+  .ctn-stage:has(.ctn-flyout.open) .ctn-status {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ctn-flyout {
+    left: 6px;
+    right: 6px;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    max-height: 68%;
+    border-radius: 12px 12px 0 0;
+    background: #FFFFFF;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    transform: translateY(105%);
+    z-index: 22;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ctn-flyout.open {
+    transform: none;
+  }
+  .ctn-flyout .ctn-summary {
+    margin-bottom: 14px;
+  }
+  .ctn-close {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ctn-root {
+    --ctn-top: 44px;
+  }
+  .ctn-corner {
+    top: 8px;
+    right: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: calc(100% - 16px);
+    gap: 5px;
+  }
+  .ctn-drawer-open {
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+  .ctn-st-params {
+    display: none;
+  }
+  .ctn-st-name {
+    flex: 1 1 0;
+  }
+  .ctn-st-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+  .ctn-st-more {
+    flex: 1 1 auto;
+    min-height: 36px;
+  }
+  .ctn-st-close {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-height: 500px) and (max-width: 960px) {
+  .ctn-root {
+    --ctn-top: 38px;
+  }
+  .ctn-flyout {
+    left: auto;
+    right: 6px;
+    top: 6px;
+    bottom: 6px;
+    width: min(320px, 46vw);
+    max-height: none;
+    border-radius: 8px;
+    transform: translateX(105%);
+  }
 }

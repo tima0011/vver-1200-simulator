@@ -554,7 +554,102 @@ function getAssemblyPassport(a, rodState) {
   };
 }
 
-// Синхронизация DOM-контейнера #coreInfoPanel (скрытый дубль паспорта для инспекции и автотестов)
+function isCoreCompactLayout() {
+  if (typeof window === 'undefined') return false;
+  const c = typeof document !== 'undefined' ? document.getElementById('canvasContainer') : null;
+  const w = c && c.clientWidth > 0 ? c.clientWidth : window.innerWidth;
+  return w <= 900;
+}
+
+let lastCoreMobileBarSig = '';
+function syncCoreMobileBar() {
+  if (typeof document === 'undefined') return;
+  const bar = document.getElementById('coreMobileBar');
+  if (!bar) return;
+  if (!isCoreCompactLayout()) {
+    bar.hidden = true;
+    return;
+  }
+  bar.hidden = false;
+
+  const sig = `${coreLayerMode}|${coreShowYear ? 1 : 0}|${selectedBank === null ? 'all' : selectedBank}`;
+  if (lastCoreMobileBarSig === sig && bar.childElementCount > 0) return;
+  lastCoreMobileBarSig = sig;
+
+  let row2Html = '';
+  if (coreLayerMode === 'kq') {
+    const chips = [
+      { lbl: '< 0.86', kq: 0.80 },
+      { lbl: '0.86–1.14', kq: 1.00 },
+      { lbl: '1.15–1.23', kq: 1.20 },
+      { lbl: '≥ 1.24', kq: 1.30 }
+    ].map((st) => {
+      const s = getKqLayerStyle(st.kq);
+      return `<span class="core-kq-chip" style="background:${s.fill};color:${s.text};border-color:${s.stroke}">${st.lbl}</span>`;
+    }).join('');
+    row2Html = `<div class="core-mob-legend">${chips}</div>`;
+  } else {
+    const banks = [
+      `<button type="button" class="core-bank-btn${selectedBank === null ? ' is-on' : ''}" data-core-bank="all">Все</button>`
+    ];
+    for (let b = 1; b <= 11; b++) {
+      const isOn = selectedBank === b;
+      banks.push(`<button type="button" class="core-bank-btn${isOn ? ' is-on' : ''}" data-core-bank="${b}">${b}</button>`);
+    }
+    banks.push(`<button type="button" class="core-bank-btn is-work${selectedBank === WORKING_BANK ? ' is-on' : ''}" data-core-bank="${WORKING_BANK}">12 раб.</button>`);
+    row2Html = `<div class="core-mob-banks" role="group" aria-label="Фильтр группы ОР СУЗ">${banks.join('')}</div>`;
+  }
+
+  bar.innerHTML = `
+    <div class="core-mob-row1">
+      <div class="core-mob-seg" role="group" aria-label="Слой картограммы">
+        <button type="button" class="core-mob-btn${coreLayerMode === 'kq' ? ' is-on' : ''}" data-core-layer="kq">Тепловыделение Kq</button>
+        <button type="button" class="core-mob-btn${coreLayerMode === 'rods' ? ' is-on' : ''}" data-core-layer="rods">Органы СУЗ</button>
+      </div>
+      ${coreLayerMode === 'kq'
+        ? `<button type="button" class="core-mob-year${coreShowYear ? ' is-on' : ''}" data-core-year="1" aria-pressed="${coreShowYear ? 'true' : 'false'}">Год: ${coreShowYear ? 'вкл' : 'выкл'}</button>`
+        : ''}
+    </div>
+    ${row2Html}
+  `;
+
+  if (!bar.dataset.bound) {
+    bar.dataset.bound = '1';
+    bar.addEventListener('click', (e) => {
+      const layerBtn = e.target.closest('[data-core-layer]');
+      if (layerBtn) {
+        setCoreLayerMode(layerBtn.dataset.coreLayer);
+        syncCoreMobileBar();
+        if (typeof window.sound !== 'undefined' && window.sound && typeof window.sound.click === 'function') window.sound.click(620);
+        return;
+      }
+      const yearBtn = e.target.closest('[data-core-year]');
+      if (yearBtn) {
+        toggleCoreYearLabels();
+        syncCoreMobileBar();
+        if (typeof window.sound !== 'undefined' && window.sound && typeof window.sound.click === 'function') window.sound.click(620);
+        return;
+      }
+      const bankBtn = e.target.closest('[data-core-bank]');
+      if (bankBtn) {
+        const val = bankBtn.dataset.coreBank;
+        if (val === 'all') {
+          selectedBank = null;
+          if (typeof window !== 'undefined') window.selectedBank = null;
+          if (typeof window !== 'undefined' && typeof window.renderCanvas === 'function') window.renderCanvas(0.016);
+        } else {
+          toggleBankSelection(Number(val));
+        }
+        syncCoreMobileBar();
+      }
+    });
+  }
+  if (typeof window !== 'undefined' && typeof window.resizeSimCanvas === 'function') {
+    requestAnimationFrame(() => window.resizeSimCanvas());
+  }
+}
+
+// Синхронизация DOM-контейнера #coreInfoPanel (скрытый дубль на десктопе, интерактивная карточка на мобильных)
 function syncCoreInfoPanelDOM(activeAssembly, rodState) {
   if (typeof document === 'undefined' || !activeAssembly) return;
   let panel = document.getElementById('coreInfoPanel');
@@ -564,13 +659,61 @@ function syncCoreInfoPanelDOM(activeAssembly, rodState) {
     panel.id = 'coreInfoPanel';
     panel.className = 'core-info-panel';
     panel.setAttribute('aria-live', 'polite');
-    panel.style.cssText = 'position:absolute;right:12px;top:52px;width:320px;background:#FFFFFF;border:1px solid #A9BDC9;border-radius:8px;color:#08131F;pointer-events:none;opacity:0;z-index:-1;';
     host.appendChild(panel);
   }
   const passport = getAssemblyPassport(activeAssembly, rodState);
   panel.dataset.assemblyId = String(activeAssembly.id);
   panel.dataset.bank = activeAssembly.bank !== null ? String(activeAssembly.bank) : 'null';
-  panel.innerHTML =
+
+  if (!panel.dataset.structured) {
+    panel.dataset.structured = '1';
+    panel.innerHTML =
+      `<div class="cip-mobile-bar">` +
+        `<div class="cip-mobile-summary">` +
+          `<div class="cip-mobile-top">` +
+            `<strong class="cip-mobile-name"></strong>` +
+            `<span class="cip-mobile-badge"></span>` +
+          `</div>` +
+          `<div class="cip-mobile-metrics"></div>` +
+        `</div>` +
+        `<button type="button" class="cip-toggle-btn" aria-expanded="false">Паспорт ▴</button>` +
+      `</div>` +
+      `<div class="cip-body"></div>`;
+
+    const toggleBar = panel.querySelector('.cip-mobile-bar');
+    const toggleBtn = panel.querySelector('.cip-toggle-btn');
+    if (toggleBar && toggleBtn) {
+      toggleBar.addEventListener('click', () => {
+        const expanded = !panel.classList.contains('is-expanded');
+        panel.classList.toggle('is-expanded', expanded);
+        toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        toggleBtn.textContent = expanded ? 'Свернуть ▾' : 'Паспорт ▴';
+        requestAnimationFrame(() => {
+          if (typeof window.resizeSimCanvas === 'function') window.resizeSimCanvas();
+          if (typeof window.renderCanvas === 'function') window.renderCanvas(0.016);
+        });
+      });
+    }
+  }
+
+  const mobName = panel.querySelector('.cip-mobile-name');
+  const mobBadge = panel.querySelector('.cip-mobile-badge');
+  const mobMetrics = panel.querySelector('.cip-mobile-metrics');
+  if (mobName) mobName.textContent = `ТВС-2М №${activeAssembly.id}`;
+  if (mobBadge) mobBadge.textContent = activeAssembly.bank
+    ? (activeAssembly.bank === WORKING_BANK ? 'Гр. 12 (раб.)' : `АЗ №${activeAssembly.bank}`)
+    : 'без ОР';
+  if (mobMetrics) {
+    mobMetrics.textContent = `Kq ${activeAssembly.currentKq.toFixed(2)} · N ${activeAssembly.powerMW.toFixed(1)} МВт · Tвых ${activeAssembly.outletTemp.toFixed(1)} °C`;
+  }
+
+  const s = (typeof sim !== 'undefined') ? sim : (typeof window !== 'undefined' ? window.sim : {});
+  const workingPos = typeof s.group10Pos === 'number' ? s.group10Pos : 72.4;
+  const avgBurn = typeof s.avgBurnupGWdT === 'number' ? s.avgBurnupGWdT : 24.42;
+  const bConc = typeof s.boronConc === 'number' ? s.boronConc : 6.20;
+  const kqMaxVal = typeof s.kqMax === 'number' ? s.kqMax : 1.27;
+
+  const bodyHtml =
     `<div class="cip-header">` +
       `<div class="cip-title">Паспорт ТВС: ТВС-2М №${activeAssembly.id}</div>` +
       `<div class="cip-badge">${passport.badge}</div>` +
@@ -579,7 +722,18 @@ function syncCoreInfoPanelDOM(activeAssembly, rodState) {
       `<div class="cip-section"><div class="cip-section-title">${sec.title}</div>` +
       sec.rows.map(r => `<div class="cip-row"><span>${r.k}:</span><b>${r.v}${r.u ? ' ' + r.u : ''}</b></div>`).join('') +
       `</div>`
-    ).join('');
+    ).join('') +
+    `<div class="cip-section">` +
+      `<div class="cip-section-title">Состояние зоны</div>` +
+      `<div class="cip-row"><span>Kq max / H₃BO₃:</span><b>${kqMaxVal.toFixed(2)} / ${bConc.toFixed(2)} г/кг</b></div>` +
+      `<div class="cip-row"><span>Выгорание / Гр. 12:</span><b>${avgBurn.toFixed(1)} ГВт·сут/т / Н=${(workingPos * 3.73).toFixed(0)} см</b></div>` +
+    `</div>`;
+
+  const bodyEl = panel.querySelector('.cip-body');
+  if (bodyEl && bodyEl.dataset.sig !== bodyHtml) {
+    bodyEl.dataset.sig = bodyHtml;
+    bodyEl.innerHTML = bodyHtml;
+  }
 }
 
 // ============================================================================
@@ -597,11 +751,20 @@ function renderCoreCartogramView() {
   const cy = CORE_GRID_LAYOUT.centerY;
   const hexR = CORE_GRID_LAYOUT.hexR;
 
+  const compactLayout = isCoreCompactLayout();
+  const hxOff = compactLayout ? -18 : 0;
+  const hyOff = compactLayout ? -60 : 0;
+
   // --------------------------------------------------------------------------
   // 4.1. СВЕТЛАЯ ПОДЛОЖКА КАРТОЧКИ (ARCTIC HARBOR 25%)
   // --------------------------------------------------------------------------
   ctx.save();
-  fillLightSkyBackdrop(ctx, 1160, 720);
+  if (compactLayout) {
+    fillLightSkyBackdrop(ctx, 748, 596);
+    ctx.translate(-18, -60);
+  } else {
+    fillLightSkyBackdrop(ctx, 1160, 720);
+  }
   drawSurfaceCard(ctx, 18, 60, 748, 596, '#FFFFFF'); // уровень 1: карточка картограммы
 
   // Тонкая инженерная координатная сетка
@@ -621,58 +784,60 @@ function renderCoreCartogramView() {
   }
 
   // --------------------------------------------------------------------------
-  // 4.2. ВЕРХНЯЯ ПАНЕЛЬ ЗАГОЛОВКА И ПЕРЕКЛЮЧАТЕЛИ 3 СЛОЕВ ОТОБРАЖЕНИЯ
+  // 4.2. ВЕРХНЯЯ ПАНЕЛЬ ЗАГОЛОВКА И ПЕРЕКЛЮЧАТЕЛИ СЛОЕВ ОТОБРАЖЕНИЯ (десктоп)
   // --------------------------------------------------------------------------
-  drawSurfaceCard(ctx, 18, 12, 748, 44, '#FFFFFF');
+  if (!compactLayout) {
+    drawSurfaceCard(ctx, 18, 12, 748, 44, '#FFFFFF');
 
-  ctx.fillStyle = '#08131F';
-  ctx.font = '700 12.5px "Inter", "Segoe UI", sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText('КАРТОГРАММА АКТИВНОЙ ЗОНЫ ВВЭР-1200', 30, 31);
-  ctx.fillStyle = '#2E4F6B';
-  ctx.font = '500 10px "JetBrains Mono", monospace';
-  ctx.fillText('163 ТВС-2М • 121 ПС СУЗ • 12 групп', 30, 47);
+    ctx.fillStyle = '#08131F';
+    ctx.font = '700 12.5px "Inter", "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('КАРТОГРАММА АКТИВНОЙ ЗОНЫ ВВЭР-1200', 30, 31);
+    ctx.fillStyle = '#2E4F6B';
+    ctx.font = '500 10px "JetBrains Mono", monospace';
+    ctx.fillText('163 ТВС-2М • 121 ПС СУЗ • 12 групп', 30, 47);
 
-  // Переключатель двух слоёв картограммы
-  const layerButtons = [
-    { id: 'kq', label: 'Тепловыделение Kq', x: 466, w: 152 },
-    { id: 'rods', label: 'Органы СУЗ', x: 624, w: 132 }
-  ];
+    // Переключатель двух слоёв картограммы
+    const layerButtons = [
+      { id: 'kq', label: 'Тепловыделение Kq', x: 466, w: 152 },
+      { id: 'rods', label: 'Органы СУЗ', x: 624, w: 132 }
+    ];
 
-  layerButtons.forEach(btn => {
-    const isActive = coreLayerMode === btn.id;
-    ctx.fillStyle = isActive ? '#E8EFF3' : '#FFFFFF';
-    ctx.strokeStyle = isActive ? '#2E4F6B' : '#A9BDC9';
-    ctx.lineWidth = isActive ? 1.5 : 1.0;
-    ctx.beginPath();
-    ctx.roundRect(btn.x, 19, btn.w, 30, 5);
-    ctx.fill();
-    ctx.stroke();
+    layerButtons.forEach(btn => {
+      const isActive = coreLayerMode === btn.id;
+      ctx.fillStyle = isActive ? '#E8EFF3' : '#FFFFFF';
+      ctx.strokeStyle = isActive ? '#2E4F6B' : '#A9BDC9';
+      ctx.lineWidth = isActive ? 1.5 : 1.0;
+      ctx.beginPath();
+      ctx.roundRect(btn.x, 19, btn.w, 30, 5);
+      ctx.fill();
+      ctx.stroke();
 
-    ctx.fillStyle = isActive ? '#16314A' : '#2E4F6B';
-    ctx.font = (isActive ? '700 ' : '600 ') + '11px "Inter", "Segoe UI", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(btn.label, btn.x + btn.w / 2, 34);
-    ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = isActive ? '#16314A' : '#2E4F6B';
+      ctx.font = (isActive ? '700 ' : '600 ') + '11px "Inter", "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(btn.label, btn.x + btn.w / 2, 34);
+      ctx.textBaseline = 'alphabetic';
 
-    if (typeof activeHotspots !== 'undefined' && Array.isArray(activeHotspots)) {
-      activeHotspots.push({
-        x: btn.x,
-        y: 19,
-        w: btn.w,
-        h: 30,
-        title: `Режим картограммы: ${btn.label}`,
-        sub: 'Отображение 163 ТВС-2М',
-        desc: btn.id === 'kq'
-          ? 'Цвет кассеты — коэффициент неравномерности энерговыделения по ТВС (Kq).'
-          : 'Цвет кассеты — группа ОР СУЗ; столбик в ячейке — положение Н от низа зоны.',
-        simple: 'Два режима: где в зоне выделяется больше тепла и где стоят органы регулирования.',
-        telemetry: () => (coreLayerMode === btn.id ? 'ВКЛЮЧЁН' : 'НЕ АКТИВЕН'),
-        onClick: () => setCoreLayerMode(btn.id)
-      });
-    }
-  });
+      if (typeof activeHotspots !== 'undefined' && Array.isArray(activeHotspots)) {
+        activeHotspots.push({
+          x: btn.x + hxOff,
+          y: 19 + hyOff,
+          w: btn.w,
+          h: 30,
+          title: `Режим картограммы: ${btn.label}`,
+          sub: 'Отображение 163 ТВС-2М',
+          desc: btn.id === 'kq'
+            ? 'Цвет кассеты — коэффициент неравномерности энерговыделения по ТВС (Kq).'
+            : 'Цвет кассеты — группа ОР СУЗ; столбик в ячейке — положение Н от низа зоны.',
+          simple: 'Два режима: где в зоне выделяется больше тепла и где стоят органы регулирования.',
+          telemetry: () => (coreLayerMode === btn.id ? 'ВКЛЮЧЁН' : 'НЕ АКТИВЕН'),
+          onClick: () => setCoreLayerMode(btn.id)
+        });
+      }
+    });
+  }
 
   // --------------------------------------------------------------------------
   // 4.3. КОНТУР КОРПУСА РЕАКТОРА, ВЫГОРОДКИ, ОСИ I-III / II-IV И ПЕТЛИ ГЦНА-1..4
@@ -948,8 +1113,8 @@ function renderCoreCartogramView() {
     if (typeof activeHotspots !== 'undefined' && Array.isArray(activeHotspots)) {
       const bankLabel = a.bank ? `группа СУЗ №${a.bank}` : 'без ОР СУЗ';
       activeHotspots.push({
-        x: pos.x,
-        y: pos.y,
+        x: pos.x + hxOff,
+        y: pos.y + hyOff,
         r: hexR * 0.9,
         assemblyId: a.id,
         title: `ТВС-2М №${a.id} (${bankLabel})`,
@@ -965,10 +1130,11 @@ function renderCoreCartogramView() {
   }
 
   // --------------------------------------------------------------------------
-  // 4.6. НИЖНЯЯ ЛЕГЕНДА СЛОЯ ПОД КАРТОГРАММОЙ (белая карточка, рамка #C4C4C4, тень)
+  // 4.6. НИЖНЯЯ ЛЕГЕНДА СЛОЯ ПОД КАРТОГРАММОЙ (только десктоп)
   // --------------------------------------------------------------------------
-  ctx.save();
-  drawSurfaceCard(ctx, 18, 662, 748, 44, '#FFFFFF');
+  if (!compactLayout) {
+    ctx.save();
+    drawSurfaceCard(ctx, 18, 662, 748, 44, '#FFFFFF');
 
   const legendChip = (x, w, fill, stroke, textCol, label, strokeW) => {
     ctx.fillStyle = fill;
@@ -1081,8 +1247,9 @@ function renderCoreCartogramView() {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText('введённая часть ОР', noteX + 9, 684.5);
+    }
+    ctx.restore();
   }
-  ctx.restore();
 
   // --------------------------------------------------------------------------
   // 4.7. БОКОВАЯ ИНФО-ПАНЕЛЬ ТЕЛЕМЕТРИИ ТВС (#coreInfoPanel) СПРАВА
@@ -1092,6 +1259,11 @@ function renderCoreCartogramView() {
   const activeRod = getAssemblyRodState(activeFA, s);
 
   syncCoreInfoPanelDOM(activeFA, activeRod);
+  if (compactLayout) {
+    syncCoreMobileBar();
+    ctx.restore();
+    return;
+  }
   const passport = getAssemblyPassport(activeFA, activeRod);
 
   const px = 782;
@@ -1311,5 +1483,7 @@ if (typeof window !== 'undefined') {
   window.updateAssemblyTelemetry = updateAssemblyTelemetry;
   window.getAssemblyRodState = getAssemblyRodState;
   window.syncCoreInfoPanelDOM = syncCoreInfoPanelDOM;
+  window.syncCoreMobileBar = syncCoreMobileBar;
+  window.isCoreCompactLayout = isCoreCompactLayout;
   window.fillLightSkyBackdrop = fillLightSkyBackdrop;
 }

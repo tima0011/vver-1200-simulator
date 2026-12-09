@@ -1099,7 +1099,7 @@
   }
 
   // Элементы интерфейса поверх холста не должны запускать перетаскивание и зум
-  const stopCanvas = (node) => ['mousedown', 'click', 'wheel', 'mousemove'].forEach((ev) =>
+  const stopCanvas = (node) => ['mousedown', 'click', 'wheel', 'mousemove', 'touchstart', 'touchmove', 'touchend', 'pointerdown'].forEach((ev) =>
     node.addEventListener(ev, (e) => e.stopPropagation(), { passive: ev !== 'wheel' }));
 
   function build() {
@@ -1113,6 +1113,8 @@
     stage = el('div', 'ctn-stage', buildSvg());
     tooltip = el('div', 'ctn-tooltip');
     stage.appendChild(tooltip);
+    const touchHint = el('div', 'ctn-touch-hint', '1 палец — сдвиг · 2 пальца — масштаб · нажатие на узел — параметры');
+    stage.appendChild(touchHint);
 
     // Плавающие элементы в правом верхнем углу схемы
     const corner = el('div', 'ctn-corner');
@@ -1185,15 +1187,25 @@
 
     searchEl.addEventListener('input', () => { renderList(); applyHighlight(); });
 
+    const drawerBackdrop = el('div', 'ctn-drawer-backdrop');
+    drawerBackdrop.addEventListener('click', () => setDrawer(false));
+    stopCanvas(drawerBackdrop);
+
     root.appendChild(stage);
+    root.appendChild(drawerBackdrop);
     root.appendChild(panel);
     container.appendChild(root);
     sceneG = stage.querySelector('#ctnScene');
     stopCanvas(panel);
 
+    if (window.innerWidth <= 960) {
+      setDrawer(false);
+    }
+
     // Наведение и выбор на схеме
     const svg = stage.querySelector('svg');
     svg.addEventListener('mousemove', (e) => {
+      if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
       const node = e.target.closest('[data-n]');
       const n = node ? +node.dataset.n : null;
       if (n !== hoverN) {
@@ -1284,6 +1296,9 @@
       activeN = n;
     }
     afterSelectionChange();
+    if (n != null && !fromScheme && !additive && window.innerWidth <= 960) {
+      setDrawer(false);
+    }
     if (n != null && fromScheme && selected.has(n)) {
       const row = listEl.querySelector(`.ctn-row[data-n="${n}"]`);
       if (row) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

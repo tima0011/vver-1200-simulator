@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ReactorLab — Атомная инженерия и живые цифровые двойники</title>
   <link rel="icon" type="image/png" href="img/reactorlab_avatar.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -115,6 +115,12 @@
 
         <button id="btnTheory" class="nav-btn-theory" type="button" style="display: none;"
           title="Инженерный базис: математическая модель и источники">[ТЕОРИЯ]</button>
+        <button id="btnSimControlsToggle" class="sim-controls-toggle" type="button"
+          aria-expanded="false" aria-controls="simTopControls"
+          title="Сценарии, скорость времени, таймскип и звук">
+          <span class="sim-controls-toggle-label">Режим</span>
+          <span class="sim-controls-badge" id="simControlsBadge">1x</span>
+        </button>
       </div>
 
       <!-- ВСТРОЕННАЯ СТРОКА ОПЕРАТИВНОЙ ТЕЛЕМЕТРИИ БЛОКА В ЕДИНОЙ ШАПКЕ (ЖЕСТКО СКРЫТА В ОБЩИЙ КОНТЕЙНЕР, СОХРАНЕНА В DOM) -->
@@ -154,13 +160,17 @@
         </div>
       </div>
 
-      <!-- СПРАВА НА ГЛАВНОЙ: ОБРАТНАЯ СВЯЗЬ -->
+      <!-- СПРАВА НА ГЛАВНОЙ: ОБРАТНАЯ СВЯЗЬ И МОБИЛЬНОЕ МЕНЮ -->
       <div class="hub-top-right" id="hubTopRight">
         <button type="button" class="hub-top-feedback-btn" data-hub-feedback title="Написать об опечатке, неточности в цифрах или сбое интерфейса">Нашли ошибку?</button>
+        <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-expanded="false" aria-controls="mobileNavDrawer" aria-label="Открыть навигацию по платформе">
+          <span class="mobile-menu-icon" aria-hidden="true">☰</span>
+          <span class="mobile-menu-text">Меню</span>
+        </button>
       </div>
 
       <!-- СПРАВА: СЦЕНАРИЙ, СКОРОСТЬ ВРЕМЕНИ, ТАЙМСКИП, ЗВУК -->
-      <div class="top-controls header-right" style="display: none;">
+      <div class="top-controls header-right" id="simTopControls" style="display: none;">
         <span class="header-divider" aria-hidden="true"></span>
         <select id="scenarioSelect" class="scenario-select" title="Выбор сценария или эксплуатационного режима">
           <option value="nominal">1. Номинальный режим (100% Nном — 3200 МВт)</option>
@@ -208,6 +218,51 @@
       </div>
     </header>
 
+    <!-- Выдвижное мобильное меню навигации (для экранов <= 860px) -->
+    <div id="mobileNavBackdrop" class="mobile-nav-backdrop" hidden></div>
+    <nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Мобильная навигация" hidden>
+      <div class="mobile-nav-head">
+        <div class="mobile-nav-brand">
+          <strong>ReactorLab</strong>
+          <span>Навигация по платформе</span>
+        </div>
+        <button type="button" class="mobile-nav-close" id="btnMobileNavClose" aria-label="Закрыть меню">✕</button>
+      </div>
+      <div class="mobile-nav-body">
+        <div class="mobile-nav-group">
+          <div class="mobile-nav-group-title">Направления</div>
+          <a class="mobile-nav-link" href="#hub/fission">Ядерная энергетика <small>и типы реакторов</small></a>
+          <a class="mobile-nav-link" href="#hub/fusion">Термоядерный синтез</a>
+          <a class="mobile-nav-link" href="#hub/accelerator">Ускорительная физика и мегасайенс</a>
+          <a class="mobile-nav-link" href="#hub/medicine">Ядерная медицина и изотопы</a>
+        </div>
+        <div class="mobile-nav-group">
+          <div class="mobile-nav-group-title">История</div>
+          <a class="mobile-nav-link" href="#hub/history">История атома <small>наука и строение ядра</small></a>
+          <a class="mobile-nav-link" href="#hub/peaceful-atom">История мирного атома <small>АЭС, флот, медицина</small></a>
+        </div>
+        <div class="mobile-nav-group">
+          <div class="mobile-nav-group-title">Обучение</div>
+          <a class="mobile-nav-link" href="#hub/basics">Атомная энергетика простыми словами</a>
+          <a class="mobile-nav-link" href="#hub/why-nuclear">Почему атом развивается сейчас</a>
+          <a class="mobile-nav-link" href="#hub/universities">Профильные вузы мира</a>
+          <button type="button" class="mobile-nav-link" data-hub-theory="sources">Инженерный базис и источники</button>
+        </div>
+        <div class="mobile-nav-group">
+          <div class="mobile-nav-group-title">Установки</div>
+          <a class="mobile-nav-link" href="#systems">Энергоблок ВВЭР-1200 <small>Живой цифровой двойник</small></a>
+          <a class="mobile-nav-link" href="#reactor">О реакторе ВВЭР-1200 <small>Паспорт и характеристики</small></a>
+          <div class="mobile-nav-soon">БН-800 / БН-1200 · в разработке</div>
+          <div class="mobile-nav-soon">Токамак КТМ · в разработке</div>
+        </div>
+        <div class="mobile-nav-footer">
+          <a class="mobile-nav-link" href="#hub">Главная страница</a>
+          <button type="button" class="mobile-nav-link" data-hub-subpage="about">О проекте ReactorLab</button>
+          <button type="button" class="mobile-nav-link mobile-nav-feedback" data-hub-feedback>Нашли ошибку? Сообщить автору</button>
+        </div>
+      </div>
+    </nav>
+
     <!-- Брифинг выбранного сценария (показывается при смене сценария и по кнопке «?») -->
     <aside class="scenario-brief" id="scenarioBrief" role="dialog" aria-label="Брифинг сценария" hidden>
       <div class="scenario-brief-head">
@@ -230,9 +285,9 @@
       <!-- ЭКРАН ХОЛСТА (ОБСЛУЖИВАЕТ [SYSTEMS], [CORE] И [3D TWIN]) -->
       <section class="viewport-screen" id="viewportScreen">
         <div class="canvas-container core-container" id="canvasContainer">
+          <div id="coreMobileBar" class="core-mobile-bar" hidden></div>
           <canvas id="simCanvas"></canvas>
-          <aside id="coreInfoPanel" class="core-info-panel" aria-live="polite"
-            style="position:absolute;right:12px;top:52px;width:320px;pointer-events:none;opacity:0;z-index:-1;"></aside>
+          <aside id="coreInfoPanel" class="core-info-panel" aria-live="polite"></aside>
 
           <!-- Верхняя панель управления холстом (видна в [SYSTEMS] и [CORE]) -->
           <div class="canvas-overlay-top" id="canvasOverlayTop">

@@ -55,6 +55,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       init() {
         if (this.ctx) return;
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
         this.ctx = new AudioCtx();
 
         // Гул ГЦНА-1391 и турбоагрегата (50 Гц + гармоника 100 Гц)
@@ -99,8 +100,13 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       },
 
       toggle() {
-        if (!this.ctx) this.init();
-        if (this.ctx.state === 'suspended') this.ctx.resume();
+        try {
+          if (!this.ctx) this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (_audioErr) {
+          return;
+        }
         this.enabled = !this.enabled;
         const btn = document.getElementById('btnAudio');
         const soundLabel = this.enabled ? 'Звук: включён' : 'Звук: выключен';
@@ -456,21 +462,67 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     var activeHotspots = [];
     window.activeHotspots = activeHotspots;
 
+    function isCoreCompactCameraActive() {
+      return sim.viewMode === 'core'
+        && typeof window.isCoreCompactLayout === 'function'
+        && window.isCoreCompactLayout();
+    }
+
     function getBaseSceneSize() {
       if (sim.viewMode === 'systems') {
         return { w: 1360, h: 720 };
       }
+      if (isCoreCompactCameraActive()) {
+        return { w: 748, h: 596 };
+      }
       return { w: 1160, h: 720 };
     }
 
+    function syncCoreMobileMode() {
+      const vp = document.getElementById('viewportScreen');
+      const overlayTop = document.getElementById('canvasOverlayTop');
+      const sysSwitch = document.getElementById('systemsSubSwitch');
+      const viewCtrl = document.getElementById('canvasViewControls');
+      const particlesBtn = document.getElementById('btnToggleParticles');
+      const mobileBar = document.getElementById('coreMobileBar');
+      const compactCore = isCoreCompactCameraActive();
+
+      if (vp) vp.classList.toggle('is-core-mobile', compactCore);
+      if (mobileBar) mobileBar.hidden = !compactCore;
+
+      if (sim.viewMode === 'core') {
+        if (overlayTop) overlayTop.style.display = compactCore ? 'flex' : 'none';
+        if (sysSwitch) sysSwitch.style.display = 'none';
+        if (viewCtrl) viewCtrl.style.display = compactCore ? 'flex' : 'none';
+        if (particlesBtn) particlesBtn.style.display = compactCore ? 'none' : '';
+      } else if (particlesBtn) {
+        particlesBtn.style.display = '';
+      }
+    }
+    window.syncCoreMobileMode = syncCoreMobileMode;
+
+    function getSimStageRect() {
+      const compactCore = isCoreCompactCameraActive();
+      const el = compactCore ? simCanvas : canvasContainer;
+      return { el, rect: el.getBoundingClientRect(), compactCore };
+    }
+
     function resizeSimCanvas() {
-      const rect = canvasContainer.getBoundingClientRect();
+      const compactCore = isCoreCompactCameraActive();
+      if (compactCore) {
+        simCanvas.style.width = '';
+        simCanvas.style.height = '';
+      }
+      const targetEl = compactCore ? simCanvas : canvasContainer;
+      const rect = targetEl.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 2) return;
       const dpr = window.devicePixelRatio || 1;
       simCanvas.width = Math.round(rect.width * dpr);
       simCanvas.height = Math.round(rect.height * dpr);
-      simCanvas.style.width = rect.width + 'px';
-      simCanvas.style.height = rect.height + 'px';
+      if (!compactCore) {
+        simCanvas.style.width = rect.width + 'px';
+        simCanvas.style.height = rect.height + 'px';
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     const setupCanvas = resizeSimCanvas;
@@ -478,11 +530,68 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     window.setupCanvas = setupCanvas;
     window.resizeCanvas = resizeCanvas;
     window.resizeSimCanvas = resizeSimCanvas;
-    window.addEventListener('resize', resizeSimCanvas);
+    function syncSimCanvasViewport() {
+      resizeSimCanvas();
+      syncCoreMobileMode();
+      if (typeof syncTopbarActualHeight === 'function') syncTopbarActualHeight();
+      if (sim.viewMode === '3d' && typeof threeCtrl !== 'undefined' && threeCtrl.initialized) {
+        threeCtrl.resize();
+      } else if (sim.viewMode === 'core' || sim.viewMode === 'systems') {
+        renderCanvas(0.016);
+      } else if (sim.viewMode === 'controls') {
+        sampleCharts(performance.now(), true);
+      }
+    }
+
+    window.addEventListener('resize', syncSimCanvasViewport);
+    window.addEventListener('orientationchange', () => {
+      setTimeout(syncSimCanvasViewport, 120);
+      setTimeout(syncSimCanvasViewport, 320);
+    });
     resizeSimCanvas();
 
+    function isCanvasUiTarget(target) {
+      if (!target || typeof target.closest !== 'function') return false;
+      return Boolean(target.closest(
+        '#canvasOverlayTop, #coreMobileBar, #coreInfoPanel, .ctn-panel, .ctn-flyout, .ctn-status, .ctn-corner, .ctn-drawer-backdrop, #threeContainer'
+      ));
+    }
+
+    function updateZoomReadout() {
+      const hud = document.getElementById('hudZoom');
+      if (hud) hud.textContent = Math.round(cam.zoom * 100) + '%';
+    }
+
+    function zoomCanvasAtClientPoint(nextZoom, clientX, clientY) {
+      const { rect } = getSimStageRect();
+      const clamped = Math.max(0.55, Math.min(3.5, nextZoom));
+      if (rect.width < 2 || rect.height < 2) {
+        cam.zoom = clamped;
+        updateZoomReadout();
+        return;
+      }
+      const sz = getBaseSceneSize();
+      const oldZoom = cam.zoom;
+      const oldScale = Math.min(rect.width / sz.w, rect.height / sz.h) * oldZoom;
+      const newScale = Math.min(rect.width / sz.w, rect.height / sz.h) * clamped;
+      const localX = clientX - rect.left;
+      const localY = clientY - rect.top;
+      const baseLeftOld = (rect.width - sz.w * oldScale) / 2;
+      const baseTopOld = (rect.height - sz.h * oldScale) / 2;
+      const worldX = (localX - (baseLeftOld + cam.x)) / oldScale;
+      const worldY = (localY - (baseTopOld + cam.y)) / oldScale;
+      const baseLeftNew = (rect.width - sz.w * newScale) / 2;
+      const baseTopNew = (rect.height - sz.h * newScale) / 2;
+
+      cam.zoom = clamped;
+      cam.x = localX - baseLeftNew - worldX * newScale;
+      cam.y = localY - baseTopNew - worldY * newScale;
+      updateZoomReadout();
+    }
+
     canvasContainer.addEventListener('mousedown', e => {
-      if (sim.viewMode === 'core') return;
+      if (isCanvasUiTarget(e.target)) return;
+      if (sim.viewMode === 'core' && !isCoreCompactCameraActive()) return;
       cam.dragging = true;
       cam.movedDuringDrag = false;
       cam.startX = e.clientX - cam.x;
@@ -494,11 +603,12 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     });
 
     canvasContainer.addEventListener('mousemove', e => {
-      const rect = canvasContainer.getBoundingClientRect();
+      const { rect } = getSimStageRect();
       cam.mouseX = e.clientX - rect.left;
       cam.mouseY = e.clientY - rect.top;
 
-      if (cam.dragging && sim.viewMode !== 'core') {
+      const allowCam = sim.viewMode !== 'core' || isCoreCompactCameraActive();
+      if (cam.dragging && allowCam) {
         const nx = e.clientX - cam.startX;
         const ny = e.clientY - cam.startY;
         if (Math.hypot(nx - cam.x, ny - cam.y) > 4) cam.movedDuringDrag = true;
@@ -508,9 +618,10 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
 
       const isCore = (sim.viewMode === 'core');
       const sz = getBaseSceneSize();
-      const curZoom = isCore ? 1.0 : cam.zoom;
-      const curPanX = isCore ? 0 : cam.x;
-      const curPanY = isCore ? 0 : cam.y;
+      const useCam = !isCore || isCoreCompactCameraActive();
+      const curZoom = useCam ? cam.zoom : 1.0;
+      const curPanX = useCam ? cam.x : 0;
+      const curPanY = useCam ? cam.y : 0;
       const scaleFit = Math.min(rect.width / sz.w, rect.height / sz.h) * curZoom;
       const offsetX = (rect.width - sz.w * scaleFit) / 2 + curPanX;
       const offsetY = (rect.height - sz.h * scaleFit) / 2 + curPanY;
@@ -526,37 +637,181 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       sim.hoveredHotspot = null;
     });
 
+    // Тач-жесты для 2D-экранов ([СИСТЕМЫ] и компактная [АКТИВНАЯ ЗОНА]):
+    // 1 палец — панорама, 2 пальца — pinch-zoom + сдвиг, двойной тап — быстрый зум
+    const touchState = {
+      active: false,
+      mode: null, // 'pan' | 'pinch'
+      startX: 0,
+      startY: 0,
+      panOriginX: 0,
+      panOriginY: 0,
+      pinchDist: 0,
+      pinchZoom: 1,
+      pinchMidX: 0,
+      pinchMidY: 0,
+      lastTapTime: 0,
+      lastTapX: 0,
+      lastTapY: 0,
+      moved: false
+    };
+
+    const touchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    const touchMid = (t1, t2) => ({ x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 });
+
+    canvasContainer.addEventListener('touchstart', (e) => {
+      if (isCanvasUiTarget(e.target)) return;
+      if (sim.viewMode !== 'systems' && !isCoreCompactCameraActive()) return;
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        touchState.active = true;
+        touchState.mode = 'pan';
+        touchState.moved = false;
+        cam.movedDuringDrag = false;
+        touchState.startX = t.clientX;
+        touchState.startY = t.clientY;
+        touchState.panOriginX = cam.x;
+        touchState.panOriginY = cam.y;
+      } else if (e.touches.length === 2) {
+        e.preventDefault();
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        const mid = touchMid(t1, t2);
+        touchState.active = true;
+        touchState.mode = 'pinch';
+        touchState.moved = true;
+        cam.movedDuringDrag = true;
+        touchState.pinchDist = Math.max(12, touchDist(t1, t2));
+        touchState.pinchZoom = cam.zoom;
+        touchState.pinchMidX = mid.x;
+        touchState.pinchMidY = mid.y;
+      }
+    }, { passive: false });
+
+    canvasContainer.addEventListener('touchmove', (e) => {
+      if (!touchState.active) return;
+      if (sim.viewMode !== 'systems' && !isCoreCompactCameraActive()) return;
+      if (e.touches.length === 1 && touchState.mode === 'pan') {
+        const t = e.touches[0];
+        const dx = t.clientX - touchState.startX;
+        const dy = t.clientY - touchState.startY;
+        if (!touchState.moved && Math.hypot(dx, dy) > 6) {
+          touchState.moved = true;
+          cam.movedDuringDrag = true;
+        }
+        if (touchState.moved) {
+          e.preventDefault();
+          cam.x = touchState.panOriginX + dx;
+          cam.y = touchState.panOriginY + dy;
+        }
+      } else if (e.touches.length === 2) {
+        e.preventDefault();
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        if (touchState.mode !== 'pinch') {
+          const initMid = touchMid(t1, t2);
+          touchState.mode = 'pinch';
+          touchState.moved = true;
+          cam.movedDuringDrag = true;
+          touchState.pinchDist = Math.max(12, touchDist(t1, t2));
+          touchState.pinchZoom = cam.zoom;
+          touchState.pinchMidX = initMid.x;
+          touchState.pinchMidY = initMid.y;
+          return;
+        }
+        const dist = Math.max(12, touchDist(t1, t2));
+        const mid = touchMid(t1, t2);
+        const panDx = mid.x - touchState.pinchMidX;
+        const panDy = mid.y - touchState.pinchMidY;
+        cam.x += panDx;
+        cam.y += panDy;
+        const factor = dist / touchState.pinchDist;
+        zoomCanvasAtClientPoint(touchState.pinchZoom * factor, mid.x, mid.y);
+        touchState.pinchDist = dist;
+        touchState.pinchZoom = cam.zoom;
+        touchState.pinchMidX = mid.x;
+        touchState.pinchMidY = mid.y;
+      }
+    }, { passive: false });
+
+    canvasContainer.addEventListener('touchend', (e) => {
+      if (!touchState.active) return;
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        touchState.mode = 'pan';
+        touchState.startX = t.clientX;
+        touchState.startY = t.clientY;
+        touchState.panOriginX = cam.x;
+        touchState.panOriginY = cam.y;
+        return;
+      }
+      if (e.touches.length === 0) {
+        const wasMoved = touchState.moved;
+        touchState.active = false;
+        touchState.mode = null;
+        if (!wasMoved && e.changedTouches && e.changedTouches.length === 1) {
+          const t = e.changedTouches[0];
+          const now = Date.now();
+          const dtTap = now - touchState.lastTapTime;
+          const dTap = Math.hypot(t.clientX - touchState.lastTapX, t.clientY - touchState.lastTapY);
+          if (dtTap > 40 && dtTap < 300 && dTap < 28) {
+            if (cam.zoom > 1.25) {
+              cam.x = 0;
+              cam.y = 0;
+              cam.zoom = 1.0;
+              updateZoomReadout();
+            } else {
+              zoomCanvasAtClientPoint(1.9, t.clientX, t.clientY);
+            }
+            touchState.lastTapTime = 0;
+          } else {
+            touchState.lastTapTime = now;
+            touchState.lastTapX = t.clientX;
+            touchState.lastTapY = t.clientY;
+          }
+        }
+        setTimeout(() => { cam.movedDuringDrag = false; }, 60);
+      }
+    });
+
+    canvasContainer.addEventListener('touchcancel', () => {
+      touchState.active = false;
+      touchState.mode = null;
+      cam.movedDuringDrag = false;
+    });
+
     canvasContainer.addEventListener('click', (e) => {
-      if (sim.viewMode !== 'core' && cam.movedDuringDrag) return;
-      const rect = canvasContainer.getBoundingClientRect();
+      if (isCanvasUiTarget(e.target)) return;
+      if ((sim.viewMode !== 'core' || isCoreCompactCameraActive()) && cam.movedDuringDrag) return;
+      const { rect } = getSimStageRect();
       const isCore = (sim.viewMode === 'core');
       const sz = getBaseSceneSize();
-      const curZoom = isCore ? 1.0 : cam.zoom;
-      const curPanX = isCore ? 0 : cam.x;
-      const curPanY = isCore ? 0 : cam.y;
+      const useCam = !isCore || isCoreCompactCameraActive();
+      const curZoom = useCam ? cam.zoom : 1.0;
+      const curPanX = useCam ? cam.x : 0;
+      const curPanY = useCam ? cam.y : 0;
       const scaleFit = Math.min(rect.width / sz.w, rect.height / sz.h) * curZoom;
       const offsetX = (rect.width - sz.w * scaleFit) / 2 + curPanX;
       const offsetY = (rect.height - sz.h * scaleFit) / 2 + curPanY;
       const wx = (e.clientX - rect.left - offsetX) / scaleFit;
       const wy = (e.clientY - rect.top - offsetY) / scaleFit;
 
-      let targetSpot = sim.hoveredHotspot;
-      if (!targetSpot) {
-        for (let i = activeHotspots.length - 1; i >= 0; i--) {
-          const h = activeHotspots[i];
-          if (h.r) {
-            const dx = wx - h.x;
-            const dy = wy - h.y;
-            if (dx * dx + dy * dy <= h.r * h.r) {
-              targetSpot = h;
-              break;
-            }
-          } else if (wx >= h.x && wx <= h.x + h.w && wy >= h.y && wy <= h.y + h.h) {
+      let targetSpot = null;
+      for (let i = activeHotspots.length - 1; i >= 0; i--) {
+        const h = activeHotspots[i];
+        if (h.r) {
+          const dx = wx - h.x;
+          const dy = wy - h.y;
+          if (dx * dx + dy * dy <= h.r * h.r) {
             targetSpot = h;
             break;
           }
+        } else if (wx >= h.x && wx <= h.x + h.w && wy >= h.y && wy <= h.y + h.h) {
+          targetSpot = h;
+          break;
         }
       }
+      if (!targetSpot) targetSpot = sim.hoveredHotspot;
 
       if (targetSpot) {
         if (typeof targetSpot.onClick === 'function') {
@@ -567,40 +822,40 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         if (targetSpot.assemblyId) {
           sim.selectedAssemblyId = targetSpot.assemblyId;
           sound.click(740);
+          renderCanvas(0.016);
         }
       }
     });
 
     canvasContainer.addEventListener('wheel', e => {
       e.preventDefault();
-      if (sim.viewMode === 'core') return;
+      if (sim.viewMode === 'core' && !isCoreCompactCameraActive()) return;
       if (sim.viewMode === '3d') {
         threeCtrl.zoomWheel(e.deltaY);
         return;
       }
       const factor = e.deltaY < 0 ? 1.12 : 0.89;
-      cam.zoom = Math.max(0.55, Math.min(3.2, cam.zoom * factor));
-      document.getElementById('hudZoom').textContent = Math.round(cam.zoom * 100) + '%';
+      zoomCanvasAtClientPoint(cam.zoom * factor, e.clientX, e.clientY);
     }, { passive: false });
 
     document.getElementById('btnZoomIn').addEventListener('click', () => {
-      if (sim.viewMode === 'core') return;
+      if (sim.viewMode === 'core' && !isCoreCompactCameraActive()) return;
       if (sim.viewMode === '3d') {
         threeCtrl.zoomStep(-1);
         return;
       }
-      cam.zoom = Math.min(3.2, cam.zoom * 1.18);
-      document.getElementById('hudZoom').textContent = Math.round(cam.zoom * 100) + '%';
+      cam.zoom = Math.min(3.5, cam.zoom * 1.18);
+      updateZoomReadout();
     });
 
     document.getElementById('btnZoomOut').addEventListener('click', () => {
-      if (sim.viewMode === 'core') return;
+      if (sim.viewMode === 'core' && !isCoreCompactCameraActive()) return;
       if (sim.viewMode === '3d') {
         threeCtrl.zoomStep(1);
         return;
       }
       cam.zoom = Math.max(0.55, cam.zoom / 1.18);
-      document.getElementById('hudZoom').textContent = Math.round(cam.zoom * 100) + '%';
+      updateZoomReadout();
     });
 
     document.getElementById('btnResetView').addEventListener('click', () => {
@@ -611,7 +866,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       cam.x = 0;
       cam.y = 0;
       cam.zoom = 1.0;
-      document.getElementById('hudZoom').textContent = '100%';
+      updateZoomReadout();
     });
 
     document.getElementById('btnToggleParticles').addEventListener('click', e => {
@@ -758,9 +1013,9 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
             <table class="theory-params-table">
               <thead>
                 <tr>
-                  <th style="width:160px;">Символ</th>
-                  <th style="width:240px;">Значение</th>
-                  <th>Физический смысл и размерность</th>
+                  <th class="theory-col-sym">Символ</th>
+                  <th class="theory-col-val">Значение</th>
+                  <th class="theory-col-desc">Физический смысл и размерность</th>
                 </tr>
               </thead>
               <tbody>
@@ -936,13 +1191,53 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     document.getElementById('btnSubPanorama').addEventListener('click', () => setSystemsSubMode('panorama'));
     document.getElementById('btnSubCross').addEventListener('click', () => setSystemsSubMode('cross'));
 
+    function syncTopbarActualHeight() {
+      const topbarEl = document.querySelector('.topbar');
+      if (!topbarEl) return;
+      const h = topbarEl.offsetHeight;
+      if (h > 0) {
+        document.documentElement.style.setProperty('--topbar-actual-h', h + 'px');
+      }
+    }
+    window.syncTopbarActualHeight = syncTopbarActualHeight;
+
+    const topbarNodeForResize = document.querySelector('.topbar');
+    if (topbarNodeForResize && typeof ResizeObserver === 'function') {
+      const topbarRo = new ResizeObserver(() => syncTopbarActualHeight());
+      topbarRo.observe(topbarNodeForResize);
+    }
+
+    function setSimControlsMobileOpen(open) {
+      const panel = document.getElementById('simTopControls') || document.querySelector('.top-controls.header-right');
+      const toggleBtn = document.getElementById('btnSimControlsToggle');
+      if (!panel || !toggleBtn) return;
+      syncTopbarActualHeight();
+      panel.classList.toggle('is-mobile-open', Boolean(open));
+      toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
     // Активация одного из 4 полноэкранных режимов ([СИСТЕМЫ], [УПРАВЛЕНИЕ], [АКТИВНАЯ ЗОНА], [3D МОДЕЛЬ])
     function activateViewMode(mode, options = {}) {
       const normalizedMode = VIEW_TO_HASH[mode] ? mode : 'systems';
+      const prevMode = sim.viewMode;
       const shouldUpdateHash = options.updateHash !== false;
 
+      if (typeof document !== 'undefined' && document.body) {
+        document.body.dataset.view = normalizedMode;
+      }
+      setSimControlsMobileOpen(false);
+      if (typeof window.closeMobileNavDrawer === 'function') {
+        window.closeMobileNavDrawer(false);
+      }
+
       document.querySelectorAll('.view-tab').forEach(b => {
-        b.classList.toggle('active', b.dataset.view === normalizedMode);
+        const active = b.dataset.view === normalizedMode;
+        b.classList.toggle('active', active);
+        if (active && typeof b.scrollIntoView === 'function') {
+          try {
+            b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+          } catch (_err) {}
+        }
       });
 
       sim.viewMode = normalizedMode;
@@ -1021,9 +1316,15 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       viewportScreen.style.display = (isControls || isHub || isReactor) ? 'none' : 'flex';
       tooltipEl.style.display = 'none';
       const briefElOnSwitch = document.getElementById('scenarioBrief');
-      if (briefElOnSwitch && (isHub || isReactor)) briefElOnSwitch.hidden = true;
+      if (briefElOnSwitch && (isHub || isReactor || (window.innerWidth <= 960 && prevMode !== normalizedMode))) {
+        briefElOnSwitch.hidden = true;
+      }
       if (typeof window.syncHubTopNav === 'function') window.syncHubTopNav();
-      if (isHub || isReactor) return;
+      syncTopbarActualHeight();
+      if (isHub || isReactor) {
+        syncCoreMobileMode();
+        return;
+      }
 
       document.getElementById('systemsSubSwitch').style.display = isSystems ? 'flex' : 'none';
       // Панорама P&ID скрыта: на [СИСТЕМЫ] единственный вид — разрез гермооболочки
@@ -1034,9 +1335,10 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       }
       const ribbon = document.getElementById('stagesRibbon');
       if (ribbon) ribbon.style.display = (isSystems && sim.systemsSubMode === 'panorama') ? 'grid' : 'none';
-      document.getElementById('canvasOverlayTop').style.display = (is3D || isCore) ? 'none' : 'flex';
+      document.getElementById('canvasOverlayTop').style.display = is3D ? 'none' : 'flex';
       const viewCtrlEl = document.getElementById('canvasViewControls');
-      if (viewCtrlEl) viewCtrlEl.style.display = isCore ? 'none' : '';
+      if (viewCtrlEl) viewCtrlEl.style.display = '';
+      syncCoreMobileMode();
 
       document.getElementById('threeContainer').style.display = is3D ? 'block' : 'none';
       document.getElementById('threeToolbar').style.display = is3D ? 'flex' : 'none';
@@ -1050,12 +1352,16 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         threeCtrl.updateHudZoom();
       } else if (!isControls) {
         document.getElementById('webglErrorBanner').style.display = 'none';
+        if (isCore && typeof window.syncCoreMobileBar === 'function') {
+          window.syncCoreMobileBar();
+        }
         resizeSimCanvas();
         document.getElementById('hudZoom').textContent = '100%';
         renderCanvas(0.016);
       } else {
         lastChartSampleTime = 0;
         sampleCharts(performance.now());
+        if (typeof window.refreshControlsPanel === 'function') window.refreshControlsPanel();
       }
     }
 
@@ -1231,7 +1537,8 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       sim.hoveredHotspot = found;
       canvasContainer.style.cursor = found && (found.onClick || found.assemblyId) ? 'pointer' : (sim.viewMode === 'core' ? 'default' : (cam.dragging ? 'grabbing' : 'grab'));
 
-      if (found && sim.viewMode !== 'core') {
+      const isTouchOnly = window.matchMedia && window.matchMedia('(hover: none)').matches;
+      if (found && sim.viewMode !== 'core' && !isTouchOnly) {
         populateTooltipDOM(found, cam.mouseX, cam.mouseY, rect);
       } else {
         tooltipEl.style.display = 'none';
@@ -1253,7 +1560,12 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       if (sim.viewMode === 'controls' || sim.viewMode === 'hub' || sim.viewMode === 'reactor') {
         return;
       }
-      const rect = canvasContainer.getBoundingClientRect();
+      const compactCore = isCoreCompactCameraActive();
+      if (compactCore) {
+        simCanvas.style.width = '';
+        simCanvas.style.height = '';
+      }
+      const { rect } = getSimStageRect();
       if (rect.width < 2 || rect.height < 2) return;
       const dpr = window.devicePixelRatio || 1;
       const targetW = Math.round(rect.width * dpr);
@@ -1261,6 +1573,8 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       if (simCanvas.width !== targetW || simCanvas.height !== targetH) {
         simCanvas.width = targetW;
         simCanvas.height = targetH;
+      }
+      if (!compactCore) {
         simCanvas.style.width = rect.width + 'px';
         simCanvas.style.height = rect.height + 'px';
       }
@@ -1280,9 +1594,10 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       ctx.save();
       ctx.strokeStyle = isCore ? 'rgba(0, 0, 0, 0)' : 'rgba(100, 116, 139, 0.14)';
       ctx.lineWidth = 1;
-      const curZoom = isCore ? 1.0 : cam.zoom;
-      const curPanX = isCore ? 0 : cam.x;
-      const curPanY = isCore ? 0 : cam.y;
+      const useCam = !isCore || isCoreCompactCameraActive();
+      const curZoom = useCam ? cam.zoom : 1.0;
+      const curPanX = useCam ? cam.x : 0;
+      const curPanY = useCam ? cam.y : 0;
 
       const gridStep = 36 * curZoom;
       const ox = ((curPanX % gridStep) + gridStep) % gridStep;
@@ -1373,6 +1688,16 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         btnReset.style.display = sim.az1Tripped ? 'inline-flex' : 'none';
       }
 
+      const simToggle = document.getElementById('btnSimControlsToggle');
+      const simBadge = document.getElementById('simControlsBadge');
+      if (simToggle && simBadge) {
+        const spdText = sim.timeSpeed === 0 ? 'Пауза' : `${sim.timeSpeed}x`;
+        const nextBadge = sim.az1Tripped ? `АЗ-1 · ${spdText}` : spdText;
+        if (simBadge.textContent !== nextBadge) simBadge.textContent = nextBadge;
+        simToggle.classList.toggle('is-alarm', Boolean(sim.az1Tripped || sim.primaryLeakActive));
+        simToggle.classList.toggle('is-warn', !sim.az1Tripped && !sim.primaryLeakActive && Boolean(sim.saozActive || sim.spotActive));
+      }
+
       // Нижний HUD баланса реактивности (на холсте СИСТЕМЫ)
       const fmtSigned = v => (v >= 0 ? '+' : '') + Math.round(v);
       const hudRhoRods = document.getElementById('hudRhoRods');
@@ -1399,6 +1724,27 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     }
 
     // --- 9. УПРАВЛЕНИЕ СКОРОСТЬЮ МОДЕЛИРОВАНИЯ И ТАЙМСКИП ---
+    const btnSimControlsToggle = document.getElementById('btnSimControlsToggle');
+    const simTopControlsEl = document.getElementById('simTopControls') || document.querySelector('.top-controls.header-right');
+    if (btnSimControlsToggle && simTopControlsEl) {
+      btnSimControlsToggle.addEventListener('click', e => {
+        e.stopPropagation();
+        const isOpen = simTopControlsEl.classList.contains('is-mobile-open');
+        setSimControlsMobileOpen(!isOpen);
+        sound.click(610);
+      });
+      document.addEventListener('click', e => {
+        if (!simTopControlsEl.classList.contains('is-mobile-open')) return;
+        if (simTopControlsEl.contains(e.target) || btnSimControlsToggle.contains(e.target)) return;
+        setSimControlsMobileOpen(false);
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && simTopControlsEl.classList.contains('is-mobile-open')) {
+          setSimControlsMobileOpen(false);
+        }
+      });
+    }
+
     document.querySelectorAll('[data-speed]').forEach(btn => {
       btn.addEventListener('click', () => {
         const spd = parseInt(btn.dataset.speed, 10);
@@ -1406,6 +1752,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         sim.timeScale = spd;
         document.querySelectorAll('[data-speed]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+        updateDOMTelemetry();
         sound.click(600);
       });
     });

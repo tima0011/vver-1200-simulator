@@ -33,7 +33,18 @@ class VVEROrbitControls {
 
     this.isDragging = false;
     this.isPanning = false;
+    this.wasMultiTouch = false;
     this.prevMouse = { x: 0, y: 0 };
+    this._touch = {
+      mode: null,
+      prevX: 0,
+      prevY: 0,
+      prevDist: 0,
+      prevMidX: 0,
+      prevMidY: 0
+    };
+
+    domElement.style.touchAction = 'none';
 
     this._onMouseDown = (e) => {
       if (e.button === 0 && !e.shiftKey) {
@@ -72,6 +83,96 @@ class VVEROrbitControls {
       this.isPanning = false;
     };
 
+    this._onTouchStart = (e) => {
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        this.wasMultiTouch = false;
+        this.isDragging = true;
+        this.isPanning = false;
+        this.autoRotate = false;
+        const arBtn = document.getElementById('btnThreeAutoRotate');
+        if (arBtn) arBtn.classList.remove('active');
+        this._touch.mode = 'rotate';
+        this._touch.prevX = t.clientX;
+        this._touch.prevY = t.clientY;
+      } else if (e.touches.length >= 2) {
+        e.preventDefault();
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        this.wasMultiTouch = true;
+        this.isDragging = false;
+        this.isPanning = true;
+        this.autoRotate = false;
+        const arBtn = document.getElementById('btnThreeAutoRotate');
+        if (arBtn) arBtn.classList.remove('active');
+        this._touch.mode = 'pinch';
+        this._touch.prevDist = Math.max(12, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY));
+        this._touch.prevMidX = (t1.clientX + t2.clientX) / 2;
+        this._touch.prevMidY = (t1.clientY + t2.clientY) / 2;
+      }
+    };
+
+    this._onTouchMove = (e) => {
+      if (e.touches.length === 1 && this._touch.mode === 'rotate') {
+        e.preventDefault();
+        const t = e.touches[0];
+        const dx = t.clientX - this._touch.prevX;
+        const dy = t.clientY - this._touch.prevY;
+        this._touch.prevX = t.clientX;
+        this._touch.prevY = t.clientY;
+        this.targetTheta -= dx * 0.0082;
+        this.targetPhi = Math.max(this.minPolarAngle, Math.min(this.maxPolarAngle, this.targetPhi - dy * 0.0082));
+      } else if (e.touches.length >= 2) {
+        e.preventDefault();
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        const dist = Math.max(12, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY));
+        const midX = (t1.clientX + t2.clientX) / 2;
+        const midY = (t1.clientY + t2.clientY) / 2;
+
+        if (this._touch.mode !== 'pinch') {
+          this._touch.mode = 'pinch';
+          this._touch.prevDist = dist;
+          this._touch.prevMidX = midX;
+          this._touch.prevMidY = midY;
+          return;
+        }
+
+        const factor = this._touch.prevDist / dist;
+        this.targetRadius = Math.max(this.minDistance, Math.min(this.maxDistance, this.targetRadius * factor));
+        if (window.threeCtrl) window.threeCtrl.updateHudZoom();
+
+        const panDx = midX - this._touch.prevMidX;
+        const panDy = midY - this._touch.prevMidY;
+        const panFactor = this.radius * 0.0018;
+        const forward = new THREE.Vector3().subVectors(this.target, this.camera.position).normalize();
+        const right = new THREE.Vector3().crossVectors(forward, this.camera.up).normalize();
+        const up = new THREE.Vector3().crossVectors(right, forward).normalize();
+        this.target.addScaledVector(right, -panDx * panFactor);
+        this.target.addScaledVector(up, panDy * panFactor);
+
+        this._touch.prevDist = dist;
+        this._touch.prevMidX = midX;
+        this._touch.prevMidY = midY;
+      }
+    };
+
+    this._onTouchEnd = (e) => {
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        this._touch.mode = 'rotate';
+        this._touch.prevX = t.clientX;
+        this._touch.prevY = t.clientY;
+        this.isDragging = true;
+        this.isPanning = false;
+      } else if (e.touches.length === 0) {
+        this._touch.mode = null;
+        this.isDragging = false;
+        this.isPanning = false;
+        setTimeout(() => { this.wasMultiTouch = false; }, 120);
+      }
+    };
+
     this._onWheel = (e) => {
       e.preventDefault();
       const factor = e.deltaY > 0 ? 1.09 : 0.91;
@@ -84,6 +185,10 @@ class VVEROrbitControls {
     domElement.addEventListener('mousedown', this._onMouseDown);
     window.addEventListener('mousemove', this._onMouseMove);
     window.addEventListener('mouseup', this._onMouseUp);
+    domElement.addEventListener('touchstart', this._onTouchStart, { passive: false });
+    domElement.addEventListener('touchmove', this._onTouchMove, { passive: false });
+    domElement.addEventListener('touchend', this._onTouchEnd, { passive: false });
+    domElement.addEventListener('touchcancel', this._onTouchEnd, { passive: false });
     domElement.addEventListener('wheel', this._onWheel, { passive: false });
     domElement.addEventListener('contextmenu', this._onContextMenu);
   }
@@ -119,6 +224,10 @@ class VVEROrbitControls {
     this.domElement.removeEventListener('mousedown', this._onMouseDown);
     window.removeEventListener('mousemove', this._onMouseMove);
     window.removeEventListener('mouseup', this._onMouseUp);
+    this.domElement.removeEventListener('touchstart', this._onTouchStart);
+    this.domElement.removeEventListener('touchmove', this._onTouchMove);
+    this.domElement.removeEventListener('touchend', this._onTouchEnd);
+    this.domElement.removeEventListener('touchcancel', this._onTouchEnd);
     this.domElement.removeEventListener('wheel', this._onWheel);
     this.domElement.removeEventListener('contextmenu', this._onContextMenu);
   }
@@ -511,7 +620,8 @@ const threeCtrl = {
         alpha: false,
         powerPreference: 'high-performance'
       });
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const isMobile3d = this.isCompactUi();
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile3d ? 1.75 : 2));
       this.renderer.setSize(container.clientWidth || 1000, container.clientHeight || 650);
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -625,12 +735,47 @@ const threeCtrl = {
       .vver-pin-anchor { width: 5px; height: 5px; border-radius: 50%; background: #ffffff; border: 1px solid #00f0ff; box-shadow: 0 0 6px #00f0ff; }
       /* Карточка инспектора 3D: Arctic Harbor (вьюпорт Three.js остаётся тёмным) */
       #vver-info-card {
+        top: 16px; right: 16px;
         width: 325px; max-width: calc(100% - 32px); max-height: calc(100% - 32px); overflow-y: auto;
         box-sizing: border-box; padding: 12px 14px; border-radius: 8px; background: #FFFFFF;
         border: 1px solid #A9BDC9; box-shadow: 0 4px 14px rgba(8, 19, 31, 0.16); color: #08131F;
         pointer-events: auto; transition: opacity 0.25s ease, transform 0.25s ease;
+        -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
       }
       #vver-info-card.hidden { opacity: 0; pointer-events: none; transform: translateY(-8px) scale(0.98); display: none; }
+      .vver-mobile-info-btn {
+        display: none; position: absolute; right: 10px; bottom: 10px; z-index: 26;
+        max-width: calc(100% - 20px); min-height: 36px; padding: 6px 12px;
+        border-radius: 8px; background: rgba(255, 255, 255, 0.96); color: #08131F;
+        border: 1px solid #A9BDC9; box-shadow: 0 4px 14px rgba(8, 19, 31, 0.24);
+        font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; pointer-events: auto;
+        align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .vver-mobile-info-btn.hidden { display: none !important; }
+      @media (max-width: 768px), (max-height: 500px) and (max-width: 960px) {
+        .vver-mobile-info-btn { display: inline-flex; }
+        .vver-card-close { width: 34px; height: 34px; font-size: 14px; }
+        .vver-node-btn { min-height: 36px; }
+      }
+      @media (max-width: 768px) {
+        #vver-info-card {
+          top: auto; right: 8px; left: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+          width: auto; max-width: none; max-height: 46%; border-radius: 10px; padding: 12px;
+        }
+      }
+      @media (max-width: 640px) {
+        .vver-pin-badge {
+          font-size: 9.5px; padding: 3px 8px; gap: 5px;
+          max-width: min(192px, 54vw); white-space: normal; line-height: 1.18; text-align: left; border-radius: 10px;
+        }
+        .vver-pin-stem { height: 10px; }
+      }
+      @media (max-height: 500px) and (max-width: 960px) {
+        #vver-info-card {
+          top: 8px; right: 8px; bottom: 8px; left: auto;
+          width: 255px; max-height: none; border-radius: 8px;
+        }
+      }
       .vver-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
       .vver-card-header > div { min-width: 0; }
       .vver-card-tag {
@@ -659,6 +804,7 @@ const threeCtrl = {
         white-space: nowrap; opacity: 0; transition: opacity 0.15s ease;
       }
       #vver-hover-tooltip.visible { opacity: 1; }
+      @media (hover: none) { #vver-hover-tooltip { display: none !important; } }
     `;
     document.head.appendChild(style);
   },
@@ -684,8 +830,6 @@ const threeCtrl = {
     card.id = 'vver-info-card';
     card.className = 'hidden';
     card.style.position = 'absolute';
-    card.style.top = '16px';
-    card.style.right = '16px';
     card.innerHTML = `
       <div class="vver-card-header">
         <div>
@@ -699,6 +843,20 @@ const threeCtrl = {
     `;
     overlay.appendChild(card);
 
+    const mobileInfoBtn = document.createElement('button');
+    mobileInfoBtn.type = 'button';
+    mobileInfoBtn.id = 'vverMobileInfoBtn';
+    mobileInfoBtn.className = 'vver-mobile-info-btn hidden';
+    mobileInfoBtn.textContent = 'Карточка узла';
+    mobileInfoBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.cardEl.classList.remove('hidden');
+      this.updateMobileCardUi();
+      if (typeof sound !== 'undefined' && sound.click) sound.click(580);
+    });
+    overlay.appendChild(mobileInfoBtn);
+
+    this.mobileInfoBtn = mobileInfoBtn;
     this.cardEl = card;
     this.cardTagEl = card.querySelector('#vverCardTag');
     this.cardTitleEl = card.querySelector('#vverCardTitle');
@@ -710,6 +868,7 @@ const threeCtrl = {
       closeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         this.cardEl.classList.add('hidden');
+        this.updateMobileCardUi();
       });
     }
 
@@ -752,8 +911,9 @@ const threeCtrl = {
     keyLight.position.set(16, 24, 16);
     keyLight.target.position.set(0, 8.36, 0);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = 2048;
-    keyLight.shadow.mapSize.height = 2048;
+    const shadowSz = window.innerWidth <= 768 ? 1024 : 2048;
+    keyLight.shadow.mapSize.width = shadowSz;
+    keyLight.shadow.mapSize.height = shadowSz;
     keyLight.shadow.camera.near = 0.5;
     keyLight.shadow.camera.far = 80;
     keyLight.shadow.camera.left = -16;
@@ -885,6 +1045,37 @@ const threeCtrl = {
     }
   },
 
+  isCompactUi() {
+    return window.innerWidth <= 768 || (window.innerHeight <= 500 && window.innerWidth <= 960);
+  },
+
+  portraitDistanceScale() {
+    if (!this.camera) return 1.0;
+    const asp = this.camera.aspect || 1.0;
+    if (asp >= 1.0) return 1.0;
+    return Math.min(2.15, 1.05 / Math.max(0.45, asp));
+  },
+
+  updateMobileCardUi() {
+    if (!this.cardEl) return;
+    const isHidden = this.cardEl.classList.contains('hidden');
+    if (this.mobileInfoBtn) {
+      const spec = VVER_SPECS[this.state.selectedId];
+      if (this.state.selectedId === 'eq_overview') {
+        this.mobileInfoBtn.textContent = 'Узлы установки (9) ▴';
+      } else if (spec) {
+        this.mobileInfoBtn.textContent = `${spec.title} ▴`;
+      } else {
+        this.mobileInfoBtn.textContent = 'Карточка узла ▴';
+      }
+      this.mobileInfoBtn.classList.toggle('hidden', !isHidden);
+    }
+    const help = document.getElementById('threeHelpBadge');
+    if (help && sim && sim.viewMode === '3d') {
+      help.style.display = (this.isCompactUi() && !isHidden) ? 'none' : 'block';
+    }
+  },
+
   async showOverview() {
     if (this.state.xray) this.setXRay(false);
     if (this.explodedTarget > 0 || this.explodedProgress > 0) this.setExploded(0, true);
@@ -907,6 +1098,10 @@ const threeCtrl = {
     }
     this.applyViewState();
     this.selectComponent('eq_overview', false);
+    if (this.isCompactUi() && this.cardEl) {
+      this.cardEl.classList.add('hidden');
+      this.updateMobileCardUi();
+    }
     this.setPreset('iso');
   },
 
@@ -915,6 +1110,10 @@ const threeCtrl = {
     this.state.detailId = null;
     this.applyViewState();
     this.selectComponent('rpv', false);
+    if (this.isCompactUi() && this.cardEl) {
+      this.cardEl.classList.add('hidden');
+      this.updateMobileCardUi();
+    }
     this.setPreset('iso');
   },
 
@@ -1049,8 +1248,10 @@ const threeCtrl = {
 
     const help = document.getElementById('threeHelpBadge');
     if (help) {
-      help.textContent = 'ЛКМ — вращение • ПКМ — сдвиг • колесо — масштаб'
-        + (isOverview ? ' • клик по узлу — отдельный экран' : isReactor ? ' • клик по узлу — карточка' : '');
+      const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      help.textContent = (isCoarse ? '1 палец — вращение • 2 пальца — масштаб и сдвиг' : 'ЛКМ — вращение • ПКМ — сдвиг • колесо — масштаб')
+        + (isOverview ? (isCoarse ? ' • касание узла — отдельный экран' : ' • клик по узлу — отдельный экран')
+          : isReactor ? (isCoarse ? ' • касание узла — карточка' : ' • клик по узлу — карточка') : '');
     }
   },
 
@@ -1477,6 +1678,7 @@ const threeCtrl = {
     };
 
     this._boundPointerMove = (e) => {
+      if (e.pointerType === 'touch') return;
       const rect = this.canvas.getBoundingClientRect();
       this.mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       this.mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -1509,6 +1711,7 @@ const threeCtrl = {
     };
 
     this._boundPointerUp = (e) => {
+      if (this.controls && this.controls.wasMultiTouch) return;
       const moveDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
       if (moveDist > 6) return;
 
@@ -1599,6 +1802,7 @@ const threeCtrl = {
     this.pinElements.forEach((p) => {
       p.el.classList.toggle('active', p.id === componentId);
     });
+    this.updateMobileCardUi();
   },
 
   selectComponent(componentId, focusCamera = true) {
@@ -1609,8 +1813,10 @@ const threeCtrl = {
     const info = VVER_SPECS[componentId];
     if (info && focusCamera) {
       const dx = this.explodeOffsetFor(componentId, this.explodedProgress);
+      const sc = this.portraitDistanceScale();
       this.state.camTargetLook.copy(info.labelPos);
-      this.state.camTargetPos.copy(info.camOffset);
+      const rel = new THREE.Vector3().subVectors(info.camOffset, info.labelPos).multiplyScalar(sc);
+      this.state.camTargetPos.copy(info.labelPos).add(rel);
       this.state.camTargetLook.x += dx;
       this.state.camTargetPos.x += dx;
       if (componentId === 'core') {
@@ -1676,6 +1882,11 @@ const threeCtrl = {
     } else if (VVER_SPECS[preset]) {
       this.focusOnNode(preset);
       return;
+    }
+    const sc = this.portraitDistanceScale();
+    if (sc > 1.0) {
+      const rel = new THREE.Vector3().subVectors(this.state.camTargetPos, this.state.camTargetLook).multiplyScalar(sc);
+      this.state.camTargetPos.copy(this.state.camTargetLook).add(rel);
     }
     this.state.camAnimating = true;
     this.updateHudZoom();
@@ -1881,8 +2092,14 @@ const threeCtrl = {
     // Камера: при начале разборки — общий план всех слоёв, при сборке — обратно к корпусу
     if (!immediate && !this.state.equipmentMode) {
       if (wasAssembled && val >= 0.01) {
-        this.state.camTargetLook.set(2.2, 9.2, 0); // сдвиг вправо: справа сцену частично закрывает карточка узла
-        this.state.camTargetPos.set(5.5, 15.0, 40.0);
+        if (window.innerWidth <= 768) {
+          const sc = this.portraitDistanceScale();
+          this.state.camTargetLook.set(0, 9.2, 0);
+          this.state.camTargetPos.set(3.5, 14.5, 42.0 * sc);
+        } else {
+          this.state.camTargetLook.set(2.2, 9.2, 0); // сдвиг вправо: справа сцену частично закрывает карточка узла
+          this.state.camTargetPos.set(5.5, 15.0, 40.0);
+        }
         this.state.camAnimating = true;
       } else if (!wasAssembled && val < 0.01) {
         this.setPreset('iso');
@@ -1999,8 +2216,15 @@ const threeCtrl = {
           pin.el.style.opacity = '0';
           pin.el.style.pointerEvents = 'none';
         } else {
-          const x = (this.projectedVec.x * 0.5 + 0.5) * w;
-          const y = (-this.projectedVec.y * 0.5 + 0.5) * h;
+          let x = (this.projectedVec.x * 0.5 + 0.5) * w;
+          let y = (-this.projectedVec.y * 0.5 + 0.5) * h;
+          if (w <= 640) {
+            x = Math.max(82, Math.min(w - 82, x));
+            y = Math.max(88, Math.min(h - 58, y));
+          } else if (h <= 380) {
+            x = Math.max(120, Math.min(w - 120, x));
+            y = Math.max(92, Math.min(h - 46, y));
+          }
           pin.el.style.left = `${x}px`;
           pin.el.style.top = `${y}px`;
           pin.el.style.opacity = '1';

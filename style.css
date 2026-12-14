@@ -587,6 +587,7 @@ code,
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overflow: clip;
   background-color: var(--bg-main);
   background-image: var(--bg-gradient);
 }
@@ -598,6 +599,8 @@ code,
   flex-direction: column;
   width: 100%;
   height: 100%;
+  overflow: hidden;
+  overflow: clip;
 }
 
 .canvas-container,
@@ -607,6 +610,7 @@ code,
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overflow: clip;
   cursor: grab;
   background-color: var(--bg-main);
   background-image: var(--bg-gradient);
@@ -1210,7 +1214,7 @@ code,
 }
 
 /* ==========================================================================
-   ReactorLab: ПОЛНОЭКРАННОЕ МОДАЛЬНОЕ ОКНО [ИНЖЕНЕРНЫЙ БАЗИС] (#theory)
+   ReactorLab: РАЗДЕЛ «ТЕОРИЯ И ИСТОЧНИКИ» (#theory / #theory/sources)
    ========================================================================== */
 .nav-btn-theory {
   display: inline-flex;
@@ -1237,49 +1241,36 @@ code,
   color: #FFFFFF;
 }
 
+.nav-btn-theory.active {
+  background: #E8EFF3;
+  color: #08131F;
+  border-color: #E8EFF3;
+  font-weight: 700;
+}
+
 .nav-btn-theory:focus-visible,
 .btn-icon-toggle:focus-visible {
   outline: 2px solid #A9BDC9;
   outline-offset: 1px;
 }
 
-.theory-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(8, 19, 31, 0.58);
-  z-index: 119;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
-.theory-backdrop.open {
-  opacity: 1;
-  pointer-events: auto;
-}
-
 #modalTheory,
 #theoryDrawer,
 .theory-drawer,
 .modal-theory {
-  position: fixed;
+  position: absolute;
   inset: 0;
   width: 100%;
-  max-width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
   background-color: var(--bg-main);
   background-image: var(--bg-gradient);
-  z-index: 120;
-  display: flex;
+  z-index: 45;
+  display: none;
   flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
-  opacity: 0;
-  pointer-events: none;
-  transform: scale(0.985);
-  transition: opacity 0.2s ease, transform 0.2s ease;
   color: var(--text-main);
 }
 
@@ -1287,125 +1278,276 @@ code,
 #theoryDrawer.open,
 .theory-drawer.open,
 .modal-theory.open {
-  opacity: 1;
-  pointer-events: auto;
-  transform: scale(1);
+  display: flex;
 }
 
-/* Верхняя навигационная панель (тёмная шапка Arctic Harbor + светлые вкладки) */
-.theory-nav-bar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: var(--bg-deep);
-  border-bottom: 1px solid var(--border-subtle);
-  flex-shrink: 0;
+.theory-shell {
+  width: 100%;
+  max-width: 1260px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 14px 24px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-x: clip;
+  box-sizing: border-box;
 }
 
-.theory-drawer-header {
-  padding: 12px 24px;
-  background: var(--header-bg);
-  border-bottom: 1px solid var(--header-border);
+.theory-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 10px 14px;
 }
 
-.theory-drawer-title-group {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.theory-badge {
-  font-size: 10px;
-  font-weight: 700;
-  color: #D6E2EA;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-}
-
-.theory-drawer-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--header-text);
-  letter-spacing: -0.2px;
-}
-
-.theory-drawer-subtitle {
-  font-size: 11.5px;
-  color: var(--header-muted);
+.theory-back-btn {
+  min-height: 36px;
 }
 
 .theory-header-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   flex-shrink: 0;
 }
 
+.theory-status-btn,
 .theory-feedback-btn,
 .theory-close-btn {
-  background: var(--header-surface);
-  border: 1px solid var(--header-control-border);
-  border-radius: 6px;
-  padding: 6px 14px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 6px 13px;
+  min-height: 36px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  color: #E8EFF3;
+  color: var(--text-main);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: all 0.15s ease;
+  box-shadow: 0 1px 2px rgba(8, 19, 31, 0.05);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
-.theory-feedback-btn {
-  background: transparent;
-  color: #D6E2EA;
-  padding: 6px 12px;
+.theory-feedback-btn[hidden] {
+  display: none !important;
 }
 
-.theory-feedback-btn:hover,
+.theory-status-btn {
+  color: var(--accent-hover);
+}
+
+.theory-close-btn {
+  border-color: #8CA5B8;
+  font-weight: 700;
+}
+
+.theory-status-btn:hover,
+.theory-status-btn[aria-expanded="true"],
+.theory-feedback-btn:hover {
+  background: var(--bg-deep);
+  border-color: var(--accent-primary);
+  color: var(--accent-hover);
+}
+
 .theory-close-btn:hover {
-  background: #2E4F6B;
+  background: #16314A;
   color: #FFFFFF;
-  border-color: #A9BDC9;
+  border-color: #16314A;
 }
 
+.theory-status-btn:focus-visible,
 .theory-feedback-btn:focus-visible,
 .theory-close-btn:focus-visible {
-  outline: 2px solid #A9BDC9;
+  outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
 }
 
-/* Переключатель вкладок по 5 разделам физики + первоисточники (в одну строку на 1366px) */
+.theory-hero {
+  background:
+    radial-gradient(circle 340px at 88% 22%, rgba(124, 194, 236, 0.14), transparent 65%),
+    linear-gradient(135deg, #07131F 0%, #122940 54%, #1E4466 100%);
+  border: 1px solid #1E4466;
+  border-radius: 12px;
+  padding: 15px 22px;
+  box-shadow: 0 10px 24px rgba(8, 19, 31, 0.14);
+}
+
+.theory-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.theory-hero-title {
+  margin: 0;
+  font-size: clamp(20px, 1.5vw + 10px, 26px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  outline: none;
+  user-select: text;
+}
+
+.theory-hero-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #D8E6F0;
+  user-select: text;
+}
+
+.theory-status-popover[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  z-index: 150;
+  width: min(400px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 14px 16px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-primary);
+  border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(8, 19, 31, 0.24);
+  gap: 10px;
+}
+
+.theory-status-popover[popover]:not(:is(:popover-open, .\:popover-open)):not(.is-open-fallback) {
+  display: none;
+}
+
+.theory-status-popover[popover]:is(:popover-open, .\:popover-open),
+.theory-status-popover.is-open-fallback {
+  display: flex;
+  flex-direction: column;
+}
+
+.theory-status-pop-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-inner);
+}
+
+.theory-status-pop-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-primary);
+}
+
+.theory-status-pop-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-main);
+}
+
+.theory-status-pop-text {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  user-select: text;
+}
+
+.theory-status-pop-text code {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-inner);
+  color: var(--text-main);
+  font-size: 0.92em;
+}
+
+.theory-status-pop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.theory-status-pop-btn {
+  cursor: pointer;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 6px 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.theory-status-pop-btn:hover {
+  background: var(--bg-deep);
+  border-color: var(--accent-primary);
+  color: var(--accent-hover);
+}
+
+.theory-status-pop-btn--accent {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #FFFFFF;
+}
+
+.theory-status-pop-btn--accent:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: #FFFFFF;
+}
+
+.theory-status-pop-btn:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Липкая полоса из 6 вкладок в одну строку */
+.theory-tabs-bar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  padding: 4px 0;
+  min-width: 0;
+  max-width: 100%;
+  background: rgba(223, 232, 239, 0.92);
+  backdrop-filter: blur(8px);
+}
+
 .theory-tabs {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 190px));
-  justify-content: center;
-  background: var(--bg-deep);
-  padding: 6px 24px;
-  gap: 6px;
-  flex-shrink: 0;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  background: #D9E4EC;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 4px;
+  gap: 4px;
 }
 
 .theory-tab {
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 7px;
   padding: 8px 10px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--text-muted);
   cursor: pointer;
   text-align: center;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1413,62 +1555,177 @@ code,
 
 .theory-tab:hover {
   color: var(--text-main);
+  background: rgba(255, 255, 255, 0.55);
 }
 
 .theory-tab.active {
   background: var(--bg-panel);
   color: var(--text-main);
-  border: 1px solid var(--border-subtle);
+  border-color: var(--border-subtle);
+  box-shadow: 0 1px 3px rgba(8, 19, 31, 0.08);
   font-weight: 700;
 }
 
-/* Центральный контентный блок окна теории */
-.theory-drawer-body {
-  flex: 1;
-  max-width: 1200px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 24px 28px 60px 28px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  background: transparent;
-  overflow: visible;
+.theory-tab:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 1px;
 }
 
-/* Карточки контента, ведущие блоки, таблицы и модальные контейнеры (повышенный контраст) */
+/* Основная область контента */
+.theory-drawer-body {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: transparent;
+  overflow: visible;
+  user-select: text;
+}
+
+.theory-drawer-body *,
+.theory-drawer-body *::before,
+.theory-drawer-body *::after {
+  user-select: text;
+}
+
 .theory-card,
 .source-card,
 .table-container,
 .modal-content,
 .theory-section-lead,
-.theory-table-card {
-  border: 1px solid var(--border-subtle) !important;
-  box-shadow: var(--surface-shadow) !important;
-  background-color: var(--bg-panel) !important;
+.theory-table-card,
+.theory-limits-note {
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--surface-shadow);
+  background-color: var(--bg-panel);
 }
 
 .theory-section-lead {
-  font-size: 12px;
-  line-height: 1.5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 13px 18px;
+  border-radius: 10px;
   color: var(--text-main);
-  padding: 14px 18px;
-  border-radius: 6px;
 }
 
-/* Карточки контента и формул */
-.theory-card {
+.theory-lead-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 520px;
+}
+
+.theory-lead-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.theory-lead-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
+.theory-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  max-width: 100%;
+}
+
+.theory-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
   border-radius: 6px;
-  padding: 18px 22px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-deep);
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.theory-status-chip.is-confirmed {
+  background: #EAF6EE;
+  border-color: #B4DFC2;
+  color: #14532D;
+}
+
+.theory-status-chip.is-model {
+  background: #EDF4F9;
+  border-color: #B7CEE0;
+  color: #16314A;
+}
+
+.theory-status-chip.is-mixed {
+  background: #EDF6F7;
+  border-color: #B4D3D9;
+  color: #154352;
+}
+
+.theory-status-chip.is-gap {
+  background: #FEF5E7;
+  border-color: #F2CFA0;
+  color: #8A4B08;
+}
+
+.theory-status-chip--inline {
+  padding: 1px 6px;
+  font-size: 10.5px;
+  vertical-align: middle;
+}
+
+.theory-block-title {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+.theory-eq-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+}
+
+/* Карточки уравнений и источников */
+.theory-card {
+  border-radius: 10px;
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
   color: var(--text-main);
 }
 
+.theory-eq-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .theory-card-header {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--text-main);
   display: flex;
@@ -1476,30 +1733,39 @@ code,
   gap: 8px;
 }
 
-.theory-card-header::before {
-  content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent-primary);
-  flex-shrink: 0;
+.theory-eq-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-inner);
+  color: var(--accent-hover);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 /* Блок отображения формулы */
 .theory-formula-box {
-  background: var(--bg-deep);
+  position: relative;
+  background: #F4F8FB;
   border: 1px solid var(--border-inner);
-  border-radius: 6px;
-  padding: 16px 20px;
-  font-size: 16px;
+  border-radius: 8px;
+  padding: 14px 18px;
+  font-size: 15px;
   color: var(--text-main);
   display: flex;
   justify-content: center;
   align-items: center;
   text-align: center;
   overflow-x: auto;
-  min-height: 54px;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 50px;
   line-height: 1.5;
 }
 
@@ -1510,90 +1776,89 @@ code,
 }
 
 .theory-formula-box .katex {
-  font-size: 1.15em;
+  font-size: 1.12em;
   color: var(--text-main);
 }
 
 .theory-explanation {
-  font-size: 12px;
-  line-height: 1.55;
+  font-size: 12.5px;
+  line-height: 1.6;
   color: var(--text-muted);
 }
 
-/* Контейнер векторных SVG-графиков и схем */
-.theory-svg-wrap {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-inner);
-  border-radius: 6px;
-  padding: 12px 16px;
+/* Сетка карточек источников */
+.theory-source-group {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow-x: auto;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.theory-svg-wrap svg {
-  width: 100%;
-  max-width: 960px;
-  height: auto;
-  display: block;
-}
-
-/* Двухколоночная сетка карточек академической литературы */
 .theory-sources-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
 }
 
-@media (max-width: 820px) {
+@media (max-width: 860px) {
   .theory-sources-grid {
     grid-template-columns: 1fr;
   }
 }
 
-.theory-org-badge {
-  display: inline-flex;
-  align-items: center;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--text-muted);
-  background: var(--bg-deep);
-  border: 1px solid var(--border-subtle);
-  padding: 3px 8px;
-  border-radius: 6px;
-  letter-spacing: 0.3px;
+.theory-source-card {
+  gap: 9px;
 }
 
-.theory-ext-link {
-  display: inline-flex;
+.theory-source-top {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  background: var(--bg-deep);
-  color: var(--accent-hover);
-  border: 1px solid var(--border-subtle);
-  padding: 6px 12px;
-  border-radius: 6px;
-  text-decoration: none;
-  font-size: 11px;
-  font-weight: 600;
-  transition: all 0.15s ease;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.theory-ext-link:hover {
-  background: var(--accent-primary);
+.theory-source-code {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #16314A;
   color: #FFFFFF;
-  border-color: var(--accent-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
-/* Обертка карточки таблицы констант */
-.theory-table-card {
-  border-radius: 6px;
-  overflow: hidden;
-  margin-top: 4px;
+.theory-source-citation {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-main);
+}
+
+.theory-source-app {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  background: #F4F8FB;
+  border: 1px solid var(--border-inner);
+  border-radius: 7px;
+  padding: 9px 12px;
+  margin-top: auto;
+}
+
+.theory-source-app strong {
+  color: var(--text-main);
 }
 
 /* Таблица физических констант */
+.theory-table-card {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
 .theory-params-table {
   width: 100%;
   border-collapse: collapse;
@@ -1602,13 +1867,13 @@ code,
 }
 
 .theory-params-table thead th {
-  background-color: var(--bg-deep) !important;
-  border-bottom: 2px solid var(--border-subtle) !important;
-  color: var(--text-main) !important;
+  background-color: var(--bg-deep);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-main);
   font-weight: 700;
   font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   padding: 10px 14px;
   text-align: left;
 }
@@ -1622,27 +1887,27 @@ code,
 }
 
 .theory-params-table tbody tr:nth-child(even) {
-  background-color: #F4F8FA;
+  background-color: #F6FAFC;
 }
 
 .theory-params-table tbody tr:hover {
-  background-color: #E8EFF3;
+  background-color: #EBF1F5;
 }
 
 .theory-params-table .theory-col-sym {
-  width: 160px;
+  width: 190px;
 }
 
 .theory-params-table .theory-col-val {
-  width: 240px;
+  width: 280px;
 }
 
 .theory-params-table tbody td {
   padding: 10px 14px;
-  border-bottom: 1px solid var(--border-inner) !important;
-  font-size: 13px;
-  vertical-align: middle;
-  line-height: 1.45;
+  border-bottom: 1px solid var(--border-inner);
+  font-size: 12.5px;
+  vertical-align: top;
+  line-height: 1.5;
 }
 
 .theory-params-table tbody tr:last-child td {
@@ -1650,27 +1915,61 @@ code,
 }
 
 .theory-param-sym {
-  font-size: 13px;
-  color: var(--text-main) !important;
-  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-main);
 }
 
 .theory-param-sym .katex {
-  font-size: 1.08em;
+  font-size: 1.06em;
   color: var(--text-main);
 }
 
 .theory-param-val {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--text-main) !important;
-  font-size: 13px;
-  white-space: nowrap;
+  color: var(--text-main);
+  font-size: 12.5px;
+}
+
+.theory-param-val-inner {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.theory-param-val-text {
+  min-width: 0;
 }
 
 .theory-param-desc {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 12.5px;
+}
+
+/* Блок допущений и границ модели */
+.theory-limits-note {
+  border-radius: 10px;
+  border-left: 3px solid var(--accent-primary);
+  padding: 13px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.theory-limits-title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.theory-limits-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
 }
 
 .theory-btn {
@@ -2476,6 +2775,69 @@ code,
   color: var(--text-muted);
 }
 
+.rp-model-disclaimer {
+  margin-top: 2px;
+  padding: 8px 10px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-inner);
+  border-left: 3px solid var(--accent-primary);
+  border-radius: 6px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.rp-disclaimer-icon {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--accent-primary);
+}
+
+.rp-disclaimer-text {
+  margin: 0;
+}
+
+.rp-disclaimer-text strong {
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.rp-disclaimer-text code {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border-inner);
+  color: var(--text-main);
+  font-size: 0.92em;
+}
+
+.rp-disclaimer-link {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin-left: 4px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s ease;
+}
+
+.rp-disclaimer-link:hover {
+  color: var(--accent-hover);
+}
+
+.rp-disclaimer-link:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
 @container rp-stage (inline-size <= 980px) {
   .rp-hero {
     grid-template-columns: minmax(0, 1fr);
@@ -2950,15 +3312,17 @@ code,
   }
 }
 
-/* Справочник [ТЕОРИЯ] на мобильных */
+/* Раздел «Теория и источники» на планшетах и мобильных */
 @media (max-width: 900px) {
+  .theory-shell {
+    padding: 12px 14px 44px;
+    gap: 12px;
+  }
   .theory-tabs {
     display: flex;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     justify-content: flex-start;
-    padding: 6px 12px;
-    gap: 6px;
     scrollbar-width: none;
   }
   .theory-tabs::-webkit-scrollbar {
@@ -2973,32 +3337,15 @@ code,
 }
 
 @media (max-width: 768px) {
-  .theory-drawer-header {
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
-    flex-wrap: wrap;
-    gap: 8px 12px;
-  }
-  .theory-drawer-title {
-    font-size: 14.5px;
-  }
-  .theory-drawer-subtitle {
-    font-size: 11px;
+  .theory-hero {
+    padding: 13px 16px;
   }
   .theory-header-actions {
     width: 100%;
     justify-content: flex-end;
   }
-  .theory-feedback-btn,
-  .theory-close-btn {
-    min-height: 36px;
-    padding: 6px 12px;
-  }
-  .theory-drawer-body {
-    padding: 14px 12px 44px;
-    gap: 12px;
-  }
   .theory-card {
-    padding: 14px;
+    padding: 13px 14px;
   }
   .theory-section-lead {
     padding: 12px 14px;
@@ -3006,6 +3353,9 @@ code,
 }
 
 @media (max-width: 640px) {
+  .theory-status-chip {
+    white-space: normal;
+  }
   .theory-formula-box {
     padding: 12px;
     justify-content: flex-start;
@@ -3031,14 +3381,14 @@ code,
     align-items: baseline;
     gap: 4px 12px;
     padding: 10px 12px;
-    border-bottom: 1px solid var(--border-inner) !important;
+    border-bottom: 1px solid var(--border-inner);
   }
   .theory-params-table tbody tr:last-child {
-    border-bottom: none !important;
+    border-bottom: none;
   }
   .theory-params-table tbody td {
     padding: 0;
-    border: 0 !important;
+    border: 0;
     white-space: normal;
   }
   .theory-param-sym {

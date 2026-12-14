@@ -710,7 +710,7 @@
     ITEMS.forEach((it) => {
       [it.pin, it.pin2].filter(Boolean).forEach(([x, y]) => {
         push(`<g class="ctn-pin" data-n="${it.n}" transform="translate(${x},${y})">
-          <circle r="10.5"/><text y="4" text-anchor="middle">${it.n}</text></g>`);
+          <circle class="ctn-pin-hit" r="18" cx="0" cy="0"/><circle r="10.5"/><text y="4" text-anchor="middle">${it.n}</text></g>`);
       });
     });
     push('</g>');
@@ -1231,6 +1231,11 @@
     root.classList.toggle('is-collapsed', !open);
     drawerOpenBtn.hidden = open;
     tooltip.style.display = 'none';
+    const c = document.getElementById('canvasContainer');
+    if (c && (c.scrollLeft || c.scrollTop)) {
+      c.scrollLeft = 0;
+      c.scrollTop = 0;
+    }
   }
 
   function matches(it) {
@@ -1299,9 +1304,17 @@
     if (n != null && !fromScheme && !additive && window.innerWidth <= 960) {
       setDrawer(false);
     }
-    if (n != null && fromScheme && selected.has(n)) {
+    const c = document.getElementById('canvasContainer');
+    if (c && (c.scrollLeft || c.scrollTop)) {
+      c.scrollLeft = 0;
+      c.scrollTop = 0;
+    }
+    if (n != null && fromScheme && selected.has(n) && !root.classList.contains('is-collapsed')) {
       const row = listEl.querySelector(`.ctn-row[data-n="${n}"]`);
-      if (row) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (row) {
+        const top = row.offsetTop - listEl.clientHeight / 2 + row.offsetHeight / 2;
+        listEl.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
     }
   }
 
@@ -1407,6 +1420,16 @@
         flyoutOpen = !flyoutOpen;
         renderSelection();
       });
+      if (window.innerWidth <= 768) {
+        const toggleFromStatus = () => {
+          flyoutOpen = !flyoutOpen;
+          renderSelection();
+        };
+        const stNameEl = statusEl.querySelector('.ctn-st-name');
+        const stParamsEl = statusEl.querySelector('.ctn-st-params');
+        if (stNameEl) stNameEl.addEventListener('click', toggleFromStatus);
+        if (stParamsEl) stParamsEl.addEventListener('click', toggleFromStatus);
+      }
       statusEl.querySelector('.ctn-st-close').addEventListener('click', () => {
         if (selected.size > 1) toggle(activeN, false); else clearSelection();
       });

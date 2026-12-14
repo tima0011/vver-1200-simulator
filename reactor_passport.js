@@ -218,7 +218,7 @@
               <button type="button" class="rp-btn rp-btn-ghost" data-rp-view="controls">Пульт БЩУ</button>
               <button type="button" class="rp-btn rp-btn-ghost" data-rp-view="core">Картограмма зоны</button>
               <button type="button" class="rp-btn rp-btn-ghost" data-rp-view="3d">3D-модель корпуса</button>
-              <button type="button" class="rp-btn rp-btn-ghost" data-rp-theory="sources">Базис и источники</button>
+              <button type="button" class="rp-btn rp-btn-ghost" data-rp-theory="sources">Теория и источники</button>
             </div>
           </div>
         </header>
@@ -231,6 +231,17 @@
             <button type="button" class="rp-btn rp-btn-ghost" data-rp-theory="sources">Полная библиография в [ТЕОРИЯ] →</button>
           </div>
           <ul class="rp-src-list">${footerSrcHtml}</ul>
+          <div class="rp-model-disclaimer">
+            <svg class="rp-disclaimer-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.5"/>
+              <path d="M8 7.2v3.6"/>
+              <circle cx="8" cy="4.9" r="0.65" fill="currentColor" stroke="none"/>
+            </svg>
+            <p class="rp-disclaimer-text">
+              <strong>Учебная модель (в развитии):</strong> справочные параметры паспорта сверены с указанными открытыми источниками, а динамический симулятор использует инженерные упрощения и модельные оценки (<code>◇</code>). Не является аттестованным расчётным кодом — для ответственных расчётов сверяйтесь с первоисточниками.
+              <button type="button" class="rp-disclaimer-link" data-hub-feedback>Сообщить о неточности</button>
+            </p>
+          </div>
         </footer>
       </div>`;
 
@@ -243,9 +254,8 @@
       }
       const theoryBtn = e.target.closest('[data-rp-theory]');
       if (theoryBtn) {
-        if (typeof window.openTheoryDrawer === 'function') window.openTheoryDrawer(true);
-        if (typeof window.switchTheoryTab === 'function' && theoryBtn.dataset.rpTheory) {
-          window.switchTheoryTab(theoryBtn.dataset.rpTheory);
+        if (typeof window.openTheoryDrawer === 'function') {
+          window.openTheoryDrawer(true, theoryBtn.dataset.rpTheory || undefined);
         }
       }
     });

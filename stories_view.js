@@ -101,6 +101,11 @@
       <div class="story-tabs-box" data-story-tabs="${esc(groupId)}">
         <div class="story-tablist" role="tablist" aria-label="${esc(ariaLabel)}">${tabsHtml}</div>
         <div class="story-tab-panels">${panelsHtml}</div>
+        <div class="story-tab-pager">
+          <button type="button" class="story-tab-pager-btn" data-story-tab-prev disabled>← Назад</button>
+          <span class="story-tab-counter" data-story-tab-counter>1 / ${items.length}</span>
+          <button type="button" class="story-tab-pager-btn" data-story-tab-next${items.length > 1 ? '' : ' disabled'}>Далее →</button>
+        </div>
       </div>`;
   }
 
@@ -1339,6 +1344,21 @@
 
         ${statsHtml}
 
+        <div class="story-mobile-sticky" aria-label="Навигация по главам">
+          <div class="story-sticky-progress" aria-hidden="true">
+            <div class="story-progress-fill" data-story-progress></div>
+          </div>
+          <div class="story-sticky-bar">
+            <span class="story-sticky-cur" data-story-current-label>${esc(story.chapters[0]?.nav || story.title)}</span>
+            <span class="story-sticky-pct" data-story-pct>0%</span>
+            <button type="button" class="story-sticky-toc-btn" aria-expanded="false">Главы ▾</button>
+          </div>
+          <div class="story-sticky-drawer" hidden>
+            <div class="story-sticky-list">${tocHtml}</div>
+            <button type="button" class="story-sticky-top-btn" data-story-top>↑ В начало статьи</button>
+          </div>
+        </div>
+
         <div class="story-layout">
           <aside class="story-rail" aria-label="Содержание хроники">
             <div class="story-toc-card">
@@ -1498,14 +1518,19 @@
     const scroller = scrollRoot || container;
     const cleanups = [];
 
-    // 1. Вкладки (role="tablist" + клавиатура + beforematch)
+    // 1. Вкладки (role="tablist" + клавиатура + beforematch + мобильный пейджер)
     container.querySelectorAll('[data-story-tabs]').forEach(box => {
+      const tabList = box.querySelector('.story-tablist');
       const tabs = Array.from(box.querySelectorAll('[role="tab"]'));
       const panels = Array.from(box.querySelectorAll('[role="tabpanel"]'));
+      const prevBtn = box.querySelector('[data-story-tab-prev]');
+      const nextBtn = box.querySelector('[data-story-tab-next]');
+      const counterEl = box.querySelector('[data-story-tab-counter]');
 
       const selectTab = (tabBtn, moveFocus) => {
         if (!tabBtn) return;
         const targetId = tabBtn.dataset.storyTabTarget;
+        const idx = tabs.indexOf(tabBtn);
         tabs.forEach(t => {
           const isSel = t === tabBtn;
           t.setAttribute('aria-selected', isSel ? 'true' : 'false');
@@ -1521,15 +1546,35 @@
             p.setAttribute('tabindex', '-1');
           }
         });
-        if (typeof tabBtn.scrollIntoView === 'function') {
-          try {
-            tabBtn.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
-          } catch (_err) {
-            tabBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-          }
+        if (prevBtn) prevBtn.disabled = idx <= 0;
+        if (nextBtn) nextBtn.disabled = idx < 0 || idx >= tabs.length - 1;
+        if (counterEl && idx >= 0) counterEl.textContent = `${idx + 1} / ${tabs.length}`;
+        if (tabList && tabList.scrollWidth > tabList.clientWidth + 4) {
+          const targetLeft = tabBtn.offsetLeft - (tabList.clientWidth - tabBtn.offsetWidth) / 2;
+          tabList.scrollLeft = Math.max(0, targetLeft);
         }
         if (moveFocus) tabBtn.focus();
       };
+
+      const stepTab = (delta) => {
+        const cur = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+        const next = Math.max(0, Math.min(tabs.length - 1, (cur < 0 ? 0 : cur) + delta));
+        if (next !== cur && tabs[next]) {
+          selectTab(tabs[next], false);
+          if (window.sound && typeof window.sound.click === 'function') window.sound.click(640);
+        }
+      };
+
+      if (prevBtn) {
+        const onPrev = () => stepTab(-1);
+        prevBtn.addEventListener('click', onPrev);
+        cleanups.push(() => prevBtn.removeEventListener('click', onPrev));
+      }
+      if (nextBtn) {
+        const onNext = () => stepTab(1);
+        nextBtn.addEventListener('click', onNext);
+        cleanups.push(() => nextBtn.removeEventListener('click', onNext));
+      }
 
       tabs.forEach((tab, idx) => {
         const onClick = () => {
@@ -1600,27 +1645,81 @@
       container.removeEventListener('click', onZoomClick);
     });
 
-    // 3. Оглавление, прогресс чтения и scrollspy
+    // 2.5. Подписи столбцов для карточной вёрстки таблиц на мобильных экранах
+    container.querySelectorAll('.story-table').forEach(tbl => {
+      const headers = Array.from(tbl.querySelectorAll('thead th')).map(th => th.textContent.trim());
+      tbl.querySelectorAll('tbody tr').forEach(tr => {
+        Array.from(tr.children).forEach((cell, idx) => {
+          if ((cell.tagName === 'TD' || cell.tagName === 'TH') && headers[idx] && !cell.hasAttribute('data-label')) {
+            cell.setAttribute('data-label', headers[idx]);
+          }
+        });
+      });
+    });
+
+    // 3. Оглавление, липкая панель чтения, прогресс и scrollspy
     const chapters = Array.from(container.querySelectorAll('.story-chapter'));
     const tocButtons = Array.from(container.querySelectorAll('.story-toc-btn'));
-    const progressEl = container.querySelector('[data-story-progress]');
-    const pctEl = container.querySelector('[data-story-pct]');
+    const progressEls = Array.from(container.querySelectorAll('[data-story-progress]'));
+    const pctEls = Array.from(container.querySelectorAll('[data-story-pct]'));
+    const curLabelEl = container.querySelector('[data-story-current-label]');
+    const railEl = container.querySelector('.story-rail');
+    const stickyBar = container.querySelector('.story-mobile-sticky');
+    const stickyToggle = container.querySelector('.story-sticky-toc-btn');
+    const stickyDrawer = container.querySelector('.story-sticky-drawer');
+    const stickyTopBtn = container.querySelector('[data-story-top]');
+
+    const setStickyDrawerOpen = open => {
+      if (!stickyToggle || !stickyDrawer) return;
+      stickyDrawer.hidden = !open;
+      stickyToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      stickyToggle.textContent = open ? 'Закрыть ✕' : 'Главы ▾';
+    };
+
+    if (stickyToggle && stickyDrawer) {
+      const onToggle = () => setStickyDrawerOpen(stickyDrawer.hidden);
+      const onDocClick = e => {
+        if (!stickyDrawer.hidden && stickyBar && !stickyBar.contains(e.target)) {
+          setStickyDrawerOpen(false);
+        }
+      };
+      const onEsc = e => {
+        if (e.key === 'Escape' && !stickyDrawer.hidden) setStickyDrawerOpen(false);
+      };
+      stickyToggle.addEventListener('click', onToggle);
+      document.addEventListener('click', onDocClick);
+      document.addEventListener('keydown', onEsc);
+      cleanups.push(() => {
+        stickyToggle.removeEventListener('click', onToggle);
+        document.removeEventListener('click', onDocClick);
+        document.removeEventListener('keydown', onEsc);
+      });
+    }
+
+    if (stickyTopBtn) {
+      const onTop = () => {
+        setStickyDrawerOpen(false);
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        scroller.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      };
+      stickyTopBtn.addEventListener('click', onTop);
+      cleanups.push(() => stickyTopBtn.removeEventListener('click', onTop));
+    }
 
     const setActiveChapter = chapterId => {
+      let activeLabel = '';
       tocButtons.forEach(btn => {
         const active = btn.dataset.storyToc === chapterId;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-current', active ? 'true' : 'false');
-        const nav = btn.parentElement;
-        if (active && nav && nav.scrollWidth > nav.clientWidth + 4) {
-          const targetLeft = btn.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2;
-          nav.scrollLeft = Math.max(0, targetLeft);
-        }
+        if (active && !activeLabel) activeLabel = btn.textContent.trim();
       });
+      if (curLabelEl && activeLabel) curLabelEl.textContent = activeLabel;
     };
 
     tocButtons.forEach(btn => {
       const onClick = () => {
+        setStickyDrawerOpen(false);
         const target = document.getElementById(btn.dataset.storyToc);
         if (target) {
           const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1637,8 +1736,17 @@
       const syncScrollState = () => {
         const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
         const ratio = maxScroll > 0 ? Math.max(0, Math.min(1, scroller.scrollTop / maxScroll)) : 1;
-        if (progressEl) progressEl.style.setProperty('--story-progress', ratio.toFixed(4));
-        if (pctEl) pctEl.textContent = `${Math.round(ratio * 100)}%`;
+        const pctText = `${Math.round(ratio * 100)}%`;
+        progressEls.forEach(el => el.style.setProperty('--story-progress', ratio.toFixed(4)));
+        pctEls.forEach(el => { el.textContent = pctText; });
+
+        if (stickyBar && railEl) {
+          const scrollerTop = scroller.getBoundingClientRect().top;
+          stickyBar.style.top = `${Math.max(0, Math.round(scrollerTop))}px`;
+          const stuck = railEl.getBoundingClientRect().bottom <= scrollerTop + 8;
+          stickyBar.classList.toggle('is-stuck', stuck);
+          if (!stuck) setStickyDrawerOpen(false);
+        }
 
         if (maxScroll > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 24) {
           setActiveChapter(chapters[chapters.length - 1].id);

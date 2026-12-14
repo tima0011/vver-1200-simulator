@@ -9,6 +9,8 @@
   bottom: 0;
   left: 0;
   z-index: 10;
+  overflow: hidden;
+  overflow: clip;
   display: none;
   grid-template-columns: minmax(0, 1fr) 320px;
   transition: grid-template-columns 0.3s ease;
@@ -201,6 +203,13 @@
 
 .ctn-pin { cursor: pointer; }
 .ctn-pin circle { fill: #FFFFFF; stroke: #08131F; stroke-width: 1.8; transition: fill 0.2s; }
+.ctn-pin circle.ctn-pin-hit {
+  fill: transparent !important;
+  stroke: none !important;
+  stroke-dasharray: none !important;
+  animation: none !important;
+  pointer-events: all;
+}
 .ctn-pin text { font-size: 11px; font-weight: 700; fill: #08131F; pointer-events: none; }
 .ctn-pin[data-state='active'] circle { stroke: #2E4F6B; stroke-width: 2.5; }
 .ctn-pin[data-state='warn'] circle { fill: #FEF3C7; stroke: #D97706; stroke-width: 2.5; }
@@ -710,14 +719,19 @@
     border-radius: 8px;
     border-width: 1px !important;
     box-shadow: -8px 0 28px rgba(8, 19, 31, 0.24) !important;
-    transition: transform 0.24s ease, opacity 0.2s ease;
+    clip-path: inset(0 0 0 0);
+    transition: transform 0.22s ease, clip-path 0.22s ease, opacity 0.2s ease, visibility 0s linear 0s;
     transform: translateX(0);
     opacity: 1;
+    visibility: visible;
   }
   .ctn-root.is-collapsed .ctn-panel {
-    transform: translateX(calc(100% + 20px));
+    transform: translateX(6px);
+    clip-path: inset(0 0 0 100%);
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
+    transition: transform 0.22s ease, clip-path 0.22s ease, opacity 0.2s ease, visibility 0s linear 0.22s;
   }
   .ctn-panel-inner,
   .ctn-root.is-collapsed .ctn-panel-inner {
@@ -800,10 +814,21 @@
     font-size: 11.5px;
   }
   .ctn-st-params {
-    display: none;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 11px;
+    overflow: visible;
+    white-space: normal;
+  }
+  .ctn-st-param {
+    padding-left: 0;
+    border-left: 0;
   }
   .ctn-st-name {
     flex: 1 1 0;
+    cursor: pointer;
   }
   .ctn-st-actions {
     width: 100%;

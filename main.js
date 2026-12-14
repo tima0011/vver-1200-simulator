@@ -563,8 +563,22 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     }
 
     function zoomCanvasAtClientPoint(nextZoom, clientX, clientY) {
-      const { rect } = getSimStageRect();
       const clamped = Math.max(0.55, Math.min(3.5, nextZoom));
+      if (sim.viewMode === 'systems' && sim.systemsSubMode === 'cross') {
+        const stage = document.querySelector('#containmentView .ctn-stage');
+        const r = stage ? stage.getBoundingClientRect() : getSimStageRect().rect;
+        if (r.width >= 2 && r.height >= 2) {
+          const ratio = clamped / Math.max(0.01, cam.zoom);
+          const dx = (clientX - r.left) - r.width / 2;
+          const dy = (clientY - r.top) - r.height / 2;
+          cam.zoom = clamped;
+          cam.x = dx - (dx - cam.x) * ratio;
+          cam.y = dy - (dy - cam.y) * ratio;
+          updateZoomReadout();
+          return;
+        }
+      }
+      const { rect } = getSimStageRect();
       if (rect.width < 2 || rect.height < 2) {
         cam.zoom = clamped;
         updateZoomReadout();
@@ -874,8 +888,9 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       e.currentTarget.classList.toggle('active', sim.showParticles);
     });
 
-    // --- ИНЖЕНЕРНЫЙ И АКАДЕМИЧЕСКИЙ РЕЖИМ (ReactorLab // theory_data.js) ---
+    // --- РАЗДЕЛ «ТЕОРИЯ И ИСТОЧНИКИ» (ReactorLab // theory_data.js) ---
     let currentTheoryTab = 'kinetics';
+    const THEORY_TAB_KEYS = ['kinetics', 'feedbacks', 'poisoning', 'thermohydraulics', 'safety', 'sources'];
 
     function escapeHtml(str) {
       if (!str) return '';
@@ -885,6 +900,31 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function isTheoryHash(hashStr) {
+      const h = (hashStr || '').trim().toLowerCase();
+      return h === '#theory' || h.startsWith('#theory/');
+    }
+
+    function parseTheoryTabFromHash(hashStr) {
+      const h = (hashStr || '').trim().toLowerCase();
+      if (!h.startsWith('#theory/')) return '';
+      return h.slice(8).replace(/\/+$/, '');
+    }
+
+    function getStatusToneClass(status) {
+      if (status === '✔') return 'is-confirmed';
+      if (status === '⚠') return 'is-gap';
+      if (status === '✔+◇') return 'is-mixed';
+      return 'is-model';
+    }
+
+    function renderStatusBadge(status, label) {
+      if (!status && !label) return '';
+      const tone = getStatusToneClass(status);
+      const text = label ? `${status ? `${status} ` : ''}${label}` : status;
+      return `<span class="theory-status-chip ${tone}">${escapeHtml(text)}</span>`;
     }
 
     function renderMathInTheory() {
@@ -902,73 +942,63 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       }
     }
 
+    function renderSourceCards(list, appLabel) {
+      return (list || []).map(src => {
+        const tone = getStatusToneClass(src.status);
+        const statusText = src.status ? `${src.status} ${src.badge || ''}`.trim() : (src.badge || '');
+        return `
+          <article class="theory-card theory-source-card">
+            <div class="theory-source-top">
+              <span class="theory-source-code">${escapeHtml(src.code || 'Источник')}</span>
+              ${statusText ? `<span class="theory-status-chip ${tone}">${escapeHtml(statusText)}</span>` : ''}
+            </div>
+            <p class="theory-source-citation">${escapeHtml(src.citation || src.organization || src.title || '')}</p>
+            <div class="theory-source-app">
+              <strong>${escapeHtml(appLabel)}:</strong> ${escapeHtml(src.application || src.note || '')}
+            </div>
+          </article>`;
+      }).join('');
+    }
+
     function renderTheorySection(tabKey) {
       const contentEl = document.getElementById('theoryDrawerContent');
       if (!contentEl) return;
 
       if (tabKey === 'sources') {
-        let html = `
-          <div class="theory-section-lead">
-            <div style="font-size:10px; font-weight:700; color:#2E4F6B; text-transform:uppercase; margin-bottom:3px;">
-              ИСТОЧНИКИ И АРХИВЫ
+        const primary = (window.REACTOR_THEORY && window.REACTOR_THEORY.primarySources) || [];
+        const platform = (window.REACTOR_THEORY && window.REACTOR_THEORY.platformSources) || [];
+
+        const html = `
+          <div class="theory-section-lead theory-section-lead--compact">
+            <div class="theory-lead-text">
+              <h2 class="theory-lead-title">Документальная и научная база</h2>
+              <p class="theory-lead-desc">Библиографические записи оформлены по ГОСТ Р 7.0.5-2008. При расхождении параметров В-491 приоритет имеет учебник НИЯУ МИФИ [КН].</p>
             </div>
-            <div style="font-weight:700; color:#08131F; margin-bottom:4px; font-size:13px;">
-              📚 Источники данных РУ В-491 (ВВЭР-1200)
-            </div>
-            <div style="color:#2E4F6B;">
-              Основной источник — учебное пособие НИЯУ МИФИ «Атомные электростанции с реакторами типа ВВЭР/PWR» (2025), раздел 2.2 «Проект В-491. Ленинградская АЭС-2». Дополнительно: пособие по турбинному цеху ВВЭР-1200, материалы по В-491 Белорусской АЭС, справочные ядерные данные, стандарт IAPWS-IF97 и правила ядерной безопасности НП-082-07. Номера таблиц и страниц — в карточках ниже.
+            <div class="theory-legend" aria-label="Условные обозначения статусов">
+              <span class="theory-status-chip is-confirmed">✔ подтверждено источником</span>
+              <span class="theory-status-chip is-gap">⚠ неполные выходные данные / расхождение</span>
             </div>
           </div>
 
-          <!-- Видеоматериал по РУ ВВЭР-1200 (название сверено со страницей видео) -->
-          <div class="theory-card" style="background:#FFFFFF; border:1px solid #A9BDC9; border-radius:6px; padding:16px 20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
-              <span class="theory-org-badge">[ВИДЕОМАТЕРИАЛ]</span>
-              <span style="font-size:10px; color:#2E4F6B; font-weight:600;">ВВЭР-1200 / АЭС-2006</span>
+          <section class="theory-source-group" aria-labelledby="theorySourcesModelHead">
+            <h3 class="theory-block-title" id="theorySourcesModelHead">1. Расчётная модель и паспорт ВВЭР-1200 (проект В-491)</h3>
+            <div class="theory-sources-grid">
+              ${renderSourceCards(primary, 'Применение в модели')}
             </div>
-            <div style="font-weight:700; color:#08131F; font-size:13.5px; line-height:1.4;">
-              «Конструкция реактор ВВЭР-1200»
-            </div>
-            <div style="font-size:12px; color:#2E4F6B; line-height:1.5;">
-              Видео о конструкции реактора ВВЭР-1200 (YouTube, сторонний материал; не является проектной документацией).
-            </div>
-            <div style="margin-top:6px;">
-              <a href="https://www.youtube.com/watch?v=xbFMs2_Ek3o" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:8px; background:#2E4F6B; color:#FFFFFF; padding:8px 16px; border-radius:6px; text-decoration:none; font-size:11.5px; font-weight:700; transition:background-color 0.15s ease;">
-                ▶ Смотреть видеоматериал (YouTube) ↗
-              </a>
-            </div>
-          </div>
+          </section>
 
-          <div style="font-size:11px; font-weight:700; color:#08131F; text-transform:uppercase; letter-spacing:0.5px; margin-top:2px;">
-            Проектная и нормативная документация
-          </div>
-
-          <div class="theory-sources-grid">
+          <section class="theory-source-group" aria-labelledby="theorySourcesPlatformHead">
+            <h3 class="theory-block-title" id="theorySourcesPlatformHead">2. Источники обзорных разделов платформы</h3>
+            <div class="theory-sources-grid">
+              ${renderSourceCards(platform, 'Где использовано')}
+            </div>
+          </section>
         `;
 
-        const sources = (window.REACTOR_THEORY && window.REACTOR_THEORY.primarySources) || [];
-        sources.forEach((src) => {
-          html += `
-            <div class="theory-card">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span class="theory-org-badge">[${escapeHtml(src.badge)}]</span>
-              </div>
-              <div style="font-weight:700; color:#08131F; font-size:13px; line-height:1.45;">
-                «${escapeHtml(src.title)}»
-              </div>
-              <div style="font-size:11.5px; color:#2E4F6B; line-height:1.4;">
-                <b style="color:#08131F;">${escapeHtml(src.orgLabel || 'Организация')}:</b> ${escapeHtml(src.organization || src.authors || '')}
-              </div>
-              <div style="font-size:11.5px; background:#E8EFF3; padding:10px 12px; border-radius:6px; color:#08131F; border:1px solid #C6D5DF; line-height:1.45;">
-                <b style="color:#2E4F6B;">Применение в модели:</b> ${escapeHtml(src.application || src.note || '')}
-              </div>
-            </div>
-          `;
-        });
-
-        html += `</div>`;
         contentEl.innerHTML = html;
+        if (theoryDrawerEl) theoryDrawerEl.scrollTop = 0;
         contentEl.scrollTop = 0;
+        renderMathInTheory();
         return;
       }
 
@@ -978,53 +1008,59 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
 
       let html = `
         <div class="theory-section-lead">
-          <div style="font-size:10px; font-weight:700; color:#2E4F6B; text-transform:uppercase; margin-bottom:3px;">
-            ${escapeHtml(section.badge || 'ТЕОРЕТИЧЕСКИЙ БАЗИС')}
+          <div class="theory-lead-text">
+            <h2 class="theory-lead-title">${escapeHtml(section.title)}</h2>
+            <p class="theory-lead-desc">${escapeHtml(section.summary)}</p>
           </div>
-          <div style="font-weight:700; color:#08131F; margin-bottom:4px; font-size:13.5px;">${escapeHtml(section.title)}</div>
-          <div style="color:#2E4F6B;">${escapeHtml(section.summary)}</div>
+          <div class="theory-legend" aria-label="Обозначение достоверности">
+            <span class="theory-status-chip is-confirmed">✔ базис / В-491</span>
+            <span class="theory-status-chip is-model">◇ оценка модели</span>
+            <span class="theory-status-chip is-gap">⚠ нет в источниках</span>
+          </div>
         </div>
       `;
 
       if (section.equations && section.equations.length > 0) {
-        html += `<div style="font-size:11px; font-weight:700; color:#0F172A; text-transform:uppercase; letter-spacing:0.5px; margin-top:4px;">Математические уравнения модели</div>`;
-        section.equations.forEach(eq => {
+        html += `<h3 class="theory-block-title">Математические уравнения модели</h3>`;
+        html += `<div class="theory-eq-list">`;
+        section.equations.forEach((eq, idx) => {
           html += `
-            <div class="theory-card">
-              <div class="theory-card-header">${escapeHtml(eq.name)}</div>
+            <article class="theory-card theory-eq-card">
+              <div class="theory-eq-head">
+                <div class="theory-card-header"><span class="theory-eq-index">${String(idx + 1).padStart(2, '0')}</span> ${escapeHtml(eq.name)}</div>
+                ${renderStatusBadge(eq.status, eq.statusLabel)}
+              </div>
               <div class="theory-formula-box">${escapeHtml(eq.formula)}</div>
               <div class="theory-explanation">${escapeHtml(eq.explanation)}</div>
-            </div>
+            </article>
           `;
         });
+        html += `</div>`;
       }
 
       if (section.parameters && section.parameters.length > 0) {
-        const tableTitles = {
-          kinetics: "ПАРАМЕТРЫ ЗАПАЗДЫВАЮЩИХ НЕЙТРОНОВ И ВРЕМЕНИ ЖИЗНИ (В-491)",
-          feedbacks: "ДИФФЕРЕНЦИАЛЬНЫЕ КОЭФФИЦИЕНТЫ И ЭФФЕКТЫ РЕАКТИВНОСТИ",
-          poisoning: "ХАРАКТЕРИСТИКИ ИЗОТОПОВ И ПАРАМЕТРЫ ЙОДНОЙ ЯМЫ",
-          thermohydraulics: "НОМИНАЛЬНЫЕ ЭКСПЛУАТАЦИОННЫЕ ПАРАМЕТРЫ КОНТУРОВ РУ В-491"
-        };
-        const titleText = section.tableTitle || tableTitles[tabKey] || "КЛЮЧЕВЫЕ ФИЗИЧЕСКИЕ ПАРАМЕТРЫ";
-        html += `<div class="theory-table-title" style="font-size:11px; font-weight:700; color:#0F172A; text-transform:uppercase; letter-spacing:0.5px; margin-top:4px;">${escapeHtml(titleText)}</div>`;
+        const titleText = section.tableTitle || 'Ключевые физические параметры';
+        html += `<h3 class="theory-block-title">${escapeHtml(titleText)}</h3>`;
         html += `
           <div class="theory-table-card">
             <table class="theory-params-table">
               <thead>
                 <tr>
-                  <th class="theory-col-sym">Символ</th>
-                  <th class="theory-col-val">Значение</th>
-                  <th class="theory-col-desc">Физический смысл и размерность</th>
+                  <th class="theory-col-sym">Обозначение</th>
+                  <th class="theory-col-val">Значение в модели</th>
+                  <th class="theory-col-desc">Физический смысл и источник</th>
                 </tr>
               </thead>
               <tbody>
         `;
         section.parameters.forEach(p => {
+          const statusHtml = p.status
+            ? `<span class="theory-status-chip theory-status-chip--inline ${getStatusToneClass(p.status)}" title="Статус величины">${escapeHtml(p.status)}</span>`
+            : '';
           html += `
             <tr>
               <td class="theory-param-sym">${escapeHtml(p.symbol)}</td>
-              <td class="theory-param-val">${escapeHtml(p.value)}</td>
+              <td class="theory-param-val"><span class="theory-param-val-inner"><span class="theory-param-val-text">${escapeHtml(p.value)}</span>${statusHtml}</span></td>
               <td class="theory-param-desc">${escapeHtml(p.desc)}</td>
             </tr>
           `;
@@ -1036,38 +1072,61 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         `;
       }
 
+      if (section.description) {
+        html += `
+          <aside class="theory-limits-note" aria-label="Допущения и границы модели">
+            <h3 class="theory-limits-title">Допущения и границы модели</h3>
+            <p class="theory-limits-text">${escapeHtml(section.description)}</p>
+          </aside>
+        `;
+      }
+
       contentEl.innerHTML = html;
+      if (theoryDrawerEl) theoryDrawerEl.scrollTop = 0;
       contentEl.scrollTop = 0;
       renderMathInTheory();
     }
 
-    // Функция обновления живых расчетных значений в открытой шторке теории (LIVE SCADA блок удален)
     function updateTheoryDrawerLiveTelemetry() {
-      // Блок LIVE SCADA удален из теоретического окна в пользу строгого академического справочника
+      // Строгий академический справочник: телеметрия выводится в шапке и на БЩУ
     }
 
-    function renderTheorySources() {
-      // Нижний паразитный блок первоисточников удален — первоисточники доступны во вкладке «Источники & Архивы»
-    }
-
-    function switchTheoryTab(tabKey) {
-      currentTheoryTab = tabKey;
+    function switchTheoryTab(tabKey, options = {}) {
+      const normalized = THEORY_TAB_KEYS.includes(tabKey) ? tabKey : 'kinetics';
+      currentTheoryTab = normalized;
       document.querySelectorAll('.theory-tab').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-theory-tab') === tabKey);
+        const isActive = btn.getAttribute('data-theory-tab') === normalized;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
       });
-      renderTheorySection(tabKey);
+      renderTheorySection(normalized);
       renderMathInTheory();
-      sound.click(580);
+      const isDrawerOpen = Boolean(theoryDrawerEl && theoryDrawerEl.classList.contains('open'));
+      if (isDrawerOpen && options.updateHash !== false) {
+        updateUrlHash(`#theory/${normalized}`, { push: options.push !== false });
+      }
+      if (!options.silent) sound.click(580);
     }
 
-    // Инициализация справочника ReactorLab
+    const theoryDrawerEl = document.getElementById('modalTheory') || document.getElementById('theoryDrawer');
+    const theoryBackdropEl = document.getElementById('theoryBackdrop');
+    const btnOpenTheoryEl = document.getElementById('btnTheory');
+    const btnCloseTheoryEl = document.getElementById('btnCloseTheory');
+    const btnBackTheoryEl = document.getElementById('btnBackTheory');
+    const btnTheoryFeedbackEl = document.getElementById('btnTheoryFeedback');
+    const btnTheoryStatusEl = document.getElementById('btnTheoryStatus');
+    const theoryStatusPopoverEl = document.getElementById('theoryStatusPopover');
+    let lastTheoryPopoverClosedAt = 0;
+    let lastFeedbackDialogClosedAt = 0;
+    let hasActivatedAnyView = false;
+
+    // Первичное заполнение справочника ReactorLab
     renderTheorySection('kinetics');
-    renderMathInTheory();
     window.addEventListener('load', () => {
       renderMathInTheory();
     });
 
-    // Обработчики кликов по вкладкам боковой шторки
+    // Обработчики кликов по вкладкам
     document.querySelectorAll('.theory-tab').forEach(btn => {
       btn.addEventListener('click', e => {
         const tabKey = e.currentTarget.getAttribute('data-theory-tab');
@@ -1075,10 +1134,96 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       });
     });
 
-    const theoryDrawerEl = document.getElementById('modalTheory') || document.getElementById('theoryDrawer');
-    const theoryBackdropEl = document.getElementById('theoryBackdrop');
-    const btnOpenTheoryEl = document.getElementById('btnTheory');
-    const btnCloseTheoryEl = document.getElementById('btnCloseTheory');
+    function isTheoryStatusPopoverOpen() {
+      if (!theoryStatusPopoverEl) return false;
+      if (theoryStatusPopoverEl.classList.contains('is-open-fallback')) return true;
+      try {
+        return Boolean(theoryStatusPopoverEl.matches && theoryStatusPopoverEl.matches(':popover-open'));
+      } catch (_err) {
+        return false;
+      }
+    }
+
+    function positionTheoryStatusPopover() {
+      if (!btnTheoryStatusEl || !theoryStatusPopoverEl) return;
+      const tr = btnTheoryStatusEl.getBoundingClientRect();
+      const pr = theoryStatusPopoverEl.getBoundingClientRect();
+      const vw = window.innerWidth || document.documentElement.clientWidth || 1366;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 768;
+      const popW = pr.width || Math.min(400, vw - 24);
+      const popH = pr.height || 240;
+      const left = Math.max(12, Math.min(tr.right - popW, vw - popW - 12));
+      const top = Math.max(12, Math.min(tr.bottom + 8, vh - popH - 12));
+      theoryStatusPopoverEl.style.left = `${Math.round(left)}px`;
+      theoryStatusPopoverEl.style.top = `${Math.round(top)}px`;
+    }
+
+    function hideTheoryStatusPopover() {
+      if (!theoryStatusPopoverEl) return;
+      const wasOpen = isTheoryStatusPopoverOpen();
+      theoryStatusPopoverEl.classList.remove('is-open-fallback');
+      if (typeof theoryStatusPopoverEl.hidePopover === 'function') {
+        try {
+          if (theoryStatusPopoverEl.matches && theoryStatusPopoverEl.matches(':popover-open')) {
+            theoryStatusPopoverEl.hidePopover();
+          }
+        } catch (_err) {}
+      }
+      if (btnTheoryStatusEl) btnTheoryStatusEl.setAttribute('aria-expanded', 'false');
+      if (wasOpen) lastTheoryPopoverClosedAt = performance.now();
+    }
+
+    if (theoryStatusPopoverEl) {
+      theoryStatusPopoverEl.addEventListener('toggle', event => {
+        const isOpen = event.newState === 'open';
+        if (btnTheoryStatusEl) btnTheoryStatusEl.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (isOpen) {
+          positionTheoryStatusPopover();
+          sound.click(620);
+        } else {
+          lastTheoryPopoverClosedAt = performance.now();
+        }
+      });
+
+      theoryStatusPopoverEl.addEventListener('click', e => {
+        const gotoBtn = e.target.closest('[data-theory-goto]');
+        if (!gotoBtn) return;
+        const targetTab = gotoBtn.dataset.theoryGoto;
+        hideTheoryStatusPopover();
+        if (targetTab) switchTheoryTab(targetTab);
+      });
+
+      if (btnTheoryStatusEl && typeof theoryStatusPopoverEl.showPopover !== 'function') {
+        btnTheoryStatusEl.addEventListener('click', e => {
+          e.stopPropagation();
+          const nextOpen = !theoryStatusPopoverEl.classList.contains('is-open-fallback');
+          theoryStatusPopoverEl.classList.toggle('is-open-fallback', nextOpen);
+          btnTheoryStatusEl.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+          if (nextOpen) {
+            positionTheoryStatusPopover();
+            sound.click(620);
+          } else {
+            lastTheoryPopoverClosedAt = performance.now();
+          }
+        });
+        document.addEventListener('click', e => {
+          if (!theoryStatusPopoverEl.classList.contains('is-open-fallback')) return;
+          if (theoryStatusPopoverEl.contains(e.target) || btnTheoryStatusEl.contains(e.target)) return;
+          hideTheoryStatusPopover();
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        if (isTheoryStatusPopoverOpen()) positionTheoryStatusPopover();
+      }, { passive: true });
+    }
+
+    // Track closing of hubFeedbackDialog in capture phase so Escape inside feedback modal doesn't also dismiss #modalTheory
+    document.addEventListener('close', e => {
+      if (e.target && e.target.id === 'hubFeedbackDialog') {
+        lastFeedbackDialogClosedAt = performance.now();
+      }
+    }, true);
 
     // Инженерный режим SCADA включен постоянно (ознакомительный режим удален)
     var isEngineeringMode = true;
@@ -1090,7 +1235,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     const simpleTooltipEl = document.getElementById('ttSimple');
     if (simpleTooltipEl) simpleTooltipEl.style.display = 'none';
 
-    // --- URL HASH-РОУТИНГ (#systems, #controls, #core, #model3d, #reactor, #theory) ---
+    // --- URL HASH-РОУТИНГ (#systems, #controls, #core, #model3d, #reactor, #theory/*) ---
     // [ГЛАВНАЯ] (#hub) — обзорная стартовая вкладка (hub_view.js); открывается по умолчанию без хэша
     const VIEW_TO_HASH = {
       hub: '#hub',
@@ -1111,7 +1256,26 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       '#reactor': 'reactor'
     };
 
-    let lastActiveViewHash = '#systems';
+    let lastActiveViewHash = '#hub';
+
+    function syncTheoryTopControls() {
+      if (btnBackTheoryEl) {
+        const backLower = (lastActiveViewHash || '#hub').trim().toLowerCase();
+        if (backLower.startsWith('#hub/')) {
+          btnBackTheoryEl.textContent = '← Назад к разделу';
+        } else if (backLower === '#hub' || !backLower) {
+          btnBackTheoryEl.textContent = '← На главную';
+        } else if (backLower === '#reactor') {
+          btnBackTheoryEl.textContent = '← К паспорту В-491';
+        } else {
+          btnBackTheoryEl.textContent = '← В симулятор';
+        }
+      }
+      if (btnTheoryFeedbackEl) {
+        const mode = sim.viewMode || 'hub';
+        btnTheoryFeedbackEl.hidden = (mode === 'hub' || mode === 'reactor');
+      }
+    }
 
     function updateUrlHash(targetHash, options = {}) {
       if (window.location.hash !== targetHash) {
@@ -1126,27 +1290,49 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       if (typeof window.syncHubTopNav === 'function') window.syncHubTopNav();
     }
 
-    function openTheoryDrawer(updateHash = true) {
+    function openTheoryDrawer(updateHash = true, tabKey = undefined) {
       const modalTheory = document.getElementById('modalTheory') || theoryDrawerEl;
-      if (modalTheory) modalTheory.classList.add('open');
-      if (theoryBackdropEl) theoryBackdropEl.classList.add('open');
-      renderMathInTheory();
       if (updateHash) {
         const curHash = (window.location.hash || '').trim();
-        if (curHash && curHash.toLowerCase() !== '#theory') {
+        if (curHash && !isTheoryHash(curHash)) {
           lastActiveViewHash = curHash;
+        } else if (!curHash) {
+          lastActiveViewHash = VIEW_TO_HASH[sim.viewMode] || '#hub';
         }
-        updateUrlHash('#theory', { push: true });
+      }
+      if (modalTheory) {
+        modalTheory.classList.add('open');
+        modalTheory.scrollTop = 0;
+      }
+      if (theoryBackdropEl) theoryBackdropEl.classList.add('open');
+      if (btnOpenTheoryEl) {
+        btnOpenTheoryEl.classList.add('active');
+        btnOpenTheoryEl.setAttribute('aria-expanded', 'true');
+      }
+      if (tabKey && THEORY_TAB_KEYS.includes(tabKey)) {
+        switchTheoryTab(tabKey, { updateHash: false, silent: true });
+      } else {
+        renderMathInTheory();
+      }
+      syncTheoryTopControls();
+      if (updateHash) {
+        const nextHash = `#theory/${currentTheoryTab || 'kinetics'}`;
+        updateUrlHash(nextHash, { push: true });
       }
       sound.click(610);
     }
 
     function closeTheoryDrawer(restoreHash = true) {
+      hideTheoryStatusPopover();
       const modalTheory = document.getElementById('modalTheory') || theoryDrawerEl;
       if (modalTheory) modalTheory.classList.remove('open');
       if (theoryBackdropEl) theoryBackdropEl.classList.remove('open');
-      if (restoreHash && (window.location.hash || '').toLowerCase() === '#theory') {
-        updateUrlHash(lastActiveViewHash || '#systems', { push: false });
+      if (btnOpenTheoryEl) {
+        btnOpenTheoryEl.classList.remove('active');
+        btnOpenTheoryEl.setAttribute('aria-expanded', 'false');
+      }
+      if (restoreHash && isTheoryHash(window.location.hash)) {
+        updateUrlHash(lastActiveViewHash || '#hub', { push: false });
       }
       sound.click(610);
     }
@@ -1165,12 +1351,26 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       btnCloseTheoryEl.addEventListener('click', () => closeTheoryDrawer(true));
     }
 
+    if (btnBackTheoryEl) {
+      btnBackTheoryEl.addEventListener('click', () => closeTheoryDrawer(true));
+    }
+
     if (theoryBackdropEl) {
       theoryBackdropEl.addEventListener('click', () => closeTheoryDrawer(true));
     }
 
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && theoryDrawerEl && theoryDrawerEl.classList.contains('open')) {
+      if (e.key !== 'Escape') return;
+      if (isTheoryStatusPopoverOpen()) {
+        if (theoryStatusPopoverEl && theoryStatusPopoverEl.classList.contains('is-open-fallback')) {
+          hideTheoryStatusPopover();
+        }
+        return;
+      }
+      if (performance.now() - lastTheoryPopoverClosedAt < 100) return;
+      const fbDialog = document.getElementById('hubFeedbackDialog');
+      if ((fbDialog && fbDialog.open) || (performance.now() - lastFeedbackDialogClosedAt < 100)) return;
+      if (theoryDrawerEl && theoryDrawerEl.classList.contains('open')) {
         closeTheoryDrawer(true);
       }
     });
@@ -1241,6 +1441,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       });
 
       sim.viewMode = normalizedMode;
+      hasActivatedAnyView = true;
 
       if (shouldUpdateHash) {
         const nextHash = (typeof options.hash === 'string' && options.hash)
@@ -1248,13 +1449,18 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
           : (VIEW_TO_HASH[normalizedMode] || '#systems');
         lastActiveViewHash = nextHash;
         if (theoryDrawerEl && theoryDrawerEl.classList.contains('open')) {
+          hideTheoryStatusPopover();
           theoryDrawerEl.classList.remove('open');
           if (theoryBackdropEl) theoryBackdropEl.classList.remove('open');
+        }
+        if (btnOpenTheoryEl) {
+          btnOpenTheoryEl.classList.remove('active');
+          btnOpenTheoryEl.setAttribute('aria-expanded', 'false');
         }
         updateUrlHash(nextHash, { push: options.push !== false });
       } else {
         const curHash = (window.location.hash || '').trim();
-        if (curHash && curHash.toLowerCase() !== '#theory') {
+        if (curHash && !isTheoryHash(curHash)) {
           if (normalizedMode !== 'hub' || curHash.toLowerCase().startsWith('#hub')) {
             lastActiveViewHash = curHash;
           } else {
@@ -1368,10 +1574,15 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     function applyHashRoute() {
       const rawHash = (window.location.hash || '').trim();
       const lowerHash = rawHash.toLowerCase();
-      if (lowerHash === '#theory') {
-        activateViewMode(sim.viewMode || 'hub', { updateHash: false });
-        openTheoryDrawer(false);
-        return;
+      if (isTheoryHash(lowerHash)) {
+        const tabSlug = parseTheoryTabFromHash(lowerHash);
+        if (!tabSlug || THEORY_TAB_KEYS.includes(tabSlug)) {
+          const baseView = hasActivatedAnyView ? (sim.viewMode || 'hub') : 'hub';
+          if (!hasActivatedAnyView) lastActiveViewHash = '#hub';
+          activateViewMode(baseView, { updateHash: false });
+          openTheoryDrawer(false, tabSlug || undefined);
+          return;
+        }
       }
 
       if (theoryDrawerEl && theoryDrawerEl.classList.contains('open')) {

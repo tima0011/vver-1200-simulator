@@ -64,33 +64,25 @@
   const DIRECTIONS = [
     {
       id: 'fission',
-      num: '01',
       title: 'Ядерная энергетика',
-      lead: 'Типы реакторов, физика активной зоны, управление АЭС и барьеры безопасности',
       img: 'img/pillar_fission.jpg',
       alt: 'Ядерная энергетика — свечение Черенкова в активной зоне реактора'
     },
     {
       id: 'fusion',
-      num: '02',
       title: 'Термоядерный синтез',
-      lead: 'Удержание D–T плазмы, токамаки, стеллараторы, первая стенка и дивертор',
       img: 'img/pillar_fusion.jpg',
       alt: 'Термоядерный синтез — высокотемпературная плазма в токамаке'
     },
     {
       id: 'accelerator',
-      num: '03',
       title: 'Ускорительная физика и мегасайенс',
-      lead: 'Динамика пучков частиц, синхротроны, коллайдеры и радиационное материаловедение',
       img: 'img/pillar_accelerator.jpg',
       alt: 'Ускорительная физика и мегасайенс — детектор на коллайдере частиц'
     },
     {
       id: 'medicine',
-      num: '04',
-      title: 'Ядерная медицина и изотопы',
-      lead: 'Наработка радионуклидов, ПЭТ-диагностика, протонная терапия и стерилизация',
+      title: 'Ядерная медицина',
       img: 'img/pillar_medicine.jpg',
       alt: 'Ядерная медицина — комплекс протонной терапии'
     }
@@ -98,8 +90,8 @@
 
   const SUBPAGES = {
     basics: {
-      kicker: 'Для всех читателей // Просто о сложном',
-      title: 'Современная атомная энергетика простыми словами',
+      kicker: 'Основы атомной энергетики',
+      title: 'Как работает АЭС',
       lead: 'Как работает современная АЭС без формул и узкого жаргона: от деления ядра урана-235 и работы двух водных контуров до многоуровневой защиты энергоблока ВВЭР-1200.',
       withFissionScheme: true,
       cards: [
@@ -119,7 +111,7 @@
       simAction: { label: 'Открыть разрез систем В-491 →', view: 'systems' }
     },
     fission: {
-      kicker: 'Направление 01 // Ядерная энергетика',
+      kicker: 'Направление 01 · Ядерная энергетика',
       title: 'Ядерная энергетика и типы реакторов',
       lead: 'Раздел о физике деления в реакторах, классификации энергетических и исследовательских установок, управлении энергоблоком и барьерах безопасности АЭС.',
       withReactorClasses: true,
@@ -132,7 +124,7 @@
       secondaryAction: { label: 'Паспорт реактора В-491', view: 'reactor' }
     },
     fusion: {
-      kicker: 'Направление 02 // Черновик экрана',
+      kicker: 'Направление 02 · Термоядерный синтез',
       title: 'Термоядерный синтез',
       lead: 'Управляемый термоядерный синтез лёгких ядер, магнитное удержание плазмы и будущий модуль материаловедческого токамака КТМ.',
       cards: [
@@ -142,7 +134,7 @@
       ]
     },
     accelerator: {
-      kicker: 'Направление 03 // Черновик экрана',
+      kicker: 'Направление 03 · Ускорительная физика',
       title: 'Ускорительная физика и мегасайенс',
       lead: 'Установки класса мегасайенс для ускорения заряженных частиц, источников синхротронного излучения и радиационного материаловедения.',
       cards: [
@@ -152,36 +144,13 @@
       ]
     },
     medicine: {
-      kicker: 'Направление 04 // Черновик экрана',
+      kicker: 'Направление 04 · Ядерная медицина',
       title: 'Ядерная медицина и изотопы',
       lead: 'Наработка медицинских радионуклидов, лучевая диагностика, протонная терапия и радиационная стерилизация.',
       cards: [
         { title: 'Наработка радионуклидов', text: 'Цепочки активации и распада изотопов в потоке нейтронов реакторов и на циклотронах.' },
         { title: 'Протонная терапия и ПЭТ', text: 'Точечная доставка дозы в области пика Брэгга и позитронно-эмиссионная диагностика.' },
         { title: 'Радиационная стерилизация', text: 'Использование источников ионизирующего излучения для обработки медицинских изделий.' }
-      ]
-    },
-    universities: {
-      kicker: 'Образование // Шаг 2',
-      title: 'Профильные вузы мира по 4 направлениям',
-      lead: 'Структура каталога ведущих университетов и исследовательских школ по направлениям атомной инженерии. Полный список с официальными программами готовится на Шаге 2.',
-      cards: [
-        {
-          title: '01. Ядерная энергетика и реакторостроение',
-          text: 'Программы по физике ядерных реакторов, теплогидравлике, безопасности АЭС и эксплуатации энергоблоков.'
-        },
-        {
-          title: '02. Термоядерный синтез и физика плазмы',
-          text: 'Университеты и научные центры, готовящие специалистов по магнитному удержанию плазмы, сверхпроводящим магнитам и диверторам.'
-        },
-        {
-          title: '03. Ускорительная физика и мегасайенс',
-          text: 'Вузы, работающие в связке с крупными ускорительными комплексами, источниками синхротронного излучения и лабораториями материаловедения.'
-        },
-        {
-          title: '04. Ядерная медицина и изотопы',
-          text: 'Образовательные программы на стыке ядерной физики, радиохимии, медицинской физики и протонной терапии.'
-        }
       ]
     }
   };
@@ -214,7 +183,7 @@
       : '';
 
     const actionsHtml = includeBasicsBtn
-      ? `<div class="hub-fission-actions"><button type="button" class="hub-btn hub-btn-secondary" data-hub-subpage="basics">Атомная энергетика простыми словами →</button></div>`
+      ? `<div class="hub-fission-actions"><button type="button" class="hub-btn hub-btn-secondary" data-hub-subpage="basics">Как работает АЭС →</button></div>`
       : '';
 
     return `
@@ -253,71 +222,6 @@
         <div class="hub-class-coolant">${esc(c.coolant)}</div>
         <p class="hub-text">${esc(c.diff)}</p>
       </article>`).join('');
-  }
-
-  function renderWhyNuclearVisualSvg() {
-    return `
-      <svg class="hub-why-svg" viewBox="0 0 360 156" fill="none" aria-hidden="true">
-        <rect x="8" y="10" width="108" height="136" rx="8" fill="#FFFFFF" stroke="#C6D5DF"/>
-        <rect x="126" y="10" width="108" height="136" rx="8" fill="#FFFFFF" stroke="#C6D5DF"/>
-        <rect x="244" y="10" width="108" height="136" rx="8" fill="#FFFFFF" stroke="#C6D5DF"/>
-
-        <!-- Опора 1: энергоёмкость топлива -->
-        <text x="20" y="30" fill="#1D547E" font-size="9.5" font-weight="700" letter-spacing="0.4">ТОПЛИВО</text>
-        <rect x="24" y="48" width="22" height="58" rx="3" fill="#E8EFF3" stroke="#A9BDC9"/>
-        <rect x="28" y="84" width="14" height="18" rx="2" fill="#8FA4B7"/>
-        <rect x="54" y="42" width="44" height="64" rx="4" fill="#EFF5FA" stroke="#C6D5DF"/>
-        <rect x="68" y="60" width="16" height="22" rx="3" fill="#16314A"/>
-        <ellipse cx="76" cy="60" rx="8" ry="3" fill="#2E5F8A"/>
-        <circle cx="76" cy="71" r="2.5" fill="#E8EFF3"/>
-        <text x="62" y="128" text-anchor="middle" fill="#08131F" font-size="10.5" font-weight="700">Энергоёмкость</text>
-
-        <!-- Опора 2: генерация 24/7 -->
-        <text x="138" y="30" fill="#1D547E" font-size="9.5" font-weight="700" letter-spacing="0.4">РЕЖИМ 24/7</text>
-        <line x1="138" y1="62" x2="222" y2="62" stroke="#E2EBF2" stroke-width="1"/>
-        <line x1="138" y1="84" x2="222" y2="84" stroke="#E2EBF2" stroke-width="1"/>
-        <line x1="138" y1="104" x2="222" y2="104" stroke="#C6D5DF" stroke-width="1"/>
-        <path d="M138 92 Q152 68 166 94 T194 74 T222 96" stroke="#9BB0C1" stroke-width="1.8" stroke-dasharray="3 3" fill="none"/>
-        <line x1="138" y1="54" x2="222" y2="54" stroke="#1D547E" stroke-width="2.6" stroke-linecap="round"/>
-        <circle cx="204" cy="54" r="4" fill="#FFFFFF" stroke="#1D547E" stroke-width="2.2"/>
-        <text x="180" y="128" text-anchor="middle" fill="#08131F" font-size="10.5" font-weight="700">Стабильный ток</text>
-
-        <!-- Опора 3: 4 барьера защиты -->
-        <text x="256" y="30" fill="#1D547E" font-size="9.5" font-weight="700" letter-spacing="0.4">БЕЗОПАСНОСТЬ</text>
-        <path d="M266 104 V72 C266 52 280 42 298 42 C316 42 330 52 330 72 V104 Z" fill="#EDF3F7" stroke="#A9BDC9" stroke-width="1.6"/>
-        <rect x="275" y="54" width="46" height="46" rx="18" fill="#DCE7F0" stroke="#597992" stroke-width="1.5"/>
-        <rect x="284" y="64" width="28" height="30" rx="10" fill="#1D547E"/>
-        <rect x="293" y="72" width="10" height="14" rx="3" fill="#FFFFFF"/>
-        <text x="298" y="128" text-anchor="middle" fill="#08131F" font-size="10.5" font-weight="700">4 барьера</text>
-      </svg>`;
-  }
-
-  function renderUniversitiesArtSvg() {
-    return `
-      <svg class="hub-knowledge-svg" viewBox="0 0 96 108" fill="none" aria-hidden="true">
-        <path d="M14 40 L48 20 L82 40 Z" fill="#DCE7F0" stroke="#16314A" stroke-width="1.8" stroke-linejoin="round"/>
-        <circle cx="48" cy="31" r="3" fill="#1D547E"/>
-        <rect x="16" y="40" width="64" height="5" rx="1" fill="#16314A"/>
-        <rect x="21" y="45" width="7" height="32" rx="1" fill="#FFFFFF" stroke="#1D547E" stroke-width="1.4"/>
-        <rect x="36" y="45" width="7" height="32" rx="1" fill="#FFFFFF" stroke="#1D547E" stroke-width="1.4"/>
-        <rect x="53" y="45" width="7" height="32" rx="1" fill="#FFFFFF" stroke="#1D547E" stroke-width="1.4"/>
-        <rect x="68" y="45" width="7" height="32" rx="1" fill="#FFFFFF" stroke="#1D547E" stroke-width="1.4"/>
-        <rect x="14" y="77" width="68" height="5" rx="1.5" fill="#1D547E"/>
-        <rect x="10" y="82" width="76" height="6" rx="1.5" fill="#16314A"/>
-      </svg>`;
-  }
-
-  function renderSourcesArtSvg() {
-    return `
-      <svg class="hub-knowledge-svg" viewBox="0 0 96 108" fill="none" aria-hidden="true">
-        <rect x="24" y="16" width="54" height="68" rx="5" fill="#DCE7F0" stroke="#7E97AB" stroke-width="1.4"/>
-        <rect x="18" y="22" width="54" height="68" rx="5" fill="#FFFFFF" stroke="#16314A" stroke-width="1.8"/>
-        <rect x="18" y="22" width="10" height="68" rx="3" fill="#16314A"/>
-        <text x="48" y="46" text-anchor="middle" fill="#1D547E" font-size="14" font-weight="700" font-family="serif" font-style="italic">k<tspan dy="3" font-size="9">eff</tspan></text>
-        <line x1="35" y1="58" x2="64" y2="58" stroke="#A9BDC9" stroke-width="2" stroke-linecap="round"/>
-        <line x1="35" y1="67" x2="60" y2="67" stroke="#A9BDC9" stroke-width="2" stroke-linecap="round"/>
-        <line x1="35" y1="76" x2="54" y2="76" stroke="#1D547E" stroke-width="2" stroke-linecap="round"/>
-      </svg>`;
   }
 
   function renderHeroAtomSvg() {
@@ -418,15 +322,10 @@
       <article class="hub-door-portrait hub-nav-card">
         <img class="hub-door-bg" src="${esc(d.img)}" alt="${esc(d.alt)}" decoding="async">
         <div class="hub-door-scrim" aria-hidden="true"></div>
-        <div class="hub-door-top">
-          <span class="hub-door-num">${esc(d.num)}</span>
-          <span class="hub-door-arrow" aria-hidden="true">→</span>
-        </div>
         <div class="hub-door-content">
           <h3 class="hub-door-title">
             <button type="button" class="hub-door-trigger" data-hub-subpage="${esc(d.id)}">${esc(d.title)}</button>
           </h3>
-          <p class="hub-door-lead">${esc(d.lead)}</p>
           <span class="hub-door-cta" aria-hidden="true">Перейти в раздел →</span>
         </div>
       </article>`).join('');
@@ -447,7 +346,6 @@
               ${renderHeroAtomSvg()}
             </div>
           </div>
-          <div class="hub-hero-axis" aria-hidden="true"></div>
         </section>
 
         <!-- КОРИДОР РАЗДЕЛОВ -->
@@ -456,36 +354,31 @@
           <!-- 01 · С ЧЕГО НАЧАТЬ -->
           <section class="hub-hall" id="hub-intro" aria-labelledby="hallIntroTitle">
             <div class="hub-hall-head">
-              <span class="hub-hall-kicker">01 · С чего начать</span>
-              <h2 class="hub-hall-title" id="hallIntroTitle">Атомная энергетика — понятно и наглядно</h2>
-              <p class="hub-hall-sub">Платформа объединяет два уровня: понятные объяснения без формул — для первого знакомства, и живые цифровые двойники — для инженерной практики.</p>
+              <span class="hub-hall-kicker">01 · Основы</span>
+              <h2 class="hub-hall-title" id="hallIntroTitle">С чего начать</h2>
             </div>
-            <div class="hub-hall-start">
-              <article class="hub-card hub-visual-door hub-nav-card">
-                <div class="hub-visual-stage hub-visual-stage-scheme">
-                  <span class="hub-visual-badge">Для всех · без формул</span>
-                  <img class="hub-visual-img" src="${esc(FISSION_SCHEME_SRC)}" alt="Схема деления ядра урана-235 и преобразования тепла в электроэнергию" decoding="async">
-                </div>
-                <div class="hub-visual-body">
-                  <h3 class="hub-card-title">
-                    <button type="button" class="hub-nav-card-btn" data-hub-subpage="basics">Атомная энергетика простыми словами</button>
+            <div class="hub-hall-knowledge">
+              <article class="hub-knowledge-door">
+                <img class="hub-knowledge-bg" src="img/npp_turbine_hall.jpg" style="object-position: center 45%;" alt="Машинный зал энергоблока ВВЭР с паровой турбиной" decoding="async">
+                <div class="hub-knowledge-scrim" aria-hidden="true"></div>
+                <div class="hub-knowledge-body">
+                  <h3 class="hub-knowledge-title">
+                    <button type="button" class="hub-knowledge-trigger" data-hub-subpage="basics">Как работает АЭС</button>
                   </h3>
-                  <p class="hub-text">Как деление ядра урана-235 даёт электричество и как работают 4 барьера защиты.</p>
-                  <div class="hub-visual-cta" aria-hidden="true">Открыть →</div>
+                  <p class="hub-knowledge-lead">Два водных контура, парогенератор, турбина и барьеры защиты энергоблока.</p>
+                  <span class="hub-knowledge-cta" aria-hidden="true">Открыть →</span>
                 </div>
               </article>
 
-              <article class="hub-card hub-visual-door hub-nav-card">
-                <div class="hub-visual-stage hub-visual-stage-svg">
-                  <span class="hub-visual-badge">Факты и аргументы</span>
-                  ${renderWhyNuclearVisualSvg()}
-                </div>
-                <div class="hub-visual-body">
-                  <h3 class="hub-card-title">
-                    <button type="button" class="hub-nav-card-btn" data-hub-subpage="why-nuclear">Почему атомная энергетика развивается сейчас</button>
+              <article class="hub-knowledge-door">
+                <img class="hub-knowledge-bg" src="img/why/akkuyu_build.jpg" style="object-position: center 50%;" alt="Строительство новых энергоблоков АЭС Аккую" decoding="async">
+                <div class="hub-knowledge-scrim" aria-hidden="true"></div>
+                <div class="hub-knowledge-body">
+                  <h3 class="hub-knowledge-title">
+                    <button type="button" class="hub-knowledge-trigger" data-hub-subpage="why-nuclear">Почему атомная энергетика развивается сейчас</button>
                   </h3>
-                  <p class="hub-text">Высокая энергоёмкость урана, стабильная генерация 24/7 и пассивная безопасность.</p>
-                  <div class="hub-visual-cta" aria-hidden="true">Открыть →</div>
+                  <p class="hub-knowledge-lead">Плотность энергии топлива, стабильная генерация 24/7 и новые блоки в мире.</p>
+                  <span class="hub-knowledge-cta" aria-hidden="true">Открыть →</span>
                 </div>
               </article>
             </div>
@@ -496,7 +389,6 @@
             <div class="hub-hall-head">
               <span class="hub-hall-kicker">02 · Практика и моделирование</span>
               <h2 class="hub-hall-title" id="hallModulesTitle">Живые цифровые двойники</h2>
-              <p class="hub-hall-sub">Интерактивные модели ядерных установок с расчётной физикой, схемами систем, пультом управления и 3D-моделью.</p>
             </div>
             <div class="hub-hall-modules">
               <article class="hub-door-flagship">
@@ -508,7 +400,7 @@
                 <div class="hub-flagship-body">
                   <span class="hub-flagship-sub">Водо-водяной энергоблок · Поколение III+</span>
                   <h3 class="hub-flagship-title">Энергоблок ВВЭР-1200</h3>
-                  <p class="hub-flagship-desc">Живой цифровой двойник: разрез систем, пульт управления, активная зона, 3D-модель и паспорт установки.</p>
+                  <p class="hub-flagship-desc">Разрез систем, пульт БЩУ, картограмма 163 ТВС, 3D-модель и паспорт установки.</p>
                   <div class="hub-flagship-actions">
                     <button type="button" class="hub-btn hub-btn-hero-primary" data-hub-launch="systems">Открыть симулятор →</button>
                     <button type="button" class="hub-btn hub-btn-hero-ghost" data-hub-launch="reactor">О реакторе</button>
@@ -549,7 +441,6 @@
             <div class="hub-hall-head">
               <span class="hub-hall-kicker">03 · Обзор отрасли</span>
               <h2 class="hub-hall-title" id="hallDirectionsTitle">Четыре направления ядерных технологий</h2>
-              <p class="hub-hall-sub">От энергетики и управляемого синтеза до ускорителей частиц и ядерной медицины.</p>
             </div>
             <div class="hub-hall-directions">${directionsHtml}</div>
           </section>
@@ -559,84 +450,75 @@
             <div class="hub-hall-head">
               <span class="hub-hall-kicker">04 · Истории</span>
               <h2 class="hub-hall-title" id="hallStoriesTitle">История атома и мирного атома</h2>
-              <p class="hub-hall-sub">Две отдельные хроники: фундаментальные открытия строения материи и путь гражданских ядерных технологий.</p>
             </div>
-            <div class="hub-stories-band">
-              <article class="hub-story-panel">
-                <div class="hub-story-top">
-                  <span class="hub-story-icon" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-30 12 12)"/></svg>
-                  </span>
-                  <span class="hub-story-tag">V в. до н. э. — XXI в.</span>
+            <div class="hub-hall-knowledge">
+              <article class="hub-knowledge-door">
+                <img class="hub-knowledge-bg hub-knowledge-bg--archive" src="img/history/solvay_1927.jpg" style="object-position: center 68%;" alt="Участники Пятого Сольвеевского конгресса в Брюсселе, 1927 год" decoding="async">
+                <div class="hub-knowledge-scrim" aria-hidden="true"></div>
+                <div class="hub-knowledge-body">
+                  <h3 class="hub-knowledge-title">
+                    <button type="button" class="hub-knowledge-trigger" data-hub-subpage="history">История атома</button>
+                  </h3>
+                  <p class="hub-knowledge-lead">От античной догадки до открытия электрона, ядра, квантов и кварков.</p>
+                  <span class="hub-knowledge-cta" aria-hidden="true">Читать хронику →</span>
                 </div>
-                <h3 class="hub-story-title">
-                  <button type="button" class="hub-story-trigger" data-hub-subpage="history">История атома</button>
-                </h3>
-                <p class="hub-story-lead">Как открыли электрон, ядро, кванты, деление урана и кварки.</p>
-                <span class="hub-story-cta" aria-hidden="true">Читать хронику →</span>
               </article>
 
-              <article class="hub-story-panel">
-                <div class="hub-story-top">
-                  <span class="hub-story-icon" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L6 13h5l-1 8 7-10h-5l1-8z"/></svg>
-                  </span>
-                  <span class="hub-story-tag">1954 — наши дни</span>
+              <article class="hub-knowledge-door">
+                <img class="hub-knowledge-bg hub-knowledge-bg--archive" src="img/peaceful/icebreaker_lenin.jpg" style="object-position: center 48%;" alt="Атомный ледокол «Ленин» у причала, 1959 год" decoding="async">
+                <div class="hub-knowledge-scrim" aria-hidden="true"></div>
+                <div class="hub-knowledge-body">
+                  <h3 class="hub-knowledge-title">
+                    <button type="button" class="hub-knowledge-trigger" data-hub-subpage="peaceful-atom">История мирного атома</button>
+                  </h3>
+                  <p class="hub-knowledge-lead">Первая АЭС в Обнинске, серия ВВЭР, атомный флот, медицина и уроки безопасности.</p>
+                  <span class="hub-knowledge-cta" aria-hidden="true">Читать хронику →</span>
                 </div>
-                <h3 class="hub-story-title">
-                  <button type="button" class="hub-story-trigger" data-hub-subpage="peaceful-atom">История мирного атома</button>
-                </h3>
-                <p class="hub-story-lead">Первые АЭС, школа ВВЭР, ледоколы, медицина и уроки безопасности.</p>
-                <span class="hub-story-cta" aria-hidden="true">Открыть историю →</span>
               </article>
             </div>
           </section>
 
-          <!-- 05 · ВУЗЫ И ИНЖЕНЕРНЫЙ БАЗИС -->
+          <!-- 05 · ВУЗЫ И БАЗА ЗНАНИЙ -->
           <section class="hub-hall" id="hub-knowledge" aria-labelledby="hallKnowledgeTitle">
             <div class="hub-hall-head">
               <span class="hub-hall-kicker">05 · Учёба и база данных</span>
-              <h2 class="hub-hall-title" id="hallKnowledgeTitle">Вузы и инженерный базис</h2>
-              <p class="hub-hall-sub">Куда поступать по ядерным специальностям и на каких учебниках строятся расчёты.</p>
+              <h2 class="hub-hall-title" id="hallKnowledgeTitle">Вузы и база знаний</h2>
             </div>
             <div class="hub-hall-knowledge">
-              <article class="hub-card hub-knowledge-door hub-nav-card">
-                <div class="hub-knowledge-art">${renderUniversitiesArtSvg()}</div>
+              <article class="hub-knowledge-door">
+                <img class="hub-knowledge-bg" src="img/universities_eth.jpg" style="object-position: center 32%;" alt="Главное здание Швейцарской высшей технической школы Цюриха (ETH Zürich)" decoding="async">
+                <div class="hub-knowledge-scrim" aria-hidden="true"></div>
                 <div class="hub-knowledge-body">
-                  <h3 class="hub-card-title">
-                    <button type="button" class="hub-nav-card-btn" data-hub-subpage="universities">Профильные вузы мира</button>
+                  <h3 class="hub-knowledge-title">
+                    <button type="button" class="hub-knowledge-trigger" data-hub-subpage="universities">Профильные вузы</button>
                   </h3>
-                  <p class="hub-text">Ведущие университеты и научные школы по четырём направлениям атомной инженерии.</p>
-                  <div class="hub-visual-cta" aria-hidden="true">Смотреть каталог →</div>
+                  <p class="hub-knowledge-lead">Университеты Казахстана и мира, профильные кафедры и установки для практики.</p>
+                  <span class="hub-knowledge-cta" aria-hidden="true">Смотреть каталог →</span>
                 </div>
               </article>
 
-              <article class="hub-card hub-knowledge-door hub-nav-card">
-                <div class="hub-knowledge-art">${renderSourcesArtSvg()}</div>
+              <article class="hub-knowledge-door">
+                <img class="hub-knowledge-bg" src="img/sources_delft_library.jpg" style="object-position: center 52%;" alt="Научная библиотека Делфтского технического университета (TU Delft)" decoding="async">
+                <div class="hub-knowledge-scrim" aria-hidden="true"></div>
                 <div class="hub-knowledge-body">
-                  <h3 class="hub-card-title">
-                    <button type="button" class="hub-nav-card-btn" data-hub-theory="sources">Инженерный базис и источники</button>
+                  <h3 class="hub-knowledge-title">
+                    <button type="button" class="hub-knowledge-trigger" data-hub-theory="sources">Теория и источники</button>
                   </h3>
-                  <p class="hub-text">Формулы, математическая модель цифровых двойников и проверенные учебники без выдуманных чисел.</p>
-                  <div class="hub-visual-cta" aria-hidden="true">Открыть источники →</div>
+                  <p class="hub-knowledge-lead">Уравнения модели ВВЭР-1200, допущения и проверенные учебники без выдуманных чисел.</p>
+                  <span class="hub-knowledge-cta" aria-hidden="true">Открыть теорию и источники →</span>
                 </div>
               </article>
             </div>
           </section>
 
           <footer class="hub-footer">
-            <div class="hub-footer-brand">
-              <strong>ReactorLab</strong>
-              <span>Образовательная платформа по атомной инженерии и живые цифровые двойники</span>
-              <span class="hub-footer-dot" aria-hidden="true">·</span>
+            <div class="hub-footer-row">
+              <div class="hub-footer-brand">
+                <strong>ReactorLab</strong>
+                <span>Учебная модель, не для расчётов безопасности</span>
+              </div>
               <button type="button" class="hub-footer-quiet" data-hub-subpage="about">О проекте</button>
             </div>
-            <nav class="hub-footer-links" aria-label="Быстрые переходы">
-              <button type="button" class="hub-footer-link" data-hub-subpage="basics">Простыми словами</button>
-              <button type="button" class="hub-footer-link" data-hub-launch="systems">Живые двойники</button>
-              <button type="button" class="hub-footer-link" data-hub-theory="sources">Источники</button>
-              <button type="button" class="hub-footer-link" data-hub-feedback>Нашли ошибку?</button>
-            </nav>
           </footer>
         </div>
       </div>`;
@@ -645,6 +527,9 @@
   function renderSubpageHtml(pageKey) {
     if (window.REACTOR_STORIES && window.REACTOR_STORIES.has(pageKey)) {
       return window.REACTOR_STORIES.render(pageKey);
+    }
+    if (window.REACTOR_UNIVERSITIES && window.REACTOR_UNIVERSITIES.has(pageKey)) {
+      return window.REACTOR_UNIVERSITIES.render(pageKey);
     }
     const page = SUBPAGES[pageKey];
     if (!page) return renderOverviewHtml();
@@ -720,7 +605,7 @@
 
   const FEEDBACK_LOCATION_MAP = {
     '#hub': 'Главная страница',
-    '#hub/basics': 'Атомная энергетика простыми словами',
+    '#hub/basics': 'Как работает АЭС',
     '#hub/why-nuclear': 'Почему атом развивается сейчас',
     '#hub/fission': 'Ядерная энергетика',
     '#hub/fusion': 'Термоядерный синтез',
@@ -730,24 +615,31 @@
     '#hub/peaceful-atom': 'История мирного атома',
     '#hub/site-history': 'Об авторе — ReactorLab',
     '#hub/about': 'Об авторе — ReactorLab',
-    '#hub/universities': 'Профильные вузы мира',
+    '#hub/universities': 'Профильные вузы',
     '#systems': 'Симулятор — Системы',
     '#controls': 'Симулятор — Управление',
     '#core': 'Симулятор — Активная зона',
     '#3d': 'Симулятор — 3D модель',
     '#model3d': 'Симулятор — 3D модель',
     '#reactor': 'Симулятор — О реакторе',
-    '#theory': 'Инженерный базис и источники'
+    '#theory': 'Теория и источники',
+    '#theory/kinetics': 'Теория и источники — Кинетика',
+    '#theory/feedbacks': 'Теория и источники — Обратные связи',
+    '#theory/poisoning': 'Теория и источники — Отравление Xe',
+    '#theory/thermohydraulics': 'Теория и источники — Теплогидравлика',
+    '#theory/safety': 'Теория и источники — Аварии и защиты',
+    '#theory/sources': 'Теория и источники — Источники'
   };
 
   function getFeedbackContext() {
     const theoryModal = document.getElementById('modalTheory') || document.getElementById('theoryDrawer');
     if (theoryModal && theoryModal.classList.contains('open')) {
       const activeTab = theoryModal.querySelector('.theory-tab.active');
+      const tabKey = activeTab ? activeTab.getAttribute('data-theory-tab') : '';
       const tabTitle = activeTab ? activeTab.textContent.replace(/\s+/g, ' ').trim() : '';
       return {
-        hash: '#theory',
-        label: tabTitle ? `Инженерный базис — ${tabTitle}` : FEEDBACK_LOCATION_MAP['#theory']
+        hash: tabKey ? `#theory/${tabKey}` : '#theory',
+        label: tabTitle ? `Теория и источники — ${tabTitle}` : FEEDBACK_LOCATION_MAP['#theory']
       };
     }
     const simModeHash = window.sim && window.sim.viewMode ? `#${window.sim.viewMode}` : '#hub';
@@ -1208,7 +1100,8 @@
       const feedbackBtn = e.target.closest('[data-hub-feedback]');
       if (!feedbackBtn) return;
       try {
-        document.querySelectorAll('.hub-top-dropdown').forEach(p => {
+        document.querySelectorAll('.hub-top-dropdown, .theory-status-popover').forEach(p => {
+          p.classList.remove('is-open-fallback');
           if (typeof p.hidePopover === 'function' && p.matches && p.matches(':popover-open')) p.hidePopover();
         });
       } catch (_err) {}
@@ -1233,7 +1126,7 @@
       img.style.display = 'none';
     };
 
-    root.querySelectorAll('.hub-scheme-img, .hub-door-bg, .hub-visual-img').forEach(img => {
+    root.querySelectorAll('.hub-scheme-img, .hub-door-bg, .hub-knowledge-bg').forEach(img => {
       if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) markBroken(img);
     });
     return markBroken;
@@ -1241,11 +1134,13 @@
 
   function hasHubSubpage(key) {
     if (window.REACTOR_STORIES && window.REACTOR_STORIES.has(key)) return true;
+    if (window.REACTOR_UNIVERSITIES && window.REACTOR_UNIVERSITIES.has(key)) return true;
     return Boolean(key && Object.prototype.hasOwnProperty.call(SUBPAGES, key));
   }
 
   function syncHubTopNav() {
     const curHash = (window.location.hash || '#hub').trim().toLowerCase();
+    const isTheoryHash = curHash === '#theory' || curHash.startsWith('#theory/');
 
     const nav = document.getElementById('hubTopNav');
     if (nav) {
@@ -1262,6 +1157,14 @@
             link.removeAttribute('aria-current');
           }
         });
+        item.querySelectorAll('.hub-drop-link[data-hub-theory]').forEach(btn => {
+          if (isTheoryHash) {
+            btn.setAttribute('aria-current', 'page');
+            hasCurrent = true;
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
         if (trigger) trigger.classList.toggle('is-current-group', hasCurrent);
       });
     }
@@ -1273,6 +1176,10 @@
         const isCurrent = href && href === curHash;
         if (isCurrent) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
+      });
+      mobileDrawer.querySelectorAll('.mobile-nav-link[data-hub-theory]').forEach(btn => {
+        if (isTheoryHash) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
       });
     }
   }
@@ -1340,9 +1247,8 @@
       const theoryBtn = e.target.closest('[data-hub-theory]');
       if (theoryBtn) {
         closeDrawer(false);
-        if (typeof window.openTheoryDrawer === 'function') window.openTheoryDrawer(true);
-        if (typeof window.switchTheoryTab === 'function' && theoryBtn.dataset.hubTheory) {
-          window.switchTheoryTab(theoryBtn.dataset.hubTheory);
+        if (typeof window.openTheoryDrawer === 'function') {
+          window.openTheoryDrawer(true, theoryBtn.dataset.hubTheory || undefined);
         }
         return;
       }
@@ -1389,9 +1295,8 @@
         }
         const theoryBtn = e.target.closest('[data-hub-theory]');
         if (theoryBtn) {
-          if (typeof window.openTheoryDrawer === 'function') window.openTheoryDrawer(true);
-          if (typeof window.switchTheoryTab === 'function' && theoryBtn.dataset.hubTheory) {
-            window.switchTheoryTab(theoryBtn.dataset.hubTheory);
+          if (typeof window.openTheoryDrawer === 'function') {
+            window.openTheoryDrawer(true, theoryBtn.dataset.hubTheory || undefined);
           }
           return;
         }
@@ -1406,13 +1311,20 @@
     const viewState = { mode: null, key: null, badHash: '' };
     let lastTriggerSelector = null;
 
+    function unmountExternalViews() {
+      if (window.REACTOR_STORIES && typeof window.REACTOR_STORIES.unmount === 'function') {
+        window.REACTOR_STORIES.unmount();
+      }
+      if (window.REACTOR_UNIVERSITIES && typeof window.REACTOR_UNIVERSITIES.unmount === 'function') {
+        window.REACTOR_UNIVERSITIES.unmount();
+      }
+    }
+
     function showOverview(options = {}) {
       const restoreFocus = Boolean(options.restoreFocus);
       const shouldUpdateHash = Boolean(options.updateHash);
       if (viewState.mode !== 'overview') {
-        if (window.REACTOR_STORIES && typeof window.REACTOR_STORIES.unmount === 'function') {
-          window.REACTOR_STORIES.unmount();
-        }
+        unmountExternalViews();
         viewState.mode = 'overview';
         viewState.key = null;
         viewState.badHash = '';
@@ -1438,9 +1350,7 @@
       const shouldUpdateHash = Boolean(options.updateHash);
       const shouldFocus = options.focusHeading !== false;
       if (viewState.mode !== 'subpage' || viewState.key !== pageKey) {
-        if (window.REACTOR_STORIES && typeof window.REACTOR_STORIES.unmount === 'function') {
-          window.REACTOR_STORIES.unmount();
-        }
+        unmountExternalViews();
         viewState.mode = 'subpage';
         viewState.key = pageKey;
         viewState.badHash = '';
@@ -1450,6 +1360,9 @@
         bindFallbacks(root);
         if (window.REACTOR_STORIES && window.REACTOR_STORIES.has(pageKey)) {
           window.REACTOR_STORIES.mount(root, root);
+        }
+        if (window.REACTOR_UNIVERSITIES && window.REACTOR_UNIVERSITIES.has(pageKey)) {
+          window.REACTOR_UNIVERSITIES.mount(root, root);
         }
         if (shouldFocus) {
           const heading = root.querySelector('h1');
@@ -1465,9 +1378,7 @@
     function showNotFound(badHash) {
       const normalizedBad = String(badHash || '').trim();
       if (viewState.mode === 'notfound' && viewState.badHash === normalizedBad) return;
-      if (window.REACTOR_STORIES && typeof window.REACTOR_STORIES.unmount === 'function') {
-        window.REACTOR_STORIES.unmount();
-      }
+      unmountExternalViews();
       viewState.mode = 'notfound';
       viewState.key = null;
       viewState.badHash = normalizedBad;
@@ -1498,7 +1409,7 @@
       if (e.target && e.target.classList && (
         e.target.classList.contains('hub-scheme-img') ||
         e.target.classList.contains('hub-door-bg') ||
-        e.target.classList.contains('hub-visual-img')
+        e.target.classList.contains('hub-knowledge-bg')
       )) {
         markBroken(e.target);
       }
@@ -1533,9 +1444,8 @@
 
       const theoryBtn = e.target.closest('[data-hub-theory]');
       if (theoryBtn) {
-        if (typeof window.openTheoryDrawer === 'function') window.openTheoryDrawer(true);
-        if (typeof window.switchTheoryTab === 'function' && theoryBtn.dataset.hubTheory) {
-          window.switchTheoryTab(theoryBtn.dataset.hubTheory);
+        if (typeof window.openTheoryDrawer === 'function') {
+          window.openTheoryDrawer(true, theoryBtn.dataset.hubTheory || undefined);
         }
         return;
       }
@@ -1564,7 +1474,11 @@
       initLower !== '#' &&
       initLower !== '#hub' &&
       initLower !== '#hub/' &&
-      !['#systems', '#controls', '#core', '#model3d', '#3d', '#reactor', '#theory'].includes(initLower)
+      ![
+        '#systems', '#controls', '#core', '#model3d', '#3d', '#reactor',
+        '#theory', '#theory/kinetics', '#theory/feedbacks', '#theory/poisoning',
+        '#theory/thermohydraulics', '#theory/safety', '#theory/sources'
+      ].includes(initLower)
     ) {
       showNotFound(initRawHash);
     } else {

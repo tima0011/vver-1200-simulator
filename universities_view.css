@@ -1,0 +1,942 @@
+/* ==========================================================================
+   КАТАЛОГ «ПРОФИЛЬНЫЕ ВУЗЫ» (#hub/universities)
+   Палитра: Arctic Harbor (1rem = 12px в корневом style.css)
+   ========================================================================== */
+
+html:has(#uniLightboxDialog[open]) {
+  overflow: hidden;
+}
+
+.uni-shell {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 14px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.uni-shell h1,
+.uni-shell h2,
+.uni-shell h3,
+.uni-shell p,
+.uni-shell li,
+.uni-shell span,
+.uni-shell a,
+.uni-shell input,
+.uni-shell figcaption {
+  user-select: text;
+}
+
+.uni-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- Верхняя панель --- */
+.uni-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* --- Компактная тёмно-стальная шапка --- */
+.uni-head {
+  background:
+    radial-gradient(circle 360px at 88% 24%, rgba(124, 194, 236, 0.14), transparent 65%),
+    linear-gradient(135deg, #07131F 0%, #122940 54%, #1E4466 100%);
+  border: 1px solid #1E4466;
+  border-radius: 14px;
+  padding: 18px 24px;
+  box-shadow: 0 10px 26px rgba(8, 19, 31, 0.18);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.uni-head-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.uni-title {
+  margin: 0;
+  font-size: clamp(1.95rem, 1.45rem + 1.1vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+  outline: none;
+}
+
+.uni-lead {
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.5;
+  color: #D8E6F0;
+  max-width: 66ch;
+}
+
+.uni-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.uni-jump-btn {
+  appearance: none;
+  border: 1px solid rgba(158, 209, 242, 0.42);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 8px 15px;
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.uni-jump-btn:hover {
+  background: rgba(158, 209, 242, 0.22);
+  border-color: #9ED1F2;
+}
+
+.uni-jump-btn:focus-visible {
+  outline: 2px solid #9ED1F2;
+  outline-offset: 2px;
+}
+
+/* --- Общие заголовки секций --- */
+.uni-sec-title {
+  margin: 0;
+  font-size: clamp(1.55rem, 1.3rem + 0.6vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--text-main, #08131F);
+}
+
+/* --- Секция Казахстана (компактный заголовок + карточки сразу на экране) --- */
+.uni-kz-section {
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid var(--border-subtle, #A9BDC9);
+  border-radius: 14px;
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.uni-kz-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.uni-kz-bases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.uni-base-pill {
+  background: var(--bg-deep, #E8EFF3);
+  border: 1px solid var(--border-inner, #C6D5DF);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.94rem;
+  line-height: 1.35;
+  color: var(--text-muted, #425466);
+}
+
+.uni-base-pill strong {
+  color: var(--accent-hover, #16314A);
+}
+
+/* --- Секция мирового Топ-20 и фильтры --- */
+.uni-world-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.uni-controls {
+  background: var(--bg-panel, #FFFFFF);
+  border: 1px solid var(--border-subtle, #A9BDC9);
+  border-radius: 12px;
+  box-shadow: var(--surface-shadow);
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.uni-filter-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.uni-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.uni-filter-label {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted, #425466);
+  min-width: 112px;
+}
+
+.uni-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.uni-filter-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle, #A9BDC9);
+  background: #F4F8FB;
+  color: var(--text-main, #08131F);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.uni-filter-btn:hover {
+  border-color: var(--accent-primary, #1D547E);
+  background: #E8F1F8;
+}
+
+.uni-filter-btn:focus-visible {
+  outline: 2px solid var(--accent-primary, #1D547E);
+  outline-offset: 2px;
+}
+
+.uni-filter-btn[aria-pressed="true"] {
+  background: var(--accent-primary, #1D547E);
+  border-color: var(--accent-primary, #1D547E);
+  color: #FFFFFF;
+}
+
+.uni-filter-hint {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #F2F7FA;
+  border: 1px solid var(--border-inner, #C6D5DF);
+  font-size: 0.96rem;
+  line-height: 1.48;
+  color: var(--text-muted, #425466);
+}
+
+.uni-filter-hint strong {
+  color: var(--accent-hover, #16314A);
+}
+
+.uni-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-inner, #C6D5DF);
+}
+
+.uni-search-box {
+  position: relative;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.uni-search-input {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, #A9BDC9);
+  background: #F8FBFD;
+  color: var(--text-main, #08131F);
+  font-family: inherit;
+  font-size: 1.06rem;
+  box-sizing: border-box;
+}
+
+.uni-search-input::placeholder {
+  color: #5C7286;
+}
+
+.uni-search-input:focus-visible {
+  outline: 2px solid var(--accent-primary, #1D547E);
+  outline-offset: 1px;
+  background: #FFFFFF;
+}
+
+.uni-reset-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle, #A9BDC9);
+  background: #FFFFFF;
+  color: var(--accent-primary, #1D547E);
+  border-radius: 8px;
+  padding: 7px 13px;
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.uni-reset-btn:hover {
+  background: #EDF4F9;
+  border-color: var(--accent-primary, #1D547E);
+}
+
+.uni-reset-btn:focus-visible {
+  outline: 2px solid var(--accent-primary, #1D547E);
+  outline-offset: 2px;
+}
+
+.uni-count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--accent-hover, #16314A);
+}
+
+/* --- Сетки карточек вузов --- */
+.uni-grid {
+  display: grid;
+  gap: 18px;
+}
+
+.uni-grid--kz {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.uni-grid--world {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.uni-card {
+  background: var(--bg-panel, #FFFFFF);
+  border: 1px solid var(--border-subtle, #A9BDC9);
+  border-radius: 12px;
+  box-shadow: var(--surface-shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.uni-card[hidden] {
+  display: none;
+}
+
+.uni-card-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #0D1E2F;
+  border-bottom: 1px solid var(--border-inner, #C6D5DF);
+  overflow: hidden;
+}
+
+.uni-grid--kz .uni-card-media {
+  aspect-ratio: 16 / 9;
+}
+
+.uni-photo-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.uni-photo-btn:focus-visible {
+  outline: 2px solid var(--accent-primary, #1D547E);
+  outline-offset: -3px;
+}
+
+.uni-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.28s ease;
+}
+
+.uni-photo-btn:hover .uni-photo-img {
+  transform: scale(1.025);
+}
+
+.uni-loc-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(8, 19, 31, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #F2F7FB;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 600;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+.uni-zoom-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(8, 19, 31, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.uni-photo-btn:hover .uni-zoom-badge,
+.uni-photo-btn:focus-visible .uni-zoom-badge {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.uni-card-body {
+  padding: 0 18px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 10px;
+}
+
+.uni-card-brand-bar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: -32px;
+}
+
+.uni-logo-box {
+  width: auto;
+  min-width: 60px;
+  max-width: 132px;
+  height: 56px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle, #A9BDC9);
+  box-shadow: 0 6px 16px rgba(8, 19, 31, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.uni-logo-img {
+  max-width: 100%;
+  max-height: 42px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.uni-lang-pill {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted, #425466);
+  background: #F0F5F9;
+  border: 1px solid var(--border-inner, #C6D5DF);
+  border-radius: 6px;
+  padding: 3px 8px;
+  margin-bottom: 2px;
+}
+
+.uni-card-title {
+  margin: 2px 0 0;
+  font-size: 1.28rem;
+  font-weight: 700;
+  line-height: 1.26;
+  color: var(--text-main, #08131F);
+}
+
+.uni-card-dept {
+  margin: -4px 0 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--accent-primary, #1D547E);
+}
+
+.uni-dir-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.uni-dir-tag {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 3px 9px;
+  border: 1px solid transparent;
+}
+
+.uni-dir-tag--fission {
+  background: #EAF3FA;
+  border-color: #B4D2E8;
+  color: #16486E;
+}
+
+.uni-dir-tag--fusion {
+  background: #EEF0F9;
+  border-color: #C3CAE8;
+  color: #2B3B78;
+}
+
+.uni-dir-tag--accelerator {
+  background: #E8F4F4;
+  border-color: #B3D7D7;
+  color: #165555;
+}
+
+.uni-dir-tag--medicine {
+  background: #EAF6F0;
+  border-color: #B5DCC7;
+  color: #1A5C3D;
+}
+
+.uni-card-desc {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.54;
+  color: #1F394D;
+  text-wrap: pretty;
+}
+
+.uni-facility {
+  margin-top: auto;
+  background: #F3F7FA;
+  border: 1px solid var(--border-inner, #C6D5DF);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 0.96rem;
+  line-height: 1.44;
+  color: var(--text-main, #08131F);
+}
+
+.uni-facility strong {
+  color: var(--accent-hover, #16314A);
+}
+
+.uni-card-footer {
+  padding-top: 8px;
+  border-top: 1px solid #E2EBF1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.uni-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--accent-primary, #1D547E);
+  text-decoration: none;
+  padding: 4px 2px;
+  border-radius: 5px;
+}
+
+.uni-ext-link:hover {
+  color: var(--accent-hover, #16314A);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.uni-ext-link:focus-visible {
+  outline: 2px solid var(--accent-primary, #1D547E);
+  outline-offset: 2px;
+}
+
+/* --- Пустой результат поиска --- */
+.uni-empty {
+  background: var(--bg-panel, #FFFFFF);
+  border: 1px dashed var(--border-subtle, #A9BDC9);
+  border-radius: 12px;
+  padding: 34px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.uni-empty[hidden] {
+  display: none;
+}
+
+.uni-empty-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-main, #08131F);
+}
+
+.uni-empty-text {
+  margin: 0;
+  font-size: 1.04rem;
+  color: var(--text-muted, #425466);
+  max-width: 50ch;
+}
+
+/* --- Памятка по выбору вуза --- */
+.uni-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.uni-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.uni-guide-card {
+  background: var(--bg-panel, #FFFFFF);
+  border: 1px solid var(--border-subtle, #A9BDC9);
+  border-radius: 10px;
+  box-shadow: var(--surface-shadow);
+  padding: 15px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.uni-guide-num {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent-primary, #1D547E);
+}
+
+.uni-guide-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--text-main, #08131F);
+  line-height: 1.3;
+}
+
+.uni-guide-text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text-muted, #425466);
+}
+
+.uni-footnote {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.45;
+  color: var(--text-muted, #425466);
+}
+
+/* --- Нижняя навигация --- */
+.uni-end-nav {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle, #A9BDC9);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.uni-next-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--bg-panel, #FFFFFF);
+  border: 1px solid var(--border-subtle, #A9BDC9);
+  border-radius: 10px;
+  box-shadow: var(--surface-shadow);
+  padding: 12px 18px;
+  min-width: min(100%, 340px);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.uni-next-card:hover {
+  border-color: var(--accent-primary, #1D547E);
+  box-shadow: 0 8px 20px rgba(8, 19, 31, 0.12);
+  transform: translateY(-1px);
+}
+
+.uni-next-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent-primary, #1D547E);
+}
+
+.uni-next-btn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main, #08131F);
+  text-align: left;
+  cursor: pointer;
+}
+
+.uni-next-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.uni-next-btn:focus-visible {
+  outline: 2px solid var(--accent-primary, #1D547E);
+  outline-offset: 3px;
+}
+
+.uni-next-arrow {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--accent-primary, #1D547E);
+}
+
+/* --- Нативный <dialog>-лайтбокс для фото кампусов --- */
+.uni-lightbox {
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(169, 189, 201, 0.35);
+  border-radius: 12px;
+  background: #0B1927;
+  color: #FFFFFF;
+  max-width: min(92vw, 1080px);
+  max-height: 92vh;
+  box-shadow: 0 24px 60px rgba(4, 10, 18, 0.65);
+  overflow: hidden;
+}
+
+.uni-lightbox:modal {
+  overscroll-behavior: contain;
+}
+
+.uni-lightbox::backdrop {
+  background: rgba(6, 15, 25, 0.78);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.uni-lightbox-inner {
+  display: flex;
+  flex-direction: column;
+  max-height: 92vh;
+}
+
+.uni-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 14px;
+  background: #08131F;
+  border-bottom: 1px solid rgba(169, 189, 201, 0.22);
+}
+
+.uni-lightbox-hint {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: #9FB5C7;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uni-lightbox-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid rgba(169, 189, 201, 0.34);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.uni-lightbox-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.uni-lightbox-close:focus-visible {
+  outline: 2px solid #9ED1F2;
+  outline-offset: 2px;
+}
+
+.uni-lightbox-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.uni-lightbox-img {
+  display: block;
+  max-width: min(90vw, 1040px);
+  max-height: 74vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto;
+  padding: 12px 14px 8px;
+}
+
+.uni-lightbox-caption {
+  padding: 10px 16px 14px;
+  border-top: 1px solid rgba(169, 189, 201, 0.2);
+  background: #08131F;
+  font-size: 1rem;
+  line-height: 1.48;
+  color: #D8E6F0;
+}
+
+/* --- Адаптивность --- */
+@media (max-width: 1120px) {
+  .uni-grid--world {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .uni-guide-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .uni-grid--kz {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .uni-filter-label {
+    min-width: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  .uni-grid--world {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .uni-shell {
+    padding: 12px 14px 40px;
+  }
+  .uni-head,
+  .uni-kz-section {
+    padding: 16px 16px;
+  }
+  .uni-guide-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .uni-count {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (hover: none) {
+  .uni-zoom-badge {
+    opacity: 0.9;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uni-jump-btn,
+  .uni-filter-btn,
+  .uni-photo-img,
+  .uni-zoom-badge,
+  .uni-next-card {
+    transition: none;
+  }
+  .uni-photo-btn:hover .uni-photo-img,
+  .uni-next-card:hover {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .uni-head,
+  .uni-kz-section,
+  .uni-base-pill,
+  .uni-controls,
+  .uni-card,
+  .uni-logo-box,
+  .uni-guide-card,
+  .uni-empty,
+  .uni-next-card,
+  .uni-lightbox {
+    border: 1px solid ButtonText !important;
+  }
+  .uni-filter-btn[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+}

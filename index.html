@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="containment_view.css">
     <link rel="stylesheet" href="hub_view.css">
     <link rel="stylesheet" href="stories_view.css">
+    <link rel="stylesheet" href="universities_view.css">
 </head>
 
 <body>
@@ -72,10 +73,10 @@
                 Обучение <span class="hub-caret" aria-hidden="true">▾</span>
               </button>
               <ul id="hubMenuLearn" class="hub-top-dropdown" popover="auto">
-                <li><a class="hub-drop-link" href="#hub/basics">Атомная энергетика простыми словами</a></li>
+                <li><a class="hub-drop-link" href="#hub/basics">Как работает АЭС</a></li>
                 <li><a class="hub-drop-link" href="#hub/why-nuclear">Почему атом развивается сейчас</a></li>
-                <li><a class="hub-drop-link" href="#hub/universities">Профильные вузы мира</a></li>
-                <li><button type="button" class="hub-drop-link" data-hub-theory="sources">Инженерный базис и источники</button></li>
+                <li><a class="hub-drop-link" href="#hub/universities">Профильные вузы</a></li>
+                <li><button type="button" class="hub-drop-link" data-hub-theory="sources">Теория и источники</button></li>
               </ul>
             </li>
             <li class="hub-top-item">
@@ -114,7 +115,7 @@
         </nav>
 
         <button id="btnTheory" class="nav-btn-theory" type="button" style="display: none;"
-          title="Инженерный базис: математическая модель и источники">[ТЕОРИЯ]</button>
+          title="Теория и источники: математическая модель ВВЭР-1200 и литература">[ТЕОРИЯ]</button>
         <button id="btnSimControlsToggle" class="sim-controls-toggle" type="button"
           aria-expanded="false" aria-controls="simTopControls"
           title="Сценарии, скорость времени, таймскип и звук">
@@ -243,10 +244,10 @@
         </div>
         <div class="mobile-nav-group">
           <div class="mobile-nav-group-title">Обучение</div>
-          <a class="mobile-nav-link" href="#hub/basics">Атомная энергетика простыми словами</a>
+          <a class="mobile-nav-link" href="#hub/basics">Как работает АЭС</a>
           <a class="mobile-nav-link" href="#hub/why-nuclear">Почему атом развивается сейчас</a>
-          <a class="mobile-nav-link" href="#hub/universities">Профильные вузы мира</a>
-          <button type="button" class="mobile-nav-link" data-hub-theory="sources">Инженерный базис и источники</button>
+          <a class="mobile-nav-link" href="#hub/universities">Профильные вузы</a>
+          <button type="button" class="mobile-nav-link" data-hub-theory="sources">Теория и источники</button>
         </div>
         <div class="mobile-nav-group">
           <div class="mobile-nav-group-title">Установки</div>
@@ -437,44 +438,76 @@
       <!-- ЭКРАН [О РЕАКТОРЕ]: ПАСПОРТ ЭНЕРГОБЛОКА ВВЭР-1200 (В-491) (наполняется reactor_passport.js) -->
       <section class="reactor-screen" id="reactorScreen" aria-label="Паспорт реактора ВВЭР-1200 (В-491)"></section>
 
+      <!-- ЭКРАН [ТЕОРИЯ И ИСТОЧНИКИ] (#theory / #theory/sources) -->
+      <section id="modalTheory" class="theory-drawer modal-theory" role="region" aria-label="Теория и источники">
+        <div class="theory-shell">
+          <div class="theory-topbar">
+            <button type="button" id="btnBackTheory" class="hub-btn hub-btn-ghost theory-back-btn">← На главную</button>
+            <div class="theory-header-actions">
+              <button id="btnTheoryStatus" class="theory-status-btn" type="button" popovertarget="theoryStatusPopover"
+                aria-expanded="false" aria-controls="theoryStatusPopover"
+                title="Статус учебной модели и границы применимости">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6.5"/>
+                  <path d="M8 7.2v3.6"/>
+                  <circle cx="8" cy="4.9" r="0.65" fill="currentColor" stroke="none"/>
+                </svg>
+                <span>Учебная модель</span>
+              </button>
+              <div id="theoryStatusPopover" class="theory-status-popover" popover="auto" role="region" aria-label="Статус учебной модели">
+                <div class="theory-status-pop-head">
+                  <span class="theory-status-pop-kicker">Статус и границы применимости</span>
+                  <strong class="theory-status-pop-title">Учебная модель РУ В-491 (ВВЭР-1200)</strong>
+                </div>
+                <p class="theory-status-pop-text">
+                  Симулятор находится в развитии и предназначен для обучения и визуализации переходных режимов. Расчёты опираются на открытые проектные данные и учебник НИЯУ МИФИ (2025) с инженерными упрощениями: точечная кинетика нейтронов, усреднённая теплогидравлика, а часть коэффициентов и уставок задана как модельные оценки (<code>◇</code>).
+                </p>
+                <p class="theory-status-pop-text">
+                  Модель не является аттестованным расчётным кодом обоснования безопасности АЭС — значения и поведение режимов нельзя использовать как официальный справочник без сверки с первоисточниками.
+                </p>
+                <div class="theory-status-pop-actions">
+                  <button type="button" class="theory-status-pop-btn" data-theory-goto="sources">Открыть «Источники»</button>
+                  <button type="button" class="theory-status-pop-btn theory-status-pop-btn--accent" data-hub-feedback>Сообщить о неточности</button>
+                </div>
+              </div>
+              <button type="button" id="btnTheoryFeedback" class="theory-feedback-btn" data-hub-feedback
+                title="Сообщить об опечатке, ошибке в формуле, цифрах или источнике">Нашли ошибку?</button>
+              <button type="button" id="btnCloseTheory" class="theory-close-btn" title="Закрыть и вернуться к предыдущему экрану" aria-label="Закрыть">✕ Закрыть</button>
+            </div>
+          </div>
+
+          <header class="theory-hero">
+            <div class="theory-hero-copy">
+              <h1 class="theory-hero-title" tabindex="-1">Теория и источники</h1>
+              <p class="theory-hero-sub">Математическая модель ВВЭР-1200 (В-491), допущения (◇) и библиография платформы</p>
+            </div>
+          </header>
+
+          <div class="theory-tabs-bar">
+            <div class="theory-tabs" role="tablist" aria-label="Разделы теории и источники">
+              <button type="button" class="theory-tab active" data-theory-tab="kinetics" role="tab" aria-selected="true">Кинетика</button>
+              <button type="button" class="theory-tab" data-theory-tab="feedbacks" role="tab" aria-selected="false">Обратные связи</button>
+              <button type="button" class="theory-tab" data-theory-tab="poisoning" role="tab" aria-selected="false">Отравление Xe</button>
+              <button type="button" class="theory-tab" data-theory-tab="thermohydraulics" role="tab" aria-selected="false">Теплогидравлика</button>
+              <button type="button" class="theory-tab" data-theory-tab="safety" role="tab" aria-selected="false">Аварии и защиты</button>
+              <button type="button" id="tabTheorySources" class="theory-tab" data-theory-tab="sources" role="tab" aria-selected="false">Источники</button>
+            </div>
+          </div>
+
+          <div class="theory-drawer-body" id="theoryDrawerContent"></div>
+        </div>
+      </section>
+
+    </main>
   </div>
-
-  <!-- ПОЛНОЭКРАННОЕ МОДАЛЬНОЕ ОКНО [ИНЖЕНЕРНЫЙ БАЗИС] (#theory) -->
-  <aside id="modalTheory" class="theory-drawer modal-theory" role="dialog" aria-modal="true" aria-label="Инженерный базис ReactorLab">
-    <div class="theory-nav-bar">
-      <div class="theory-drawer-header">
-        <div class="theory-drawer-title-group">
-          <h2 class="theory-drawer-title">ReactorLab // Инженерный базис</h2>
-          <div class="theory-drawer-subtitle">ВВЭР-1200 (проект В-491, ЛАЭС-2) • Математическая модель и нормативная база</div>
-        </div>
-        <div class="theory-header-actions">
-          <button type="button" class="theory-feedback-btn" data-hub-feedback
-            title="Сообщить об опечатке, ошибке в формуле, цифрах или источнике">Нашли ошибку?</button>
-          <button id="btnCloseTheory" class="theory-close-btn" title="Закрыть и вернуться к предыдущему экрану" aria-label="Закрыть">✕ Закрыть</button>
-        </div>
-      </div>
-
-      <!-- Переключатель вкладок по 4 разделам физики + первоисточники -->
-      <div class="theory-tabs" role="tablist">
-        <button class="theory-tab active" data-theory-tab="kinetics">Кинетика</button>
-        <button class="theory-tab" data-theory-tab="feedbacks">Обратные связи</button>
-        <button class="theory-tab" data-theory-tab="poisoning">Отравление Xe</button>
-        <button class="theory-tab" data-theory-tab="thermohydraulics">Теплогидравлика</button>
-        <button class="theory-tab" data-theory-tab="safety">Аварии и защиты</button>
-        <button id="tabTheorySources" class="theory-tab" data-theory-tab="sources">Источники</button>
-      </div>
-    </div>
-
-    <!-- Контейнер вывода формул с пояснениями -->
-    <div class="theory-drawer-body" id="theoryDrawerContent"></div>
-  </aside>
-  <div id="theoryBackdrop" class="theory-backdrop" title="Закрыть справочник"></div>
 
   <script src="main.js"></script>
   <script src="controls_panel.js"></script>
   <script src="containment_view.js"></script>
   <script src="stories_view.js"></script>
   <script src="intro_rooms.js"></script>
+  <script src="universities_view.js"></script>
   <script src="hub_view.js"></script>
   <script src="reactor_passport.js"></script>
 </body>

@@ -11,56 +11,6 @@
 (function () {
   'use strict';
 
-  const FISSION_SCHEME_SRC = 'img/fission_scheme.svg';
-
-  const FISSION_NOTES = [
-    {
-      step: '01',
-      title: 'Что попадает в ядро',
-      text: 'Тепловой нейтрон свободно проникает в ядро урана-235 (²³⁵U) и переводит его в возбуждённое состояние.'
-    },
-    {
-      step: '02',
-      title: 'Почему оно делится',
-      text: 'Избыток энергии деформирует ядро (капельная модель): оно вытягивается, и кулоновское отталкивание разрывает перешеек на два осколка.'
-    },
-    {
-      step: '03',
-      title: 'Откуда берётся тепло и ток',
-      text: 'Основная часть энергии (~200 МэВ на акт) уносится осколками, нагревает воду 1-го контура (298,6 → 329,7 °C), рождает пар 7,0 МПа в ПГ и вращает турбину К-1200.'
-    }
-  ];
-
-  const REACTOR_CLASSES = [
-    {
-      badge: 'Активен: В-491',
-      active: true,
-      icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-30 12 12)"/></svg>',
-      title: 'Тепловые реакторы',
-      families: 'ВВЭР, PWR, BWR, РБМК, CANDU',
-      coolant: 'Замедлитель и теплоноситель: вода (или графит / D₂O)',
-      diff: 'Нейтроны замедляются до тепловых энергий, где вероятность деления урана-235 максимальна. Основной класс установок мировой энергетики.'
-    },
-    {
-      badge: 'В разработке: БН',
-      active: false,
-      icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L6 13h5l-1 8 7-10h-5l1-8z"/></svg>',
-      title: 'Быстрые реакторы',
-      families: 'БН-600, БН-800, БН-1200',
-      coolant: 'Без замедлителя; теплоноситель: жидкий натрий (Na)',
-      diff: 'Цепная реакция идёт на быстрых нейтронах при низком давлении в первом контуре. Позволяют вовлекать уран-238 и замыкать топливный цикл.'
-    },
-    {
-      badge: 'В разработке: КТМ',
-      active: false,
-      icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9.5" ry="6"/><ellipse cx="12" cy="12" rx="4.2" ry="2.2"/><path d="M12 6v2M12 16v2M2.5 12h3M18.5 12h3"/></svg>',
-      title: 'Термоядерные установки',
-      families: 'Токамаки и стеллараторы',
-      coolant: 'Реакция синтеза D–T в магнитной ловушке',
-      diff: 'Энергия выделяется при слиянии лёгких ядер в горячей плазме, а не при делении тяжёлых. Магнитное поле удерживает плазму от контакта со стенками.'
-    }
-  ];
-
   const DIRECTIONS = [
     {
       id: 'fission',
@@ -76,9 +26,9 @@
     },
     {
       id: 'accelerator',
-      title: 'Ускорительная физика и мегасайенс',
+      title: 'Ускорители частиц',
       img: 'img/pillar_accelerator.jpg',
-      alt: 'Ускорительная физика и мегасайенс — детектор на коллайдере частиц'
+      alt: 'Ускорители частиц — детектор на коллайдере'
     },
     {
       id: 'medicine',
@@ -88,73 +38,6 @@
     }
   ];
 
-  const SUBPAGES = {
-    basics: {
-      kicker: 'Основы атомной энергетики',
-      title: 'Как работает АЭС',
-      lead: 'Как работает современная АЭС без формул и узкого жаргона: от деления ядра урана-235 и работы двух водных контуров до многоуровневой защиты энергоблока ВВЭР-1200.',
-      withFissionScheme: true,
-      cards: [
-        {
-          title: 'АЭС — это большая паровая станция',
-          text: 'Внутри реактора не сжигают газ или уголь — тепло выделяется при делении ядер урана-235. Вода первого контура (под давлением 16,2 МПа, чтобы не закипеть) переносит тепло в парогенератор, где рождается чистый пар для турбины.'
-        },
-        {
-          title: 'Почему реактор не может взорваться как бомба',
-          text: 'В энергетическом реакторе используется слабообогащённое топливо (до ~5% урана-235 вместо >90% оружейного). При перегреве включаются природные отрицательные обратные связи (Доплер-эффект и падение плотности замедлителя), замедляющие реакцию, а стержни СУЗ падают в зону за 1,2–4 с.'
-        },
-        {
-          title: 'Четыре барьера и пассивная защита В-491',
-          text: 'Продукты деления удерживают топливная матрица, герметичная циркониевая оболочка твэлов, прочный стальной корпус реактора и двойная железобетонная гермооболочка. Даже при полном обесточивании пассивные системы (ГЕ-1, СПОТ, УЛР) отводят тепло без участия человека и электричества.'
-        }
-      ],
-      simAction: { label: 'Открыть разрез систем В-491 →', view: 'systems' }
-    },
-    fission: {
-      kicker: 'Направление 01 · Ядерная энергетика',
-      title: 'Ядерная энергетика и типы реакторов',
-      lead: 'Раздел о физике деления в реакторах, классификации энергетических и исследовательских установок, управлении энергоблоком и барьерах безопасности АЭС.',
-      withReactorClasses: true,
-      cards: [
-        { title: 'Нейтронный расчёт активной зоны', text: '6-групповая кинетика нейтронов, выгорание топлива и картограмма 163 кассет ТВС-2М в ВВЭР-1200.' },
-        { title: 'Управление энергоблоком', text: 'Посты ВИУР и ВИУТ БЩУ: рабочая группа №12 ОР СУЗ, борное регулирование, турбина К-1200 и защиты АЗ-1.' },
-        { title: 'Теплогидравлика и барьеры безопасности', text: '4 петли циркуляции, парогенераторы ПГВ-1000МКП, двойная гермооболочка, САОЗ, СПОТ и ловушка расплава.' }
-      ],
-      simAction: { label: 'Перейти в симулятор В-491 →', view: 'systems' },
-      secondaryAction: { label: 'Паспорт реактора В-491', view: 'reactor' }
-    },
-    fusion: {
-      kicker: 'Направление 02 · Термоядерный синтез',
-      title: 'Термоядерный синтез',
-      lead: 'Управляемый термоядерный синтез лёгких ядер, магнитное удержание плазмы и будущий модуль материаловедческого токамака КТМ.',
-      cards: [
-        { title: 'Удержание D–T плазмы', text: 'Нагрев дейтерий-тритиевой плазмы, баланс мощности и критерий удержания.' },
-        { title: 'Токамаки и стеллараторы', text: 'Тороидальные магнитные ловушки и сверхпроводящие катушки магнитного поля.' },
-        { title: 'Первая стенка и дивертор', text: 'Тепловые нагрузки на элементы камеры и испытания материалов на установке КТМ.' }
-      ]
-    },
-    accelerator: {
-      kicker: 'Направление 03 · Ускорительная физика',
-      title: 'Ускорительная физика и мегасайенс',
-      lead: 'Установки класса мегасайенс для ускорения заряженных частиц, источников синхротронного излучения и радиационного материаловедения.',
-      cards: [
-        { title: 'Динамика пучков частиц', text: 'Ускорение в высокочастотных резонаторах и фокусировка магнитными полями.' },
-        { title: 'Синхротроны и коллайдеры', text: 'Получение синхротронного излучения и эксперименты на встречных пучках.' },
-        { title: 'Радиационное материаловедение', text: 'Испытания конструкционных сталей и сплавов под действием интенсивного облучения.' }
-      ]
-    },
-    medicine: {
-      kicker: 'Направление 04 · Ядерная медицина',
-      title: 'Ядерная медицина и изотопы',
-      lead: 'Наработка медицинских радионуклидов, лучевая диагностика, протонная терапия и радиационная стерилизация.',
-      cards: [
-        { title: 'Наработка радионуклидов', text: 'Цепочки активации и распада изотопов в потоке нейтронов реакторов и на циклотронах.' },
-        { title: 'Протонная терапия и ПЭТ', text: 'Точечная доставка дозы в области пика Брэгга и позитронно-эмиссионная диагностика.' },
-        { title: 'Радиационная стерилизация', text: 'Использование источников ионизирующего излучения для обработки медицинских изделий.' }
-      ]
-    }
-  };
-
   function esc(s) {
     return String(s)
       .replace(/&/g, '&amp;')
@@ -162,66 +45,6 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
-  }
-
-  function renderFissionBlock(includeBasicsBtn) {
-    const notesHtml = FISSION_NOTES.map(n => `
-      <div class="hub-fission-note">
-        <span class="hub-fission-step">${esc(n.step)}</span>
-        <div class="hub-fission-note-body">
-          <h3 class="hub-card-title">${esc(n.title)}</h3>
-          <p class="hub-text">${esc(n.text)}</p>
-        </div>
-      </div>`).join('');
-
-    const hasScheme = Boolean(FISSION_SCHEME_SRC && FISSION_SCHEME_SRC.trim());
-    const altScheme = FISSION_SCHEME_SRC.endsWith('.svg')
-      ? FISSION_SCHEME_SRC.replace(/\.svg$/i, '.png')
-      : 'img/fission_scheme.png';
-    const imgHtml = hasScheme
-      ? `<img class="hub-scheme-img" src="${esc(FISSION_SCHEME_SRC.trim())}" data-alt-src="${esc(altScheme)}" width="760" height="400" alt="Схема деления ядра урана-235 и преобразования тепла в электроэнергию на энергоблоке ВВЭР-1200" decoding="async">`
-      : '';
-
-    const actionsHtml = includeBasicsBtn
-      ? `<div class="hub-fission-actions"><button type="button" class="hub-btn hub-btn-secondary" data-hub-subpage="basics">Как работает АЭС →</button></div>`
-      : '';
-
-    return `
-      <article class="hub-card hub-fission-card">
-        <div class="hub-fission-grid">
-          <figure class="hub-scheme-figure">
-            <div class="hub-scheme-box${hasScheme ? '' : ' is-fallback'}" data-scheme-box>
-              ${imgHtml}
-              <div class="hub-scheme-fallback"${hasScheme ? ' aria-hidden="true"' : ''}>
-                <div class="hub-scheme-fallback-badge">Слот под схему</div>
-                <div class="hub-scheme-fallback-title">Схема деления ядра ²³⁵U</div>
-                <p class="hub-scheme-fallback-note">Файл <code>img/fission_scheme.svg</code> (или <code>.png</code>) временно недоступен.</p>
-              </div>
-            </div>
-            <figcaption class="hub-scheme-caption">Пример одного из каналов деления ядра ²³⁵U и преобразование тепла в электроэнергию на ВВЭР-1200 (В-491).</figcaption>
-          </figure>
-          <div class="hub-fission-side">
-            <div class="hub-fission-notes">${notesHtml}</div>
-            ${actionsHtml}
-          </div>
-        </div>
-      </article>`;
-  }
-
-  function renderReactorClasses() {
-    return REACTOR_CLASSES.map(c => `
-      <article class="hub-card hub-class-card${c.active ? ' is-active' : ''}">
-        <div class="hub-card-head">
-          <div class="hub-card-title-row">
-            <span class="hub-card-icon" aria-hidden="true">${c.icon}</span>
-            <h3 class="hub-card-title">${esc(c.title)}</h3>
-          </div>
-          <span class="hub-class-badge${c.active ? ' is-active' : ''}">${esc(c.badge)}</span>
-        </div>
-        <div class="hub-class-families"><b>Семейства:</b> ${esc(c.families)}</div>
-        <div class="hub-class-coolant">${esc(c.coolant)}</div>
-        <p class="hub-text">${esc(c.diff)}</p>
-      </article>`).join('');
   }
 
   function renderHeroAtomSvg() {
@@ -341,6 +164,10 @@
               <p class="hub-hero-lead">
                 От понятных основ мирного атома до живых цифровых двойников ядерных установок.
               </p>
+              <div class="hub-hero-actions">
+                <button type="button" class="hub-btn hub-btn-hero-primary" data-hub-subpage="learn">Открыть обучение →</button>
+                <button type="button" class="hub-btn hub-btn-hero-ghost" data-hub-scroll="hub-free-zone">Свободный обзор ↓</button>
+              </div>
             </div>
             <div class="hub-hero-emblem">
               ${renderHeroAtomSvg()}
@@ -348,10 +175,22 @@
           </div>
         </section>
 
-        <!-- КОРИДОР РАЗДЕЛОВ -->
+        <!-- ЗОНА А · ДВЕ ДВЕРИ УЧЕБНЫХ ТРЕКОВ -->
+        <div class="hub-corridor hub-corridor--tracks">
+          ${window.REACTOR_LEARNING ? window.REACTOR_LEARNING.renderPlanSection() : ''}
+        </div>
+
+        <!-- ТОНКИЙ ПОЛНОШИРИННЫЙ РАЗДЕЛИТЕЛЬ -->
+        <div class="hub-free-divider" id="hub-free-zone" role="separator" aria-label="Свободный обзор">
+          <span class="hub-free-divider-line hub-free-divider-line--left" aria-hidden="true"></span>
+          <span class="hub-free-divider-label">Свободный обзор</span>
+          <span class="hub-free-divider-line hub-free-divider-line--right" aria-hidden="true"></span>
+        </div>
+
+        <!-- ЗОНА Б · КОРИДОР РАЗДЕЛОВ -->
         <div class="hub-corridor" id="hub-corridor">
 
-          <!-- 01 · С ЧЕГО НАЧАТЬ -->
+          <!-- ЗОНА Б · 01 · С ЧЕГО НАЧАТЬ -->
           <section class="hub-hall" id="hub-intro" aria-labelledby="hallIntroTitle">
             <div class="hub-hall-head">
               <span class="hub-hall-kicker">01 · Основы</span>
@@ -525,59 +364,16 @@
   }
 
   function renderSubpageHtml(pageKey) {
+    if (window.REACTOR_LEARNING && window.REACTOR_LEARNING.has(pageKey)) {
+      return window.REACTOR_LEARNING.render(pageKey);
+    }
     if (window.REACTOR_STORIES && window.REACTOR_STORIES.has(pageKey)) {
       return window.REACTOR_STORIES.render(pageKey);
     }
     if (window.REACTOR_UNIVERSITIES && window.REACTOR_UNIVERSITIES.has(pageKey)) {
       return window.REACTOR_UNIVERSITIES.render(pageKey);
     }
-    const page = SUBPAGES[pageKey];
-    if (!page) return renderOverviewHtml();
-    const cards = Array.isArray(page.cards) ? page.cards : [];
-    const gridClass = cards.length === 4 ? 'hub-grid-2' : 'hub-grid-3';
-    const cardsHtml = cards.map(c => `
-      <article class="hub-card hub-subpage-card">
-        <h2 class="hub-card-title">${esc(c.title)}</h2>
-        <p class="hub-text">${esc(c.text)}</p>
-      </article>`).join('');
-    const cardsBlockHtml = cards.length ? `<div class="hub-grid ${gridClass}">${cardsHtml}</div>` : '';
-
-    const fissionHtml = page.withFissionScheme
-      ? `<section class="hub-section" id="hub-fission-page"><h2 class="hub-section-title">Как работает деление ядра и рождается энергия</h2>${renderFissionBlock(false)}</section>`
-      : '';
-
-    const reactorClassesHtml = page.withReactorClasses
-      ? `<section class="hub-section" id="hub-reactor-classes"><h2 class="hub-section-title">Какие бывают реакторы</h2><div class="hub-grid hub-grid-3">${renderReactorClasses()}</div></section>`
-      : '';
-
-    const simBtn = page.simAction
-      ? `<button type="button" class="hub-btn hub-btn-primary" data-hub-launch="${esc(page.simAction.view)}">${esc(page.simAction.label)}</button>`
-      : '';
-
-    let secBtn = '';
-    if (page.secondaryAction) {
-      if (page.secondaryAction.view) {
-        secBtn = `<button type="button" class="hub-btn hub-btn-secondary" data-hub-launch="${esc(page.secondaryAction.view)}">${esc(page.secondaryAction.label)}</button>`;
-      } else if (page.secondaryAction.subpage) {
-        secBtn = `<button type="button" class="hub-btn hub-btn-secondary" data-hub-subpage="${esc(page.secondaryAction.subpage)}">${esc(page.secondaryAction.label)}</button>`;
-      }
-    }
-
-    return `
-      <div class="hub-inner">
-        <div class="hub-subpage-bar">
-          <button type="button" class="hub-btn hub-btn-ghost" data-hub-back>← На главную</button>
-          <div class="hub-subpage-actions">${secBtn}${simBtn}</div>
-        </div>
-        <header class="hub-sub-hero">
-          <div class="hub-tag">${esc(page.kicker)}</div>
-          <h1 class="hub-title" tabindex="-1">${esc(page.title)}</h1>
-          <p class="hub-subtitle">${esc(page.lead)}</p>
-        </header>
-        ${fissionHtml}
-        ${cardsBlockHtml}
-        ${reactorClassesHtml}
-      </div>`;
+    return renderOverviewHtml();
   }
 
   function renderNotFoundHtml(badHash) {
@@ -609,13 +405,18 @@
     '#hub/why-nuclear': 'Почему атом развивается сейчас',
     '#hub/fission': 'Ядерная энергетика',
     '#hub/fusion': 'Термоядерный синтез',
-    '#hub/accelerator': 'Ускорительная физика',
+    '#hub/accelerator': 'Ускорители частиц',
     '#hub/medicine': 'Ядерная медицина',
     '#hub/history': 'История атома',
     '#hub/peaceful-atom': 'История мирного атома',
     '#hub/site-history': 'Об авторе — ReactorLab',
     '#hub/about': 'Об авторе — ReactorLab',
     '#hub/universities': 'Профильные вузы',
+    '#hub/learn': 'Учебные программы ReactorLab',
+    '#hub/learn/starter': 'Обучение — трек «С нуля и для школьников»',
+    '#hub/learn/student': 'Обучение — трек «Студент: ВВЭР-1200»',
+    '#hub/trainer-chain': 'Тренажёр: цепная реакция и два контура',
+    '#hub/trainer-kks': 'Практикум В-491: ситуации и коды KKS',
     '#systems': 'Симулятор — Системы',
     '#controls': 'Симулятор — Управление',
     '#core': 'Симулятор — Активная зона',
@@ -1112,34 +913,28 @@
 
   function bindFallbacks(root) {
     const markBroken = img => {
-      if (img.classList.contains('hub-scheme-img')) {
-        const altSrc = img.dataset.altSrc;
-        if (altSrc && !img.dataset.triedAlt) {
-          img.dataset.triedAlt = '1';
-          img.src = altSrc;
-          return;
-        }
-        const schemeBox = img.closest('[data-scheme-box]');
-        if (schemeBox) schemeBox.classList.add('is-fallback');
-        return;
-      }
       img.style.display = 'none';
     };
 
-    root.querySelectorAll('.hub-scheme-img, .hub-door-bg, .hub-knowledge-bg').forEach(img => {
+    root.querySelectorAll('.hub-door-bg, .hub-knowledge-bg').forEach(img => {
       if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) markBroken(img);
     });
     return markBroken;
   }
 
   function hasHubSubpage(key) {
+    if (window.REACTOR_LEARNING && window.REACTOR_LEARNING.has(key)) return true;
     if (window.REACTOR_STORIES && window.REACTOR_STORIES.has(key)) return true;
     if (window.REACTOR_UNIVERSITIES && window.REACTOR_UNIVERSITIES.has(key)) return true;
-    return Boolean(key && Object.prototype.hasOwnProperty.call(SUBPAGES, key));
+    return false;
   }
 
   function syncHubTopNav() {
     const curHash = (window.location.hash || '#hub').trim().toLowerCase();
+    const activeLearnTrack = window.REACTOR_LEARNING && typeof window.REACTOR_LEARNING.getTrack === 'function'
+      ? window.REACTOR_LEARNING.getTrack()
+      : 'starter';
+    const navHash = curHash === '#hub/learn' ? `#hub/learn/${activeLearnTrack}` : curHash;
     const isTheoryHash = curHash === '#theory' || curHash.startsWith('#theory/');
 
     const nav = document.getElementById('hubTopNav');
@@ -1149,7 +944,7 @@
         let hasCurrent = false;
         item.querySelectorAll('.hub-drop-link[href]').forEach(link => {
           const href = (link.getAttribute('href') || '').trim().toLowerCase();
-          const isCurrent = href && href === curHash;
+          const isCurrent = href && href === navHash;
           if (isCurrent) {
             link.setAttribute('aria-current', 'page');
             hasCurrent = true;
@@ -1157,7 +952,7 @@
             link.removeAttribute('aria-current');
           }
         });
-        item.querySelectorAll('.hub-drop-link[data-hub-theory]').forEach(btn => {
+        item.querySelectorAll('.hub-drop-link[data-hub-theory], .hub-top-trigger[data-hub-theory]').forEach(btn => {
           if (isTheoryHash) {
             btn.setAttribute('aria-current', 'page');
             hasCurrent = true;
@@ -1173,7 +968,7 @@
     if (mobileDrawer) {
       mobileDrawer.querySelectorAll('.mobile-nav-link[href]').forEach(link => {
         const href = (link.getAttribute('href') || '').trim().toLowerCase();
-        const isCurrent = href && href === curHash;
+        const isCurrent = href && href === navHash;
         if (isCurrent) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       });
@@ -1285,6 +1080,14 @@
       });
 
       nav.addEventListener('click', e => {
+        const directTheoryBtn = e.target.closest('.hub-top-trigger[data-hub-theory]');
+        if (directTheoryBtn) {
+          if (typeof window.openTheoryDrawer === 'function') {
+            window.openTheoryDrawer(true, directTheoryBtn.dataset.hubTheory || undefined);
+          }
+          if (window.sound && typeof window.sound.click === 'function') window.sound.click(640);
+          return;
+        }
         const linkEl = e.target.closest('.hub-drop-link');
         if (!linkEl) return;
         const parentPopover = linkEl.closest('.hub-top-dropdown[popover]');
@@ -1312,6 +1115,14 @@
     let lastTriggerSelector = null;
 
     function unmountExternalViews() {
+      if (window.REACTOR_LEARNING) {
+        if (typeof window.REACTOR_LEARNING.unmountPlanSection === 'function') {
+          window.REACTOR_LEARNING.unmountPlanSection();
+        }
+        if (typeof window.REACTOR_LEARNING.unmount === 'function') {
+          window.REACTOR_LEARNING.unmount();
+        }
+      }
       if (window.REACTOR_STORIES && typeof window.REACTOR_STORIES.unmount === 'function') {
         window.REACTOR_STORIES.unmount();
       }
@@ -1331,6 +1142,9 @@
         root.innerHTML = renderOverviewHtml();
         root.scrollTop = 0;
         bindFallbacks(root);
+        if (window.REACTOR_LEARNING && typeof window.REACTOR_LEARNING.mountPlanSection === 'function') {
+          window.REACTOR_LEARNING.mountPlanSection(root);
+        }
       }
       if (shouldUpdateHash && typeof window.updateUrlHash === 'function') {
         window.updateUrlHash('#hub', { push: options.push !== false });
@@ -1358,6 +1172,9 @@
         root.innerHTML = renderSubpageHtml(pageKey);
         root.scrollTop = 0;
         bindFallbacks(root);
+        if (window.REACTOR_LEARNING && window.REACTOR_LEARNING.has(pageKey)) {
+          window.REACTOR_LEARNING.mount(root, pageKey);
+        }
         if (window.REACTOR_STORIES && window.REACTOR_STORIES.has(pageKey)) {
           window.REACTOR_STORIES.mount(root, root);
         }
@@ -1407,7 +1224,6 @@
     const markBroken = bindFallbacks(root);
     root.addEventListener('error', e => {
       if (e.target && e.target.classList && (
-        e.target.classList.contains('hub-scheme-img') ||
         e.target.classList.contains('hub-door-bg') ||
         e.target.classList.contains('hub-knowledge-bg')
       )) {
@@ -1453,8 +1269,15 @@
       const launchBtn = e.target.closest('[data-hub-launch]');
       if (launchBtn) {
         const target = launchBtn.dataset.hubLaunch;
+        const scenarioKey = launchBtn.dataset.hubScenario;
         if (typeof window.activateViewMode === 'function') {
           window.activateViewMode(target, { updateHash: true, push: true });
+          if (scenarioKey) {
+            const scenarioSelect = document.getElementById('scenarioSelect');
+            if (scenarioSelect) scenarioSelect.value = scenarioKey;
+            if (typeof window.applyScenario === 'function') window.applyScenario(scenarioKey);
+            if (typeof window.showScenarioBrief === 'function') window.showScenarioBrief(scenarioKey);
+          }
           if (window.sound && typeof window.sound.click === 'function') window.sound.click(620);
         }
       }

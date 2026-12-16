@@ -8,7 +8,7 @@
   const DIR_META = {
     fission: { label: 'Ядерная энергетика', short: 'АЭС и реакторы' },
     fusion: { label: 'Термоядерный синтез', short: 'Синтез и плазма' },
-    accelerator: { label: 'Ускорители и мегасайенс', short: 'Ускорители' },
+    accelerator: { label: 'Ускорители частиц', short: 'Ускорители' },
     medicine: { label: 'Ядерная медицина', short: 'Ядерная медицина' }
   };
 
@@ -206,7 +206,7 @@
       dept: 'Dept. of Nuclear Engineering',
       dirs: ['fission', 'accelerator', 'medicine'],
       langs: 'EN',
-      desc: 'Реакторы поколения IV, ядерная химия, ускорительная физика и вопросы ядерного нераспространения.',
+      desc: 'Реакторы поколения IV, ядерная химия, ускорители частиц и вопросы ядерного нераспространения.',
       facility: 'Национальная лаборатория им. Лоуренса в Беркли (LBNL), источники синхротронного излучения ALS',
       url: 'https://nuc.berkeley.edu/',
       keywords: 'berkeley uc lbnl als генерация 4 радиохимия',
@@ -480,7 +480,7 @@
       { id: 'all', label: 'Все направления' },
       { id: 'fission', label: 'Ядерная энергетика' },
       { id: 'fusion', label: 'Термоядерный синтез' },
-      { id: 'accelerator', label: 'Ускорители и мегасайенс' },
+      { id: 'accelerator', label: 'Ускорители частиц' },
       { id: 'medicine', label: 'Ядерная медицина' }
     ].map((btn, idx) => `
       <button type="button" class="uni-filter-btn" data-filter-dir="${esc(btn.id)}" aria-pressed="${idx === 0 ? 'true' : 'false'}">${esc(btn.label)}</button>`).join('');

@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="hub_view.css">
     <link rel="stylesheet" href="stories_view.css">
     <link rel="stylesheet" href="universities_view.css">
+    <link rel="stylesheet" href="learning_view.css">
 </head>
 
 <body>
@@ -49,14 +50,23 @@
         <nav class="hub-top-nav" id="hubTopNav" aria-label="Навигация по платформе">
           <ul class="hub-top-list">
             <li class="hub-top-item">
+              <button type="button" class="hub-top-trigger" aria-expanded="false" aria-controls="hubMenuBasics" popovertarget="hubMenuBasics">
+                Основы <span class="hub-caret" aria-hidden="true">▾</span>
+              </button>
+              <ul id="hubMenuBasics" class="hub-top-dropdown" popover="auto">
+                <li><a class="hub-drop-link" href="#hub/basics">Как работает АЭС <span class="hub-drop-hint">три контура и барьеры защиты</span></a></li>
+                <li><a class="hub-drop-link" href="#hub/why-nuclear">Почему атом развивается сейчас <span class="hub-drop-hint">плотность энергии и стройки</span></a></li>
+              </ul>
+            </li>
+            <li class="hub-top-item">
               <button type="button" class="hub-top-trigger" aria-expanded="false" aria-controls="hubMenuDirections" popovertarget="hubMenuDirections">
                 Направления <span class="hub-caret" aria-hidden="true">▾</span>
               </button>
               <ul id="hubMenuDirections" class="hub-top-dropdown" popover="auto">
-                <li><a class="hub-drop-link" href="#hub/fission">Ядерная энергетика <span class="hub-drop-hint">и типы реакторов</span></a></li>
+                <li><a class="hub-drop-link" href="#hub/fission">Ядерная энергетика</a></li>
                 <li><a class="hub-drop-link" href="#hub/fusion">Термоядерный синтез</a></li>
-                <li><a class="hub-drop-link" href="#hub/accelerator">Ускорительная физика и мегасайенс</a></li>
-                <li><a class="hub-drop-link" href="#hub/medicine">Ядерная медицина и изотопы</a></li>
+                <li><a class="hub-drop-link" href="#hub/accelerator">Ускорители частиц</a></li>
+                <li><a class="hub-drop-link" href="#hub/medicine">Ядерная медицина</a></li>
               </ul>
             </li>
             <li class="hub-top-item">
@@ -73,10 +83,12 @@
                 Обучение <span class="hub-caret" aria-hidden="true">▾</span>
               </button>
               <ul id="hubMenuLearn" class="hub-top-dropdown" popover="auto">
-                <li><a class="hub-drop-link" href="#hub/basics">Как работает АЭС</a></li>
-                <li><a class="hub-drop-link" href="#hub/why-nuclear">Почему атом развивается сейчас</a></li>
-                <li><a class="hub-drop-link" href="#hub/universities">Профильные вузы</a></li>
-                <li><button type="button" class="hub-drop-link" data-hub-theory="sources">Теория и источники</button></li>
+                <li><a class="hub-drop-link" href="#hub/learn/starter">Трек «С нуля» <span class="hub-drop-hint">квесты и живой стенд</span></a></li>
+                <li><a class="hub-drop-link" href="#hub/learn/student">Трек «Студент: ВВЭР-1200» <span class="hub-drop-hint">6 ступеней CLP4NET и KKS</span></a></li>
+                <li><a class="hub-drop-link" href="#hub/trainer-chain">Тренажёр: цепная реакция <span class="hub-drop-hint">свободный стенд k_эфф и 2К</span></a></li>
+                <li><a class="hub-drop-link" href="#hub/trainer-kks">Практикум В-491 <span class="hub-drop-hint">кейсы и коды KKS</span></a></li>
+                <li class="hub-drop-sep" role="separator" aria-hidden="true"></li>
+                <li><a class="hub-drop-link" href="#hub/universities">Профильные вузы <span class="hub-drop-hint">Казахстан и мировой топ-20</span></a></li>
               </ul>
             </li>
             <li class="hub-top-item">
@@ -89,6 +101,11 @@
                 <li><span class="hub-drop-soon">БН-800 / БН-1200 · в разработке</span></li>
                 <li><span class="hub-drop-soon">Токамак КТМ · в разработке</span></li>
               </ul>
+            </li>
+            <li class="hub-top-item">
+              <button type="button" class="hub-top-trigger" data-hub-theory="sources">
+                Источники
+              </button>
             </li>
           </ul>
         </nav>
@@ -231,11 +248,16 @@
       </div>
       <div class="mobile-nav-body">
         <div class="mobile-nav-group">
+          <div class="mobile-nav-group-title">Основы</div>
+          <a class="mobile-nav-link" href="#hub/basics">Как работает АЭС</a>
+          <a class="mobile-nav-link" href="#hub/why-nuclear">Почему атом развивается сейчас</a>
+        </div>
+        <div class="mobile-nav-group">
           <div class="mobile-nav-group-title">Направления</div>
-          <a class="mobile-nav-link" href="#hub/fission">Ядерная энергетика <small>и типы реакторов</small></a>
+          <a class="mobile-nav-link" href="#hub/fission">Ядерная энергетика</a>
           <a class="mobile-nav-link" href="#hub/fusion">Термоядерный синтез</a>
-          <a class="mobile-nav-link" href="#hub/accelerator">Ускорительная физика и мегасайенс</a>
-          <a class="mobile-nav-link" href="#hub/medicine">Ядерная медицина и изотопы</a>
+          <a class="mobile-nav-link" href="#hub/accelerator">Ускорители частиц</a>
+          <a class="mobile-nav-link" href="#hub/medicine">Ядерная медицина</a>
         </div>
         <div class="mobile-nav-group">
           <div class="mobile-nav-group-title">История</div>
@@ -244,10 +266,11 @@
         </div>
         <div class="mobile-nav-group">
           <div class="mobile-nav-group-title">Обучение</div>
-          <a class="mobile-nav-link" href="#hub/basics">Как работает АЭС</a>
-          <a class="mobile-nav-link" href="#hub/why-nuclear">Почему атом развивается сейчас</a>
+          <a class="mobile-nav-link" href="#hub/learn/starter">Трек «С нуля» <small>квесты и живой стенд</small></a>
+          <a class="mobile-nav-link" href="#hub/learn/student">Трек «Студент: ВВЭР-1200» <small>6 ступеней CLP4NET и KKS</small></a>
+          <a class="mobile-nav-link" href="#hub/trainer-chain">Тренажёр: цепная реакция <small>свободный стенд k_эфф и 2К</small></a>
+          <a class="mobile-nav-link" href="#hub/trainer-kks">Практикум В-491 <small>кейсы и коды KKS</small></a>
           <a class="mobile-nav-link" href="#hub/universities">Профильные вузы</a>
-          <button type="button" class="mobile-nav-link" data-hub-theory="sources">Теория и источники</button>
         </div>
         <div class="mobile-nav-group">
           <div class="mobile-nav-group-title">Установки</div>
@@ -258,6 +281,7 @@
         </div>
         <div class="mobile-nav-footer">
           <a class="mobile-nav-link" href="#hub">Главная страница</a>
+          <button type="button" class="mobile-nav-link" data-hub-theory="sources">Источники и теория</button>
           <button type="button" class="mobile-nav-link" data-hub-subpage="about">О проекте ReactorLab</button>
           <button type="button" class="mobile-nav-link mobile-nav-feedback" data-hub-feedback>Нашли ошибку? Сообщить автору</button>
         </div>
@@ -506,8 +530,14 @@
   <script src="controls_panel.js"></script>
   <script src="containment_view.js"></script>
   <script src="stories_view.js"></script>
+  <script src="intro_basics.js"></script>
   <script src="intro_rooms.js"></script>
+  <script src="directions_rooms.js"></script>
+  <script src="direction_fusion.js"></script>
+  <script src="direction_accelerator.js"></script>
+  <script src="direction_medicine.js"></script>
   <script src="universities_view.js"></script>
+  <script src="learning_view.js"></script>
   <script src="hub_view.js"></script>
   <script src="reactor_passport.js"></script>
 </body>

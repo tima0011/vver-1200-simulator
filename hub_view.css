@@ -105,6 +105,47 @@
   text-wrap: pretty;
 }
 
+.hub-hero-actions {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* --- Тонкий полноширинный разделитель между треками и свободным обзором --- */
+.hub-free-divider {
+  scroll-margin-top: 16px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 0 22px;
+}
+
+.hub-free-divider-line {
+  flex: 1 1 0;
+  height: 1px;
+}
+
+.hub-free-divider-line--left {
+  background: linear-gradient(90deg, rgba(95, 127, 152, 0.14) 0%, rgba(46, 79, 107, 0.56) 100%);
+}
+
+.hub-free-divider-line--right {
+  background: linear-gradient(90deg, rgba(46, 79, 107, 0.56) 0%, rgba(95, 127, 152, 0.14) 100%);
+}
+
+.hub-free-divider-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted, #425466);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 /* --- Коридор залов --- */
 .hub-corridor {
   width: 100%;
@@ -116,6 +157,15 @@
   display: flex;
   flex-direction: column;
   gap: 52px;
+}
+
+.hub-corridor--tracks {
+  padding: 6px 28px 18px;
+  gap: 0;
+}
+
+.hub-free-divider + .hub-corridor {
+  padding-top: 8px;
 }
 
 .hub-hall {
@@ -184,8 +234,7 @@
   position: relative;
 }
 
-.hub-nav-card:hover,
-.hub-class-card:hover {
+.hub-nav-card:hover {
   transform: translateY(-2px);
   border-color: var(--accent-primary, #1D547E);
   box-shadow: 0 10px 24px rgba(8, 19, 31, 0.14);
@@ -368,6 +417,7 @@
 .hub-door-flagship {
   min-height: 360px;
   border: 2px solid var(--accent-primary, #1D547E);
+  cursor: pointer;
 }
 
 .hub-door-flagship:hover {
@@ -417,7 +467,6 @@
 }
 
 .hub-door-top {
-  position: relative;
   z-index: 2;
   padding: 14px 16px;
   display: flex;
@@ -455,7 +504,6 @@
 }
 
 .hub-flagship-body {
-  position: relative;
   z-index: 2;
   padding: 20px 22px;
   display: flex;
@@ -492,6 +540,22 @@
   margin-top: 6px;
 }
 
+.hub-door-flagship .hub-btn-hero-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.hub-door-flagship .hub-btn-hero-ghost {
+  position: relative;
+  z-index: 3;
+}
+
+.hub-door-flagship:hover:not(:has(.hub-btn-hero-ghost:hover)) .hub-btn-hero-primary {
+  background: #E8EFF3;
+  border-color: #E8EFF3;
+}
+
 .hub-side-body {
   position: relative;
   z-index: 2;
@@ -523,6 +587,7 @@
 .hub-door-portrait {
   height: 292px;
   justify-content: flex-end;
+  cursor: pointer;
 }
 
 .hub-door-portrait:hover {
@@ -532,7 +597,6 @@
 }
 
 .hub-door-content {
-  position: relative;
   z-index: 2;
   padding: 18px 20px;
   display: flex;
@@ -598,6 +662,7 @@
   flex-direction: column;
   justify-content: flex-end;
   min-width: 0;
+  cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
@@ -635,7 +700,6 @@
 }
 
 .hub-knowledge-body {
-  position: relative;
   z-index: 2;
   padding: 20px 24px;
   display: flex;
@@ -846,133 +910,6 @@
   gap: 6px;
 }
 
-/* --- Схема деления (внутри #hub/basics) --- */
-.hub-fission-card {
-  padding: 14px 16px;
-}
-
-.hub-fission-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  gap: 14px;
-  align-items: stretch;
-}
-
-.hub-scheme-figure {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.hub-scheme-box {
-  position: relative;
-  min-height: 220px;
-  background: #F4F7FA;
-  border: 1px solid var(--border-subtle, #A9BDC9);
-  border-radius: 6px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px;
-}
-
-.hub-scheme-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 360px;
-  object-fit: contain;
-}
-
-.hub-scheme-caption {
-  font-size: 11px;
-  line-height: 1.4;
-  color: var(--text-muted, #425466);
-}
-
-.hub-scheme-fallback {
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 6px;
-  padding: 20px;
-}
-
-.hub-scheme-box.is-fallback { border-style: dashed; }
-.hub-scheme-box.is-fallback .hub-scheme-img { display: none; }
-.hub-scheme-box.is-fallback .hub-scheme-fallback { display: flex; }
-
-.hub-scheme-fallback-badge {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #16314A;
-  background: #E8EFF3;
-  border: 1px solid #A9BDC9;
-  border-radius: 4px;
-  padding: 2px 8px;
-}
-
-.hub-scheme-fallback-title {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--text-main, #08131F);
-}
-
-.hub-scheme-fallback-note {
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--text-muted, #425466);
-  max-width: 340px;
-}
-
-.hub-fission-side {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  min-width: 0;
-}
-
-.hub-fission-notes {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
-  justify-content: space-between;
-}
-
-.hub-fission-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  background: var(--bg-deep, #E8EFF3);
-  border: 1px solid var(--border-inner, #C6D5DF);
-  border-radius: 6px;
-  padding: 10px 12px;
-}
-
-.hub-fission-step {
-  flex-shrink: 0;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #FFFFFF;
-  background: var(--accent-primary, #1D547E);
-  border-radius: 4px;
-  padding: 2px 6px;
-  margin-top: 1px;
-}
-
-.hub-fission-note-body {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
 /* --- Классы реакторов (внутри #hub/fission) --- */
 .hub-card-head {
   display: flex;
@@ -999,43 +936,6 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-
-.hub-class-card.is-active {
-  border-color: var(--accent-primary, #1D547E);
-}
-
-.hub-class-badge {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--text-muted, #425466);
-  background: var(--bg-deep, #E8EFF3);
-  border: 1px solid var(--border-subtle, #A9BDC9);
-  border-radius: 4px;
-  padding: 2px 6px;
-  white-space: nowrap;
-}
-
-.hub-class-badge.is-active {
-  color: #FFFFFF;
-  background: var(--accent-primary, #1D547E);
-  border-color: var(--accent-primary, #1D547E);
-}
-
-.hub-class-families {
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--text-main, #08131F);
-  background: var(--bg-deep, #E8EFF3);
-  border: 1px solid var(--border-inner, #C6D5DF);
-  border-radius: 5px;
-  padding: 5px 8px;
-}
-
-.hub-class-coolant {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--accent-hover, #16314A);
 }
 
 /* --- Внутренний экран 404 --- */
@@ -1413,7 +1313,6 @@
 
 @media (max-width: 1260px) {
   .hub-hall-directions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hub-fission-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 1080px) {
@@ -1490,6 +1389,13 @@
   }
   .hub-knowledge-body {
     padding: 16px 18px;
+  }
+  .hub-corridor--tracks {
+    padding: 8px 14px 14px;
+  }
+  .hub-free-divider {
+    gap: 14px;
+    padding: 10px 0 18px;
   }
 }
 
@@ -1571,7 +1477,6 @@
 
 @media (hover: none) {
   .hub-nav-card:hover,
-  .hub-class-card:hover,
   .hub-door-flagship:hover,
   .hub-door-portrait:hover,
   .hub-knowledge-door:hover {
@@ -1593,7 +1498,6 @@
     transition: none;
   }
   .hub-nav-card:hover,
-  .hub-class-card:hover,
   .hub-door-flagship:hover,
   .hub-door-portrait:hover,
   .hub-knowledge-door:hover,

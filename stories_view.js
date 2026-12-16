@@ -366,7 +366,7 @@
             </div>
 
             <div class="story-prose-stack">
-              <p class="story-prose story-dropcap">В V веке до нашей эры древнегреческий философ Демокрит предположил, что любой кусок вещества нельзя дробить до бесконечности: рано или поздно останется предельная неделимая частица — <em>atomos</em>. Более двух тысячелетий эта мысль оставалась чистой натурфилософией, не подкреплённой ни весами, ни измерениями.</p>
+              <p class="story-prose">В V веке до нашей эры древнегреческий философ Демокрит предположил, что любой кусок вещества нельзя дробить до бесконечности: рано или поздно останется предельная неделимая частица — <em>atomos</em>. Более двух тысячелетий эта мысль оставалась чистой натурфилософией, не подкреплённой ни весами, ни измерениями.</p>
               <p class="story-prose">На твёрдую почву эксперимента атом встал в 1808 году, когда английский химик и метеоролог Джон Дальтон опубликовал трактат «Новая система химической философии». Дальтон перевёл атомизм на язык чисел: составил первую таблицу относительных атомных весов и показал, что химические элементы соединяются строго целыми порциями.</p>
               <p class="story-prose">Спустя шесть десятилетий Дмитрий Менделеев свёл разрозненные сведения о шестидесяти с лишним элементах в единый закон: 6 марта 1869 года Русскому химическому обществу была представлена Периодическая система. Менделеев оставил в ней пустые клетки для ещё не открытых галлия, скандия и германия и заранее вычислил их свойства — природа подтвердила прогноз с поразительной точностью.</p>
             </div>
@@ -651,12 +651,6 @@
         alt: 'Энергоблоки ВВЭР-1200 поколения III+ Ленинградской АЭС-2',
         caption: 'Энергоблоки ВВЭР-1200 (проект В-491) поколения III+ на Ленинградской АЭС-2 — итог семидесятилетней эволюции гражданской ядерной энергетики от первых 5 МВт в Обнинске.'
       },
-      stats: [
-        { val: '1954', label: 'Первая в мире АЭС в Обнинске (АМ-1, 5 МВт эл.)' },
-        { val: '1957', label: 'Вступление в силу Устава МАГАТЭ (29 июля 1957 г.)' },
-        { val: '419', label: 'Действующих энергоблоков в 31 стране (МАГАТЭ PRIS, 2026)' },
-        { val: '~381 ГВт', label: 'Установленная электрическая мощность АЭС в мире (2026)' }
-      ],
       chapters: [
         { id: 'pa-ch1', nav: '01 · Рождение мирного атома' },
         { id: 'pa-ch2', nav: '02 · Поколения и дерево ВВЭР' },
@@ -908,7 +902,7 @@
             </div>
 
             <div class="story-prose-stack">
-              <p class="story-prose story-dropcap">В первые послевоенные годы ядерные реакторы служили почти исключительно наработке оружейных материалов и держались под жёстким грифом секретности. Рубежный поворот к гражданской энергетике произошёл в середине 1950-х, когда физикам и конструкторам удалось состыковать управляемый ядерный котёл со штатной паровой турбиной электросети.</p>
+              <p class="story-prose">В первые послевоенные годы ядерные реакторы служили почти исключительно наработке оружейных материалов и держались под жёстким грифом секретности. Рубежный поворот к гражданской энергетике произошёл в середине 1950-х, когда физикам и конструкторам удалось состыковать управляемый ядерный котёл со штатной паровой турбиной электросети.</p>
               <p class="story-prose">26 июня 1954 года в Обнинске уран-графитовый реактор АМ-1 («Атом Мирный») выдал пар на турбогенератор и подключился к сети Мосэнерго, а в августе 1955 года Первая Женевская конференция ООН впервые открыла международный научный обмен. Следом к выработке энергии подключились промышленные газографитовые блоки в Великобритании, легководный PWR в США и атомный ледокольный флот в Арктике.</p>
             </div>
 
@@ -1283,30 +1277,25 @@
     const story = STORIES[key];
     if (!story) return '';
 
+    const heroCapHtml = story.heroVisual.caption
+      ? `<figcaption class="story-hero-caption">${esc(story.heroVisual.caption)}</figcaption>`
+      : '';
+
     const heroVisualHtml = `
       <figure class="story-hero-art">
         <div class="story-hero-visual story-hero-visual--photo">
           ${renderZoomImg({
             src: story.heroVisual.src,
             alt: story.heroVisual.alt,
-            zoomCaption: story.heroVisual.caption,
+            zoomCaption: story.heroVisual.zoomCaption || story.heroVisual.caption || '',
             imgClass: 'story-hero-img',
+            imgStyle: story.heroVisual.pos ? `object-position: ${story.heroVisual.pos};` : '',
             width: 640,
             height: 440
           })}
         </div>
-        <figcaption class="story-hero-caption">${esc(story.heroVisual.caption)}</figcaption>
+        ${heroCapHtml}
       </figure>`;
-
-    const statsHtml = Array.isArray(story.stats) && story.stats.length
-      ? `<div class="story-stats-row${story.stats.length === 3 ? ' story-stats-row--3' : ''}">
-          ${story.stats.map(s => `
-            <div class="story-stat-card">
-              <div class="story-stat-val">${esc(s.val)}</div>
-              <div class="story-stat-label">${esc(s.label)}</div>
-            </div>`).join('')}
-        </div>`
-      : '';
 
     const tocHtml = story.chapters.map((ch, idx) => `
       <button
@@ -1342,8 +1331,6 @@
           ${heroVisualHtml}
         </header>
 
-        ${statsHtml}
-
         <div class="story-mobile-sticky" aria-label="Навигация по главам">
           <div class="story-sticky-progress" aria-hidden="true">
             <div class="story-progress-fill" data-story-progress></div>
@@ -1360,7 +1347,7 @@
         </div>
 
         <div class="story-layout">
-          <aside class="story-rail" aria-label="Содержание хроники">
+          <aside class="story-rail" aria-label="Содержание раздела">
             <div class="story-toc-card">
               <div class="story-toc-head">
                 <span>Содержание</span>
@@ -1369,7 +1356,7 @@
               <div class="story-progress-track" aria-hidden="true">
                 <div class="story-progress-fill" data-story-progress></div>
               </div>
-              <nav class="story-toc-nav" aria-label="Главы хроники">
+              <nav class="story-toc-nav" aria-label="Главы раздела">
                 ${tocHtml}
               </nav>
             </div>

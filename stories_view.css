@@ -411,15 +411,6 @@
   text-wrap: pretty;
 }
 
-.story-dropcap::first-letter {
-  float: left;
-  font-size: 3.1rem;
-  font-weight: 700;
-  line-height: 0.92;
-  padding-right: 10px;
-  padding-top: 4px;
-  color: var(--accent-hover, #16314A);
-}
 
 /* --- Глава 01: 3-колоночная портретная полоса (Демокрит, Дальтон, Менделеев) --- */
 .story-portrait-trio {
@@ -514,6 +505,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.story-strip-img--contain {
+  object-fit: contain;
+  padding: 8px;
+  background: #08131F;
 }
 
 .story-exhibit-strip-copy {
@@ -667,6 +664,10 @@
 
 .story-exhibit-stage--paper {
   background: #F4EFE4;
+}
+
+.story-exhibit-stage--white {
+  background: #FFFFFF;
 }
 
 .story-exhibit-img {
@@ -853,6 +854,22 @@
 .story-media-img--contain {
   object-fit: contain;
   padding: 6px;
+}
+
+.story-media-img--paper {
+  object-fit: contain;
+  padding: 10px;
+  background: #FFFFFF;
+}
+
+.story-media-img--dark-contain {
+  object-fit: contain;
+  padding: 8px;
+  background: #070E16;
+}
+
+.story-nowrap {
+  white-space: nowrap;
 }
 
 .story-media-body {
@@ -1297,6 +1314,14 @@
   gap: 10px;
 }
 
+.story-band-list--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.story-band-list--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .story-band-item {
   background: var(--bg-panel, #FFFFFF);
   border: 1px solid var(--border-inner, #C6D5DF);
@@ -1317,6 +1342,17 @@
   font-size: 0.98rem;
   line-height: 1.45;
   color: var(--text-muted, #425466);
+}
+
+.story-band-meta {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.42;
+  color: var(--accent-hover, #16314A);
+  padding-top: 7px;
+  margin-top: auto;
+  border-top: 1px dashed var(--border-inner, #C6D5DF);
 }
 
 /* --- Источники и завершающая навигация --- */
@@ -2199,8 +2235,13 @@
   .story-bar-row,
   .story-stats-row,
   .story-stats-row--3,
+  .story-band-list--2,
   .about-steps {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .story-band-list--3,
+  .story-sim-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .story-bar-row {
     gap: 6px;
@@ -2222,11 +2263,6 @@
     content: "";
     position: absolute;
     inset: -12px -6px;
-  }
-  .story-dropcap::first-letter {
-    float: none;
-    font-size: inherit;
-    padding: 0;
   }
   .about-card {
     padding: 22px 20px;
@@ -2487,6 +2523,10 @@
     width: 100%;
     min-width: 0;
     padding: 12px 14px;
+  }
+  .story-band-list--3,
+  .story-band-list--2 {
+    grid-template-columns: minmax(0, 1fr);
   }
   .story-map-bar {
     padding: 11px 14px;

@@ -458,11 +458,11 @@
 
     // ---------- Второй контур ----------
     pipe([[240, 274], [240, 262], [14, 262]], 'ctn-steam', { flow: 'steam', key: 'steam' });
-    push(`<polygon class="ctn-arrow-steam" points="14,262 26,256 26,268"/>`);
-    label(30, 252, 'Пар на турбину', 'start', 'ctn-small');
+    push(`<polygon class="ctn-arrow-steam ctn-edge-stub" points="14,262 26,256 26,268"/>`);
+    label(30, 252, 'Пар на турбину', 'start', 'ctn-small ctn-edge-stub');
     pipe([[14, 302], [220, 302]], 'ctn-feed', { flow: 'feedMain', key: 'feedMain' });
-    push(`<polygon class="ctn-arrow-feed" points="214,302 202,296 202,308"/>`);
-    label(30, 292, 'Питательная вода', 'start', 'ctn-small');
+    push(`<polygon class="ctn-arrow-feed ctn-edge-stub" points="214,302 202,296 202,308"/>`);
+    label(30, 292, 'Питательная вода', 'start', 'ctn-small ctn-edge-stub');
 
     // СПОТ ПГ: пар из ПГ-2 в теплообменник 30, конденсат самотёком обратно
     pipe([[770, 274], [770, 190], [960, 190], [960, 140]], 'ctn-safety', { flow: 'spot', key: 'spotSteam' });
@@ -1082,7 +1082,7 @@
   // --------------------------------------------------------------------------
   // 5. DOM: схема (строка состояния + выезжающая карточка) и реестр справа
   // --------------------------------------------------------------------------
-  let root, stage, sceneG, panel, listEl, tooltip, searchEl;
+  let root, stage, sceneG, panel, listEl, tooltip, searchEl, svgEl;
   let statusEl, flyoutEl, selChipEl, drawerOpenBtn;
   const selected = new Set();
   let activeN = null;          // позиция, показанная в строке состояния и карточке
@@ -1103,10 +1103,11 @@
     node.addEventListener(ev, (e) => e.stopPropagation(), { passive: ev !== 'wheel' }));
 
   function build() {
-    const container = document.getElementById('canvasContainer');
+    const svbuHost = document.getElementById('svbuMimicHost');
+    const container = svbuHost || document.getElementById('canvasContainer');
     if (!container) return false;
 
-    root = el('div', 'ctn-root');
+    root = el('div', 'ctn-root' + (svbuHost ? ' is-svbu' : ''));
     root.id = 'containmentView';
     root.setAttribute('aria-label', 'Разрез гермооболочки В-491');
 
@@ -1195,7 +1196,8 @@
     root.appendChild(drawerBackdrop);
     root.appendChild(panel);
     container.appendChild(root);
-    sceneG = stage.querySelector('#ctnScene');
+    svgEl = stage.querySelector('svg');
+    sceneG = svgEl ? svgEl.querySelector('#ctnScene') : null;
     stopCanvas(panel);
 
     if (window.innerWidth <= 960) {
@@ -1203,8 +1205,8 @@
     }
 
     // Наведение и выбор на схеме
-    const svg = stage.querySelector('svg');
-    svg.addEventListener('mousemove', (e) => {
+    svgEl.addEventListener('mousemove', (e) => {
+      if (svgEl.classList.contains('is-overview-mode')) return;
       if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
       const node = e.target.closest('[data-n]');
       const n = node ? +node.dataset.n : null;
@@ -1214,8 +1216,14 @@
       }
       if (n) showTooltip(n, e); else tooltip.style.display = 'none';
     });
-    svg.addEventListener('mouseleave', () => { hoverN = null; tooltip.style.display = 'none'; applyHighlight(); });
-    svg.addEventListener('click', (e) => {
+    svgEl.addEventListener('mouseleave', () => {
+      if (svgEl.classList.contains('is-overview-mode')) return;
+      hoverN = null;
+      tooltip.style.display = 'none';
+      applyHighlight();
+    });
+    svgEl.addEventListener('click', (e) => {
+      if (svgEl.classList.contains('is-overview-mode')) return;
       const cam = window.canvasCam;
       if (cam && cam.movedDuringDrag) return;
       const node = e.target.closest('[data-n]');
@@ -1278,6 +1286,29 @@
     if (!shown) listEl.appendChild(el('div', 'ctn-empty', 'Ничего не найдено'));
     applyHighlight();
     refreshStates();
+    if (window.SvbuHMI && typeof window.SvbuHMI.onContainmentSelection === 'function') {
+      window.SvbuHMI.onContainmentSelection(activeN, activeN != null ? getCardData(activeN) : null);
+    }
+  }
+
+  function getCardData(n) {
+    const it = ITEM_BY_N.get(n);
+    if (!it) return null;
+    const conn = connectionsOf(it.n);
+    const hasConnections = !!(conn.inp.length || conn.out.length || conn.both.length);
+    const grp = GROUPS.find((g) => g.id === it.group);
+    return {
+      n: it.n,
+      name: it.name,
+      code: it.code,
+      groupTitle: grp ? grp.title : '',
+      purpose: it.purpose,
+      simple: typeof window.resolvePlainText === 'function' ? '' : (it.purpose || ''),
+      params: paramsOf(it),
+      conn,
+      hasConnections,
+      traceMode
+    };
   }
 
   // Флажок: добавить/убрать позицию, не трогая остальной выбор
@@ -1456,6 +1487,29 @@
       flyoutEl.innerHTML = '';
     }
     refreshStates();
+    if (window.SvbuHMI && typeof window.SvbuHMI.onContainmentSelection === 'function') {
+      window.SvbuHMI.onContainmentSelection(activeN, activeN != null ? getCardData(activeN) : null);
+    }
+  }
+
+  function getCardData(n) {
+    const it = ITEM_BY_N.get(n);
+    if (!it) return null;
+    const conn = connectionsOf(it.n);
+    const hasConnections = !!(conn.inp.length || conn.out.length || conn.both.length);
+    const grp = GROUPS.find((g) => g.id === it.group);
+    return {
+      n: it.n,
+      name: it.name,
+      code: it.code,
+      groupTitle: grp ? grp.title : '',
+      purpose: it.purpose,
+      simple: typeof window.resolvePlainText === 'function' ? '' : (it.purpose || ''),
+      params: paramsOf(it),
+      conn,
+      hasConnections,
+      traceMode
+    };
   }
 
   function cardHtml(it) {
@@ -1531,32 +1585,34 @@
       });
     }
 
-    root.querySelectorAll('svg [data-n]').forEach((node) => {
-      const n = +node.dataset.n;
-      const sel = selected.has(n);
-      let dim = false;
-      let off = false;
-      let iso = false;
-      if (hasSel) dim = !sel && !partners.has(n) && n !== hoverN;
-      else if (isolate) { if (visible.has(n)) iso = true; else off = true; }
-      else if (filtered) dim = !visible.has(n);
-      node.classList.toggle('is-focus', n === hoverN);
-      node.classList.toggle('is-selected', sel);
-      node.classList.toggle('is-active', sel && n === activeN && selected.size > 1);
-      node.classList.toggle('is-partner', partners.has(n));
-      node.classList.toggle('is-dim', dim);
-      node.classList.toggle('is-off-sys', off);
-      node.classList.toggle('is-iso', iso);
-    });
-    root.querySelectorAll('svg .ctn-line').forEach((line) => {
-      const inSys = activeGroups.has(line.dataset.sys);
-      const traced = traceKeys.has(line.dataset.key);
-      line.classList.toggle('is-trace', traced);
-      line.classList.toggle('is-off-sys', isolate && !hasSel && !inSys);
-      line.classList.toggle('is-iso', isolate && !hasSel && inSys);
-      line.classList.toggle('is-dim', hasSel && !traced);
-      line.classList.toggle('is-far', hasSel && traceMode && !traced);
-    });
+    if (svgEl) {
+      svgEl.querySelectorAll('[data-n]').forEach((node) => {
+        const n = +node.dataset.n;
+        const sel = selected.has(n);
+        let dim = false;
+        let off = false;
+        let iso = false;
+        if (hasSel) dim = !sel && !partners.has(n) && n !== hoverN;
+        else if (isolate) { if (visible.has(n)) iso = true; else off = true; }
+        else if (filtered) dim = !visible.has(n);
+        node.classList.toggle('is-focus', n === hoverN);
+        node.classList.toggle('is-selected', sel);
+        node.classList.toggle('is-active', sel && n === activeN && selected.size > 1);
+        node.classList.toggle('is-partner', partners.has(n));
+        node.classList.toggle('is-dim', dim);
+        node.classList.toggle('is-off-sys', off);
+        node.classList.toggle('is-iso', iso);
+      });
+      svgEl.querySelectorAll('.ctn-line').forEach((line) => {
+        const inSys = activeGroups.has(line.dataset.sys);
+        const traced = traceKeys.has(line.dataset.key);
+        line.classList.toggle('is-trace', traced);
+        line.classList.toggle('is-off-sys', isolate && !hasSel && !inSys);
+        line.classList.toggle('is-iso', isolate && !hasSel && inSys);
+        line.classList.toggle('is-dim', hasSel && !traced);
+        line.classList.toggle('is-far', hasSel && traceMode && !traced);
+      });
+    }
     stage.classList.toggle('has-selection', hasSel);
     listEl.querySelectorAll('.ctn-row').forEach((row) => {
       const n = +row.dataset.n;
@@ -1592,13 +1648,15 @@
   // 6. ЖИВОЕ СОСТОЯНИЕ И АНИМАЦИЯ ПОТОКОВ
   // --------------------------------------------------------------------------
   function setAttr(id, attrs) {
-    const node = root.querySelector('#' + id);
+    if (!svgEl) return;
+    const node = svgEl.querySelector('#' + id);
     if (!node) return;
     Object.keys(attrs).forEach((k) => node.setAttribute(k, attrs[k]));
   }
 
   function setLevel(id, frac) {
-    const g = root.querySelector('#' + id);
+    if (!svgEl) return;
+    const g = svgEl.querySelector('#' + id);
     if (!g) return;
     const f = Math.max(0, Math.min(1, frac || 0));
     const top = +g.dataset.top;
@@ -1614,21 +1672,25 @@
 
   // Советская/российская условность мнемосхем: красный — включено/открыто, зелёный — отключено/закрыто
   function setPump(id, on, coasting = false) {
-    const g = root.querySelector('#' + id);
+    if (!svgEl) return;
+    const g = svgEl.querySelector('#' + id);
     if (!g) return;
     g.classList.toggle('is-on', !!on);
     g.classList.toggle('is-coast', !!coasting);
   }
 
   function setValve(id, open) {
-    const v = root.querySelector('#' + id);
+    if (!svgEl) return;
+    const v = svgEl.querySelector('#' + id);
     if (v) v.classList.toggle('open', !!open);
   }
 
   function setFlow(name, on, speedPct) {
-    root.querySelectorAll(`.ctn-flow[data-flow="${name}"]`).forEach((p) => {
-      p.classList.toggle('on', !!on);
-      if (on) {
+    if (!svgEl) return;
+    const show = Boolean(on) && S().showParticles !== false;
+    svgEl.querySelectorAll(`.ctn-flow[data-flow="${name}"]`).forEach((p) => {
+      p.classList.toggle('on', show);
+      if (show) {
         const dur = Math.max(0.5, Math.min(6, 1.4 * 100 / Math.max(5, speedPct || 100)));
         p.style.animationDuration = dur.toFixed(2) + 's';
       }
@@ -1640,12 +1702,12 @@
   }
 
   function refreshStates() {
-    if (!root) return;
+    if (!root || !svgEl) return;
     ITEMS.forEach((it) => {
       const st = it.state();
       const row = listEl.querySelector(`.ctn-row[data-n="${it.n}"] .ctn-dot`);
       if (row) row.dataset.state = st.level;
-      root.querySelectorAll(`.ctn-pin[data-n="${it.n}"]`).forEach((p) => { p.dataset.state = st.level; });
+      svgEl.querySelectorAll(`.ctn-pin[data-n="${it.n}"]`).forEach((p) => { p.dataset.state = st.level; });
     });
     if (activeN == null) return;
     const it = ITEM_BY_N.get(activeN);
@@ -1683,13 +1745,13 @@
     setAttr('ctnHeatStop1', { 'stop-color': mixHex('#CBD5E1', '#38BDF8', 0.35 + 0.65 * heat) });
     setAttr('ctnHeatStop2', { 'stop-color': mixHex('#CBD5E1', '#EA580C', heat) });
     setAttr('ctnHeatStop3', { 'stop-color': mixHex('#94A3B8', '#DC2626', heat) });
-    setText(root.querySelector('#ctnCorePower'), Math.round(s.thermalPowerMW || 0) + ' МВт');
+    setText(svgEl ? svgEl.querySelector('#ctnCorePower') : null, Math.round(s.thermalPowerMW || 0) + ' МВт');
 
     // Н в % высоты АЗ от низа: 100 % — извлечены, 0 % — полностью введены (при АЗ-1 — все ОР вниз)
     const tripped = !!s.az1Tripped;
     const posWork = tripped ? 0 : (typeof s.group10Pos === 'number' ? s.group10Pos : 100);
     const posAz = tripped ? 0 : (typeof s.groups1to9Pos === 'number' ? s.groups1to9Pos : 100);
-    const rods = root.querySelector('#ctnRods');
+    const rods = svgEl ? svgEl.querySelector('#ctnRods') : null;
     if (!rods) return;
     rods.classList.toggle('is-trip', tripped);
     rods.querySelectorAll('.ctn-rod-g').forEach((g) => {
@@ -1701,9 +1763,11 @@
   }
 
   function refreshScheme() {
+    if (!root || !svgEl) return;
     const s = S();
     const running = (typeof s.timeScale === 'number' ? s.timeScale : 1) !== 0;
     root.classList.toggle('is-paused', !running);
+    svgEl.classList.toggle('is-paused', !running);
 
     const l1 = loopOf(0);
     const l4 = loopOf(1);
@@ -1719,7 +1783,8 @@
     setLevel('ctnPrzLvl', (s.pressurizerLevelM || 0) / 12);
     setLevel('ctnSgLvl1', 0.2 + 0.18 * (l1.sgLevelM || 0));
     setLevel('ctnSgLvl4', 0.2 + 0.18 * (l4.sgLevelM || 0));
-    root.querySelector('#ctnPrzHeaters').classList.toggle('on', (s.heatersPowerKW || 0) > 50);
+    const przHeaters = svgEl.querySelector('#ctnPrzHeaters');
+    if (przHeaters) przHeaters.classList.toggle('on', (s.heatersPowerKW || 0) > 50);
     setValve('ctnIpu', !!s.ipuKdOpen);
     setValve('ctnSpotValve', !!s.spotActive);
     setValve('ctnVSpray', !!s.sprayActive);
@@ -1736,6 +1801,7 @@
     setValve('ctnVGe1', geOn);
     setValve('ctnVGe2', geOn);
     root.classList.toggle('saoz-ready', !geOn && ge >= 0.99);
+    svgEl.classList.toggle('saoz-ready', !geOn && ge >= 0.99);
 
     // Пар, СПОТ, аварийная подпитка
     setFlow('steam', (s.turbineValvePct || 0) > 1 && (s.thermalPowerMW || 0) > 30, Math.max(10, s.turbineValvePct));
@@ -1761,7 +1827,8 @@
     setPump('ctnPump16', !!s.sprinklerActive);
     setPump('ctnPump27', false);
         setFlow('vent', loca, 80);
-    root.querySelector('#ctnLeak').style.display = loca ? '' : 'none';
+    const leakEl = svgEl.querySelector('#ctnLeak');
+    if (leakEl) leakEl.style.display = loca ? '' : 'none';
     setLevel('ctnSumpLvl', loca ? 0.75 : 0.55);
     setLevel('ctnPitLvl', loca ? 0.8 : 0.1);
     setLevel('ctnBubLvl', s.ipuKdOpen ? 0.6 : 0.45);
@@ -1778,27 +1845,28 @@
 
   function frame(t) {
     const s = S();
-    const show = s.viewMode === 'systems' && s.systemsSubMode === 'cross';
-    if (show !== visible) {
-      visible = show;
-      root.style.display = show ? 'grid' : 'none';
-      if (!show) tooltip.style.display = 'none';
+    const showFull = s.viewMode === 'systems' && s.systemsSubMode === 'cross';
+    const alive = showFull || (s.viewMode === 'systems' && s.systemsSubMode === 'overview');
+    if (showFull !== visible) {
+      visible = showFull;
+      root.style.display = showFull ? 'grid' : 'none';
+      if (!showFull) tooltip.style.display = 'none';
     }
-    if (show) {
+    if (showFull && svgEl) {
       const cam = window.canvasCam;
       if (cam) {
         const r = stage.getBoundingClientRect();
         const cx = r.width / 2;
         const cy = r.height / 2;
         // Масштаб вокруг центра схемы + панорама; совпадает с кнопками +/−/сброс
-        stage.querySelector('svg').style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.zoom})`;
-        stage.querySelector('svg').style.transformOrigin = `${cx}px ${cy}px`;
+        svgEl.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.zoom})`;
+        svgEl.style.transformOrigin = `${cx}px ${cy}px`;
       }
-      if (t - lastState > 200) {
-        lastState = t;
-        refreshScheme();
-        refreshStates();
-      }
+    }
+    if (alive && t - lastState > 200) {
+      lastState = t;
+      refreshScheme();
+      if (showFull) refreshStates();
     }
     requestAnimationFrame(frame);
   }
@@ -1813,5 +1881,34 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  window.containmentView = { items: ITEMS, edges: EDGES, select: (n) => pick(n, null, true), clear: () => clearSelection() };
+  window.containmentView = {
+    items: ITEMS,
+    edges: EDGES,
+    get panel() { return panel; },
+    get svg() { return svgEl; },
+    setOverviewMode: (on) => {
+      if (!svgEl) return;
+      svgEl.classList.toggle('is-overview-mode', !!on);
+      if (on) {
+        hoverN = null;
+        if (tooltip) tooltip.style.display = 'none';
+        svgEl.style.transform = '';
+      }
+    },
+    restoreSvg: () => {
+      if (!svgEl || !stage) return;
+      if (svgEl.parentElement !== stage) stage.insertBefore(svgEl, stage.firstChild);
+      svgEl.classList.remove('is-overview-mode');
+      svgEl.style.transform = '';
+      svgEl.style.transformOrigin = '';
+    },
+    select: (n) => pick(n, null, true),
+    clear: () => clearSelection(),
+    toggleTrace: () => {
+      traceMode = !traceMode;
+      applyHighlight();
+      renderSelection();
+    },
+    getCardData
+  };
 })();

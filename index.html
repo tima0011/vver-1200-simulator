@@ -21,7 +21,7 @@
   <script src="vendor/three/GLTFLoader.js"></script>
   <script src="vendor/three/DRACOLoader.js"></script>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="controls_panel.css">
+    <link rel="stylesheet" href="svbu_hmi.css">
     <link rel="stylesheet" href="containment_view.css">
     <link rel="stylesheet" href="hub_view.css">
     <link rel="stylesheet" href="stories_view.css">
@@ -113,11 +113,9 @@
         <!-- ПЕРЕКЛЮЧАТЕЛИ РЕЖИМОВ МОДУЛЯ В-491 В ШАПКЕ (СКРЫТЫ НА ГЛАВНОЙ) -->
         <nav class="mode-tabs" id="modeTabsNav" aria-label="Режимы симулятора" style="display: none;">
           <div id="v491-nav-group" class="nav-module-group" style="display: none;">
-            <button class="view-tab" data-view="systems" id="tabSystems">
-              <span class="tab-code">[СИСТЕМЫ]</span>
-            </button>
-            <button class="view-tab" data-view="controls" id="btnTabControls">
-              <span class="tab-code">[УПРАВЛЕНИЕ]</span>
+            <button class="view-tab" data-view="systems" id="tabSystems"
+              title="Единый пульт СВБУ БЩУ В-491: мнемосхемы 1К–3К, управление, табло и тренды">
+              <span class="tab-code">[БЩУ]</span>
             </button>
             <button class="view-tab" data-view="core" id="tabCore">
               <span class="tab-code">[АКТИВНАЯ ЗОНА]</span>
@@ -316,15 +314,7 @@
 
           <!-- Верхняя панель управления холстом (видна в [SYSTEMS] и [CORE]) -->
           <div class="canvas-overlay-top" id="canvasOverlayTop">
-            <div class="overlay-group" id="systemsSubSwitch">
-              <button class="sub-view-btn" id="btnSubPanorama" style="display: none;" hidden
-                title="Широкая панорамная мнемосхема контуров слева направо (в стиле тренажера МАГАТЭ)">
-                Панорама P&amp;ID энергоблока В-491
-              </button>
-              <button class="sub-view-btn active" id="btnSubCross" title="Вертикальный разрез реакторного отделения В-491 (ЛАЭС-2)">
-                Разрез гермооболочки В-491
-              </button>
-            </div>
+            <div class="overlay-group" id="systemsSubSwitch" style="display: none;" hidden></div>
 
             <div class="overlay-group" id="canvasViewControls" style="margin-left:auto;">
               <button class="btn-mini active" id="btnToggleParticles"
@@ -371,12 +361,35 @@
           <div id="threeContainer" class="three-container"></div>
 
           <div id="threeToolbar" class="three-toolbar">
-            <button class="three-cam-btn" id="btnThreeOverview">Вся установка</button>
-            <button class="three-cam-btn active" id="btnThreeReactor">Корпус реактора</button>
-            <button class="three-cam-btn active" id="btnThreeAutoRotate">Автовращение</button>
+            <div class="three-mode-group" role="group" aria-label="Режимы 3D-модели">
+              <button class="three-cam-btn" id="btnThreeOverview" type="button">Вся установка</button>
+              <button class="three-cam-btn active" id="btnThreeReactor" type="button">Корпус реактора</button>
+              <button class="three-cam-btn" id="btnThreeCore" type="button">Активная зона</button>
+              <button class="three-cam-btn" id="btnThreeTvs" type="button">ТВС-2М</button>
+              <button class="three-cam-btn" id="btnThreeFuelRod" type="button">Твэл и UO₂</button>
+            </div>
+            <button class="three-cam-btn active" id="btnThreeAutoRotate" type="button">Автовращение</button>
             <div class="three-explode" id="threeExplodeGroup" title="Послойная разборка корпуса реактора вбок: корпус и шахта — влево, БЗТ и верхний блок с ШЭМ-3 — вправо">
               <button class="three-cam-btn" id="btnThreeExplode" type="button" aria-pressed="false" title="Разобрать корпус по слоям или собрать обратно">Разобрать</button>
               <button class="three-cam-btn" id="btnThreeXRay" type="button" aria-pressed="false" title="Корпус и верхний блок полупрозрачные, внутренние узлы видны">Рентген</button>
+            </div>
+            <div class="three-explode" id="threeCoreGroup" style="display:none;" aria-label="Слои активной зоны">
+              <button class="three-cam-btn active" id="btnCoreLayerMetal" type="button" data-core-3d-layer="metal">Металл</button>
+              <button class="three-cam-btn" id="btnCoreLayerKq" type="button" data-core-3d-layer="kq">Поле Kq</button>
+              <button class="three-cam-btn" id="btnCoreLayerBanks" type="button" data-core-3d-layer="banks">Группы СУЗ</button>
+              <button class="three-cam-btn" id="btnCoreCutaway" type="button" aria-pressed="false" title="Скрыть передний сектор для осмотра центра зоны и ПС СУЗ">Разрез зоны</button>
+            </div>
+            <div class="three-explode" id="threeTvsGroup" style="display:none;" aria-label="Инспекция ТВС-2М">
+              <button class="three-cam-btn" id="btnTvsCutaway" type="button" aria-pressed="false" title="Скрыть переднюю половину пучка твэлов, чтобы увидеть 18 КН, ЦТ и ПС СУЗ">Разрез пучка</button>
+              <button class="three-cam-btn active" id="btnTvsRodSync" type="button" aria-pressed="true" title="Синхронизация хода ПС СУЗ с рабочей группой №12 симулятора">ПС СУЗ: sim</button>
+              <label class="three-rod-ctrl" title="Положение кластера ПС СУЗ по высоте зоны (0–373 см)">
+                <span>H</span>
+                <input type="range" id="tvsRodRange" min="0" max="100" step="1" value="72">
+                <span class="three-rod-val" id="tvsRodVal">270 см</span>
+              </label>
+            </div>
+            <div class="three-explode" id="threeFuelRodGroup" style="display:none;" aria-label="Инспекция твэла и таблетки">
+              <button class="three-cam-btn" id="btnRodExplode" type="button" aria-pressed="false" title="Выдвинуть таблетки UO₂ и пружину для осмотра зазора и отверстия">Выдвинуть таблетки</button>
             </div>
           </div>
 
@@ -403,58 +416,32 @@
           </div>
 
         </div>
-      </section>
 
-      <!-- ЭКРАН [CONTROLS]: КАРКАС БЩУ (3 ЧИСТЫХ ГРИД-СЕКЦИИ) -->
-      <section class="controls-screen" id="controlsScreen">
-        <div class="controls-grid" id="tabControls">
-          <!-- СЕКЦИЯ 1: Пост ВИУР (реактор, 121 привод СУЗ, бор, АЗ-1) -->
-          <div class="bshu-panel" id="panelViur">
-            <div class="bshu-panel-header">
-              <span class="bshu-panel-title">ПОСТ ВИУР // РЕАКТОР И СУЗ</span>
-              <span class="bshu-panel-badge">БЩУ В-491</span>
-            </div>
-            <div class="bshu-panel-content">
-            </div>
-          </div>
-
-          <!-- СЕКЦИЯ 2: Пост ВИУТ (турбина К-1200, 4 ПГ, пар, ПЭН, БРУ-К) -->
-          <div class="bshu-panel" id="panelViut">
-            <div class="bshu-panel-header">
-              <span class="bshu-panel-title">ПОСТ ВИУТ // ТУРБИНА И ПАРОГЕНЕРАТОРЫ</span>
-              <span class="bshu-panel-badge">БЩУ В-491</span>
-            </div>
-            <div class="bshu-panel-content">
-            </div>
-          </div>
-
-          <!-- СЕКЦИЯ 3: Журнал событий и технологические сигналы -->
-          <div class="bshu-panel" id="panelTelemetry">
-            <div class="bshu-panel-header">
-              <span class="bshu-panel-title">ОПЕРАТИВНЫЙ ЖУРНАЛ И СИГНАЛИЗАЦИЯ</span>
-              <span class="bshu-panel-badge">ТЕЛЕМЕТРИЯ</span>
-            </div>
-            <div class="bshu-panel-content">
+        <!-- ЕДИНЫЙ ЭКРАН [БЩУ] (СВБУ В-491): верхняя полоса + мнемосхема + оперативная стойка + нижняя сводка -->
+        <div id="svbuShell" class="svbu-shell" hidden>
+          <header class="svbu-top-strip" id="svbuTopStrip"></header>
+          <div class="svbu-body" id="svbuBody">
+            <div class="svbu-mimic-host" id="svbuMimicHost"></div>
+            <aside class="svbu-dock" id="svbuDock" aria-label="Оперативная стойка БЩУ">
               <div class="event-log" id="eventLog"></div>
+            </aside>
+          </div>
+          <div class="canvas-hud-bottom reactivity-bar svbu-bottom-bar" id="globalTelemetryBar">
+            <div class="hud-pill">
+              <span class="lbl">Баланс реактивности, pcm:</span>
+              <span title="Вклад органов СУЗ">ρ<sub>СУЗ</sub> <b id="hudRhoRods">0</b></span>
+              <span title="Вклад борной кислоты">ρ<sub>бор</sub> <b id="hudRhoBoron">0</b></span>
+              <span title="Доплер-эффект (температура топлива)">ρ<sub>Доплер</sub> <b id="hudRhoDoppler">0</b></span>
+              <span title="Температурный эффект теплоносителя">ρ<sub>тепл</sub> <b id="hudRhoMod">0</b></span>
+              <span title="Отравление ксеноном-135">ρ<sub>Xe</sub> <b id="hudRhoXe">0</b></span>
             </div>
-          </div>
-        </div>
-
-        <!-- Нижняя полоса баланса реактивности: видна только на вкладке [УПРАВЛЕНИЕ] -->
-        <div class="canvas-hud-bottom reactivity-bar" id="globalTelemetryBar">
-          <div class="hud-pill">
-            <span class="lbl">Баланс реактивности, pcm:</span>
-            <span title="Вклад органов СУЗ">ρ<sub>СУЗ</sub> <b id="hudRhoRods">0</b></span>
-            <span title="Вклад борной кислоты">ρ<sub>бор</sub> <b id="hudRhoBoron">0</b></span>
-            <span title="Доплер-эффект (температура топлива)">ρ<sub>Доплер</sub> <b id="hudRhoDoppler">0</b></span>
-            <span title="Температурный эффект теплоносителя">ρ<sub>тепл</sub> <b id="hudRhoMod">0</b></span>
-            <span title="Отравление ксеноном-135">ρ<sub>Xe</sub> <b id="hudRhoXe">0</b></span>
-          </div>
-          <div class="hud-pill">
-            <span class="lbl">T<sub>топл</sub> ср. <b id="hudTfuel">680 °C</b></span>
-            <span class="lbl">K<sub>q</sub> макс <b id="hudKqMax">1.27</b></span>
-            <span class="lbl">Выгорание <b id="hudBurnup">24.4 ГВт·сут/т</b></span>
-            <span class="lbl">Кампания <b id="hudCampaignDays">0.0 сут</b></span>
+            <div class="hud-pill">
+              <span class="lbl">T<sub>топл</sub> ср. <b id="hudTfuel">680 °C</b></span>
+              <span class="lbl">K<sub>q</sub> макс <b id="hudKqMax">1.27</b></span>
+              <span class="lbl">Выгорание <b id="hudBurnup">24.4 ГВт·сут/т</b></span>
+              <span class="lbl">Кампания <b id="hudCampaignDays">0.0 сут</b></span>
+            </div>
+            <button type="button" class="svbu-last-log" id="svbuLastLog" title="Открыть оперативный журнал и тренды">Журнал БЩУ готов</button>
           </div>
         </div>
       </section>
@@ -527,8 +514,9 @@
   </div>
 
   <script src="main.js"></script>
-  <script src="controls_panel.js"></script>
   <script src="containment_view.js"></script>
+  <script src="svbu_mimics.js"></script>
+  <script src="svbu_hmi.js"></script>
   <script src="stories_view.js"></script>
   <script src="intro_basics.js"></script>
   <script src="intro_rooms.js"></script>

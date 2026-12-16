@@ -29,9 +29,16 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       timeSpan.textContent = `[${hh}:${mm}:${ss}]`;
       entry.appendChild(timeSpan);
       entry.appendChild(document.createTextNode(String(message)));
-      eventLogEl.prepend(entry);
-      while (eventLogEl.children.length > 60) {
-        eventLogEl.removeChild(eventLogEl.lastChild);
+      if (eventLogEl) {
+        eventLogEl.prepend(entry);
+        while (eventLogEl.children.length > 60) {
+          eventLogEl.removeChild(eventLogEl.lastChild);
+        }
+      }
+      const lastLogEl = document.getElementById('svbuLastLog');
+      if (lastLogEl) {
+        lastLogEl.textContent = `[${hh}:${mm}:${ss}] ${String(message)}`;
+        lastLogEl.dataset.type = type === 'warn' || type === 'danger' || type === 'ok' ? type : 'info';
       }
     }
 
@@ -558,15 +565,18 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     }
 
     function updateZoomReadout() {
+      const txt = Math.round(cam.zoom * 100) + '%';
       const hud = document.getElementById('hudZoom');
-      if (hud) hud.textContent = Math.round(cam.zoom * 100) + '%';
+      if (hud) hud.textContent = txt;
+      const svbuHud = document.getElementById('svbuHudZoom');
+      if (svbuHud) svbuHud.textContent = txt;
     }
 
     function zoomCanvasAtClientPoint(nextZoom, clientX, clientY) {
       const clamped = Math.max(0.55, Math.min(3.5, nextZoom));
-      if (sim.viewMode === 'systems' && sim.systemsSubMode === 'cross') {
-        const stage = document.querySelector('#containmentView .ctn-stage');
-        const r = stage ? stage.getBoundingClientRect() : getSimStageRect().rect;
+      if (sim.viewMode === 'systems') {
+        const host = document.getElementById('svbuMimicHost') || document.querySelector('#containmentView .ctn-stage');
+        const r = host ? host.getBoundingClientRect() : getSimStageRect().rect;
         if (r.width >= 2 && r.height >= 2) {
           const ratio = clamped / Math.max(0.01, cam.zoom);
           const dx = (clientX - r.left) - r.width / 2;
@@ -1249,7 +1259,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     const HASH_TO_VIEW = {
       '#hub': 'hub',
       '#systems': 'systems',
-      '#controls': 'controls',
+      '#controls': 'systems',
       '#core': 'core',
       '#model3d': '3d',
       '#3d': '3d',
@@ -1375,21 +1385,26 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       }
     });
 
-    // Подрежимы экрана [SYSTEMS]
-    function setSystemsSubMode(subMode) {
-      sim.systemsSubMode = subMode;
+    // Подрежимы единого экрана [БЩУ]: единый Обзор (overview) и полноэкранные зоны (cross | turbine | cooling)
+    const SYSTEMS_SUBMODES = ['overview', 'cross', 'turbine', 'cooling'];
+    let hasInitSystemsSubMode = false;
+
+    function setSystemsSubMode(subMode, opts = {}) {
+      const next = SYSTEMS_SUBMODES.includes(subMode) ? subMode : 'overview';
+      sim.systemsSubMode = next;
+      hasInitSystemsSubMode = true;
       cam.x = 0;
       cam.y = 0;
       cam.zoom = 1.0;
-      document.getElementById('hudZoom').textContent = '100%';
-      document.getElementById('btnSubPanorama').classList.toggle('active', subMode === 'panorama');
-      document.getElementById('btnSubCross').classList.toggle('active', subMode === 'cross');
+      updateZoomReadout();
       const ribbon = document.getElementById('stagesRibbon');
-      if (ribbon) ribbon.style.display = (subMode === 'panorama' && sim.viewMode === 'systems') ? 'grid' : 'none';
-      sound.click(610);
+      if (ribbon) ribbon.style.display = 'none';
+      if (window.SvbuHMI && typeof window.SvbuHMI.onSubModeChange === 'function') {
+        window.SvbuHMI.onSubModeChange(next);
+      }
+      if (!opts.silent) sound.click(610);
     }
-    document.getElementById('btnSubPanorama').addEventListener('click', () => setSystemsSubMode('panorama'));
-    document.getElementById('btnSubCross').addEventListener('click', () => setSystemsSubMode('cross'));
+    window.setSystemsSubMode = setSystemsSubMode;
 
     function syncTopbarActualHeight() {
       const topbarEl = document.querySelector('.topbar');
@@ -1416,9 +1431,10 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
-    // Активация одного из 4 полноэкранных режимов ([СИСТЕМЫ], [УПРАВЛЕНИЕ], [АКТИВНАЯ ЗОНА], [3D МОДЕЛЬ])
+    // Активация одного из 4 полноэкранных режимов ([БЩУ], [АКТИВНАЯ ЗОНА], [3D МОДЕЛЬ], [О РЕАКТОРЕ])
     function activateViewMode(mode, options = {}) {
-      const normalizedMode = VIEW_TO_HASH[mode] ? mode : 'systems';
+      const mappedMode = (mode === 'controls') ? 'systems' : mode;
+      const normalizedMode = VIEW_TO_HASH[mappedMode] ? mappedMode : 'systems';
       const prevMode = sim.viewMode;
       const shouldUpdateHash = options.updateHash !== false;
 
@@ -1511,15 +1527,17 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       if (headerRight) headerRight.style.display = (isHub || isReactor) ? 'none' : 'flex';
       const btnTheoryEl = document.getElementById('btnTheory');
       if (btnTheoryEl) btnTheoryEl.style.display = isHub ? 'none' : 'inline-flex';
-      // Полоса баланса реактивности живёт внутри экрана БЩУ и видна только на [УПРАВЛЕНИЕ]
+      // Полоса баланса реактивности живёт в нижней панели единого [БЩУ]
       const reactivityBarEl = document.getElementById('globalTelemetryBar');
-      if (reactivityBarEl) reactivityBarEl.style.display = isControls ? 'flex' : 'none';
-      controlsScreen.classList.toggle('active', isControls);
+      if (reactivityBarEl) reactivityBarEl.style.display = isSystems ? 'flex' : 'none';
+      const svbuShellEl = document.getElementById('svbuShell');
+      if (svbuShellEl) svbuShellEl.hidden = !isSystems;
+      if (controlsScreen) controlsScreen.classList.toggle('active', false);
       if (reactorScreen) {
         reactorScreen.classList.toggle('active', isReactor);
         if (isReactor) reactorScreen.scrollTop = 0;
       }
-      viewportScreen.style.display = (isControls || isHub || isReactor) ? 'none' : 'flex';
+      viewportScreen.style.display = (isHub || isReactor) ? 'none' : 'flex';
       tooltipEl.style.display = 'none';
       const briefElOnSwitch = document.getElementById('scenarioBrief');
       if (briefElOnSwitch && (isHub || isReactor || (window.innerWidth <= 960 && prevMode !== normalizedMode))) {
@@ -1532,16 +1550,26 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         return;
       }
 
-      document.getElementById('systemsSubSwitch').style.display = isSystems ? 'flex' : 'none';
-      // Панорама P&ID скрыта: на [СИСТЕМЫ] единственный вид — разрез гермооболочки
-      if (isSystems && sim.systemsSubMode !== 'cross') {
-        sim.systemsSubMode = 'cross';
-        document.getElementById('btnSubPanorama').classList.remove('active');
-        document.getElementById('btnSubCross').classList.add('active');
+      const subSwitchEl = document.getElementById('systemsSubSwitch');
+      if (subSwitchEl) subSwitchEl.style.display = 'none';
+      if (isSystems) {
+        if (options.subMode && SYSTEMS_SUBMODES.includes(options.subMode)) {
+          sim.systemsSubMode = options.subMode;
+          hasInitSystemsSubMode = true;
+        } else if (mode === 'controls') {
+          sim.systemsSubMode = 'overview';
+          hasInitSystemsSubMode = true;
+          if (window.SvbuHMI && typeof window.SvbuHMI.showQuickPost === 'function') {
+            window.SvbuHMI.showQuickPost();
+          }
+        } else if (!hasInitSystemsSubMode || !SYSTEMS_SUBMODES.includes(sim.systemsSubMode)) {
+          sim.systemsSubMode = 'overview';
+          hasInitSystemsSubMode = true;
+        }
       }
       const ribbon = document.getElementById('stagesRibbon');
-      if (ribbon) ribbon.style.display = (isSystems && sim.systemsSubMode === 'panorama') ? 'grid' : 'none';
-      document.getElementById('canvasOverlayTop').style.display = is3D ? 'none' : 'flex';
+      if (ribbon) ribbon.style.display = 'none';
+      document.getElementById('canvasOverlayTop').style.display = (is3D || isSystems) ? 'none' : 'flex';
       const viewCtrlEl = document.getElementById('canvasViewControls');
       if (viewCtrlEl) viewCtrlEl.style.display = '';
       syncCoreMobileMode();
@@ -1549,25 +1577,28 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       document.getElementById('threeContainer').style.display = is3D ? 'block' : 'none';
       document.getElementById('threeToolbar').style.display = is3D ? 'flex' : 'none';
       document.getElementById('threeHelpBadge').style.display = is3D ? 'block' : 'none';
-      document.getElementById('simCanvas').style.display = is3D ? 'none' : 'block';
+      document.getElementById('simCanvas').style.display = (is3D || isSystems) ? 'none' : 'block';
       tooltipEl.style.display = 'none';
 
       if (is3D) {
         threeCtrl.ensureInitialized();
         threeCtrl.resize();
         threeCtrl.updateHudZoom();
-      } else if (!isControls) {
+      } else if (isSystems) {
+        document.getElementById('webglErrorBanner').style.display = 'none';
+        lastChartSampleTime = 0;
+        sampleCharts(performance.now(), true);
+        if (window.SvbuHMI && typeof window.SvbuHMI.onActivate === 'function') {
+          window.SvbuHMI.onActivate(sim.systemsSubMode);
+        }
+      } else {
         document.getElementById('webglErrorBanner').style.display = 'none';
         if (isCore && typeof window.syncCoreMobileBar === 'function') {
           window.syncCoreMobileBar();
         }
         resizeSimCanvas();
-        document.getElementById('hudZoom').textContent = '100%';
+        updateZoomReadout();
         renderCanvas(0.016);
-      } else {
-        lastChartSampleTime = 0;
-        sampleCharts(performance.now());
-        if (typeof window.refreshControlsPanel === 'function') window.refreshControlsPanel();
       }
     }
 
@@ -1723,7 +1754,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     }
 
     function checkHotspotHover(rect) {
-      if (sim.viewMode === '3d' || sim.viewMode === 'controls' || sim.viewMode === 'hub' || sim.viewMode === 'reactor') return;
+      if (sim.viewMode !== 'core') return;
       let found = null;
       for (let i = activeHotspots.length - 1; i >= 0; i--) {
         const h = activeHotspots[i];
@@ -1768,7 +1799,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         threeCtrl.updateAndRender(dtReal);
         return;
       }
-      if (sim.viewMode === 'controls' || sim.viewMode === 'hub' || sim.viewMode === 'reactor') {
+      if (sim.viewMode === 'systems' || sim.viewMode === 'controls' || sim.viewMode === 'hub' || sim.viewMode === 'reactor') {
         return;
       }
       const compactCore = isCoreCompactCameraActive();
@@ -2130,6 +2161,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       sampleCharts(performance.now(), true);
       renderCanvas(0.016);
       if (typeof window.refreshControlsPanel === 'function') window.refreshControlsPanel();
+      if (window.SvbuHMI && typeof window.SvbuHMI.refresh === 'function') window.SvbuHMI.refresh(true);
     }
 
     const scenarioSelect = document.getElementById('scenarioSelect');
@@ -2231,6 +2263,7 @@ window.tooltipEl = typeof tooltipEl !== 'undefined' ? tooltipEl : null;
 window.activeHotspots = typeof activeHotspots !== 'undefined' ? activeHotspots : null;
 window.addLog = typeof addLog !== 'undefined' ? addLog : null;
 window.setSystemsSubMode = typeof setSystemsSubMode !== 'undefined' ? setSystemsSubMode : null;
+window.zoomCanvasAtClientPoint = typeof zoomCanvasAtClientPoint !== 'undefined' ? zoomCanvasAtClientPoint : null;
 window.activateViewMode = typeof activateViewMode !== 'undefined' ? activateViewMode : null;
 window.applyHashRoute = typeof applyHashRoute !== 'undefined' ? applyHashRoute : null;
 window.updateUrlHash = typeof updateUrlHash !== 'undefined' ? updateUrlHash : null;

@@ -456,6 +456,218 @@ const VVER_SPECS = {
       ['Тип системы', 'Безопасность']
     ],
     showPin: false
+  },
+
+  // Режим «Активная зона» (vver1200_core_unit.glb: 163 ТВС-2М + 121 ПС СУЗ)
+  core_overview: {
+    mode: 'core',
+    tag: 'АКТИВНАЯ ЗОНА В-491',
+    title: 'Активная зона: 163 ТВС-2М',
+    desc: 'Гексагональная решётка 163 бесчехловых ТВС-2М (шаг 236 мм) и 121 кластер ПС СУЗ: группы АЗ №1–11 (на верхнем концевике при работе) и рабочая группа №12.',
+    specs: [
+      ['ТВС-2М / ПС СУЗ', '163 / 121 шт.'],
+      ['Шаг решётки', '236 мм'],
+      ['Топливный столб', '3,730 м (хол.)'],
+      ['Тепловая мощность', '3200 МВт']
+    ],
+    showPin: false
+  },
+
+  // Режим «ТВС-2М» (vver1200_tvs2m.glb)
+  tvs_overview: {
+    mode: 'tvs',
+    tag: 'ТОПЛИВНАЯ СБОРКА ТВС-2М',
+    title: 'ТВС-2М (бесчехловая)',
+    desc: 'Шестигранная бесчехловая кассета с каркасом из 18 направляющих каналов (Э-635), 1 центрального канала и 13 сотовых дистанционирующих решёток (Э-110), несущих 312 твэлов и твэгов.',
+    specs: [
+      ['Высота / «под ключ»', '4,570 м / 235,1 мм'],
+      ['Твэлы / КН / ЦТ', '312 / 18 / 1'],
+      ['Дистанц. решётки', '13 шт. (Э-110)'],
+      ['Масса ТВС / UO₂', '742 кг / 534 кг']
+    ],
+    actionLabel: 'Осмотреть твэл и таблетку UO₂ →',
+    actionMode: 'fuelrod',
+    showPin: false
+  },
+  tvs_head: {
+    mode: 'tvs',
+    tag: 'ВЕРХНИЙ УЗЕЛ ТВС-2М',
+    title: 'Головка ТВС и блок пружин',
+    desc: 'Сопрягается с нижней плитой БЗТ, защищает верхние торцы твэлов и удерживает сборку от всплытия. 18 пружин ХН77ТЮР обеспечивают номинальный ход поджатия 22 мм; внутри — труба СВРД.',
+    specs: [
+      ['Высота / Ø обечайки', '347 мм / 170 мм'],
+      ['Пружины поджатия', '18 шт. (ХН77ТЮР)'],
+      ['Материал головки', 'Сталь 12Х18Н10Т'],
+      ['Ход пружин (сборка)', '22,0 мм']
+    ],
+    camOffset: [1.55, 4.75, 1.85],
+    labelPos: [0, 4.42, 0.08],
+    hot: false
+  },
+  tvs_rcca: {
+    mode: 'tvs',
+    tag: 'ОРГАН РЕГУЛИРОВАНИЯ СУЗ',
+    title: 'Кластер ПС СУЗ (18 ПЭЛ)',
+    desc: 'Пучок 18 поглощающих элементов в оболочке 42ХНМ, подвешенных на 6-лучевой траверсе. Нижние 0,30 м заполнены титанатом диспрозия Dy₂O₃·TiO₂, верхние 3,48 м — карбидом бора B₄C.',
+    specs: [
+      ['Высота / масса', '4,367 м / 20,1 кг'],
+      ['ПЭЛ Ø / стенка', '8,2 / 0,55 мм'],
+      ['Поглотитель', 'B₄C (3,48 м) + Dy₂O₃·TiO₂ (0,30 м)'],
+      ['Время падения АЗ', '1,2–4,0 с']
+    ],
+    camOffset: [1.65, 5.25, 1.95],
+    labelPos: [0, 4.72, 0.09],
+    hot: true
+  },
+  tvs_fuel_rods: {
+    mode: 'tvs',
+    tag: 'ПУЧОК ТВЭЛОВ И ТВЭГОВ',
+    title: '312 твэлов Э-110 (шаг 12,75 мм)',
+    desc: 'Гладкостержневые цилиндрические твэлы по треугольной сетке; в части ТВС 6, 9 или 12 периферийных позиций занимают твэги (UO₂ + 5–8 % Gd₂O₃) для профилирования поля энерговыделения.',
+    specs: [
+      ['Сетка / шаг', 'Треугольная / 12,75 мм'],
+      ['Оболочка Ø нар./вн.', '9,1 / 7,73 мм (Э-110)'],
+      ['Длина твэла / столба', '4,031 / 3,730 м'],
+      ['T оболочки (НЭ)', '≤ 355 °C']
+    ],
+    camOffset: [1.75, 2.55, 2.05],
+    labelPos: [0.11, 2.50, 0.06],
+    hot: true
+  },
+  tvs_grids: {
+    mode: 'tvs',
+    tag: 'КАРКАС И ДИСТАНЦИОНИРОВАНИЕ',
+    title: '13 сотовых решёток (ДР)',
+    desc: 'Сотовые дистанционирующие решётки из сплава Э-110 приварены к 18 направляющим каналам. Наружный обод имеет скосы, исключающие зацепление соседних ТВС при перегрузке.',
+    specs: [
+      ['Количество ДР', '13 шт.'],
+      ['Материал', 'Сплав Э-110'],
+      ['Размер «под ключ»', '235,1 мм'],
+      ['Тип ячеек', 'Сотовый (треуг. шаг)']
+    ],
+    camOffset: [1.45, 3.10, 1.70],
+    labelPos: [-0.11, 2.88, 0.06],
+    hot: false
+  },
+  tvs_guide_tubes: {
+    mode: 'tvs',
+    tag: 'НЕСУЩИЙ КАРКАС ТВС-2М',
+    title: '18 КН и центральный канал (Э-635)',
+    desc: 'Трубы из циркониевого сплава Э-635 воспринимают осевые усилия через цанговое крепление к головке и нижней решётке. В нижней части КН — 4 отверстия Ø2 мм для демпфирования и протока.',
+    specs: [
+      ['Каналы (КН + ЦТ)', '18 + 1 шт.'],
+      ['Материал / длина КН', 'Э-635 / 4,241 м'],
+      ['Ø наруж. / внутр.', '12,9 / 10,9 мм'],
+      ['Отверстия снизу КН', '4 × Ø2 мм']
+    ],
+    camOffset: [1.50, 1.85, 1.80],
+    labelPos: [0.05, 1.60, 0.05],
+    hot: false
+  },
+  tvs_tail: {
+    mode: 'tvs',
+    tag: 'НИЖНИЙ ОПОРНЫЙ УЗЕЛ',
+    title: 'Хвостовик и нижняя решётка',
+    desc: 'Устанавливается сферической поверхностью в конусное гнездо днища шахты ВКУ; фиксирующий палец задаёт однозначную ориентацию ТВС. Нижняя решётка цангой удерживает 312 твэлов.',
+    specs: [
+      ['Ø хвостовика', '195 мм'],
+      ['Материал', 'Сталь 12Х18Н10Т'],
+      ['Крепление твэлов', 'Цанговое к нижней реш.'],
+      ['Опора в шахте', 'Сфера / паз ориентации']
+    ],
+    camOffset: [1.45, 0.45, 1.65],
+    labelPos: [0, 0.14, 0.10],
+    hot: false
+  },
+
+  // Режим «Твэл и UO₂» (vver1200_fuel_rod.glb, масштаб 100×: 1 ед. = 10 мм)
+  rod_overview: {
+    mode: 'fuelrod',
+    tag: '1-Й И 2-Й БАРЬЕРЫ БЕЗОПАСНОСТИ',
+    title: 'Твэл Э-110 и таблетка UO₂',
+    desc: 'Разрез твэла ВВЭР-1200 с условным разрывом средней части (масштаб 100×) и вынесенная вниз таблетка UO₂ (×3 к твэлу) для осмотра осевого отверстия и зазора. Длина твэла 4031 мм, столб топлива 3730 мм.',
+    specs: [
+      ['Оболочка (Э-110)', 'Ø9,1 / 7,73 мм (0,685 мм)'],
+      ['Таблетка UO₂', 'Ø7,6 мм / отв. Ø1,2 мм'],
+      ['Высота таблетки', '≈ 11 мм ◇'],
+      ['Масса UO₂ в твэле', '1,71 кг']
+    ],
+    showPin: false
+  },
+  rod_cladding: {
+    mode: 'fuelrod',
+    tag: '2-Й ФИЗИЧЕСКИЙ БАРЬЕР',
+    title: 'Оболочка (сплав Э-110: Zr + 1% Nb)',
+    desc: 'Циркониевая трубка со сверхнизким сечением захвата тепловых нейтронов и коррозионной стойкостью в теплоносителе 1К. Внутри заполнена гелием и аргоном.',
+    specs: [
+      ['Ø наруж. / внутр.', '9,1 / 7,73 мм'],
+      ['Толщина стенки', '0,685 мм'],
+      ['Предел при ПА', '≤ 1200 °C'],
+      ['Предел НЭ (обол.)', '≤ 355 °C']
+    ],
+    camOffset: [-2.8, 7.0, 7.6],
+    labelPos: [-3.2, 5.75, 0.15],
+    hot: false
+  },
+  rod_pellets: {
+    mode: 'fuelrod',
+    tag: 'ТОПЛИВНЫЙ СТОЛБ',
+    title: 'Спечённые таблетки UO₂',
+    desc: 'Столб спечённых таблеток двуокиси урана высотой 3730 мм (в холодном состоянии). Радиальный зазор (0,065 мм на радиус) компенсирует тепловое расширение и распухание.',
+    specs: [
+      ['Наружный Ø / зазор', '7,6 мм / 0,065 мм'],
+      ['Плотность UO₂', '10,4–10,7 г/см³'],
+      ['T плавления UO₂', '≈ 2800 °C'],
+      ['Обогащение (стац.)', 'до 4,95 % U-235']
+    ],
+    camOffset: [1.5, 6.9, 7.0],
+    labelPos: [1.1, 5.75, 0.35],
+    hot: true
+  },
+  rod_pellet_hero: {
+    mode: 'fuelrod',
+    tag: '1-Й БАРЬЕР — ТОПЛИВНАЯ МАТРИЦА',
+    title: 'Таблетка UO₂ (в разрезе ×3)',
+    desc: 'Осевое отверстие Ø1,2 мм снижает максимальную температуру в центре таблетки и служит коллектором для газообразных продуктов деления; фаски и лунки компенсируют распухание.',
+    specs: [
+      ['Ø таблетки / отв.', '7,6 мм / 1,2 мм'],
+      ['Масштаб модели', '×3 к твэлу'],
+      ['Массовая доля U', '≥ 87,9 %'],
+      ['В твэгах (Gd₂O₃)', '5,0 или 8,0 %']
+    ],
+    camOffset: [2.6, 3.8, 9.2],
+    labelPos: [0.0, 3.65, 1.60],
+    hot: true
+  },
+  rod_spring: {
+    mode: 'fuelrod',
+    tag: 'КОМПЕНСАЦИОННЫЙ ОБЪЁМ',
+    title: 'Пружина-фиксатор (12Х18Н10Т)',
+    desc: 'Размещена в верхней газосборной полости между разрезной втулкой Э-110 и верхней заглушкой: удерживает столб таблеток при транспортировке и оставляет свободный объём для ГПД.',
+    specs: [
+      ['Материал пружины', 'Сталь 12Х18Н10Т'],
+      ['Опорная втулка', 'Разрезная (Э-110)'],
+      ['Газовая среда', 'Гелий + аргон'],
+      ['Макс. линейная q', '420 Вт/см (твэл)']
+    ],
+    camOffset: [4.8, 6.8, 7.6],
+    labelPos: [4.5, 5.65, 0.10],
+    hot: false
+  },
+  rod_plugs: {
+    mode: 'fuelrod',
+    tag: 'ГЕРМЕТИЗАЦИЯ ТВЭЛА',
+    title: 'Нижняя и верхняя заглушки (Э-110)',
+    desc: 'Герметизируются электронно-лучевой сваркой с последующим отжигом швов. Нижняя заглушка профилирована под цанговое крепление в нижней несущей решётке ТВС.',
+    specs: [
+      ['Материал', 'Сплав Э-110'],
+      ['Сварка', 'Электронно-лучевая'],
+      ['Длина твэла общая', '4031 мм'],
+      ['Контроль плотности', 'Экспл. предел 0,2 %']
+    ],
+    camOffset: [-6.4, 6.8, 7.2],
+    labelPos: [-6.8, 5.65, 0.0],
+    hot: false
   }
 };
 
@@ -511,6 +723,26 @@ const threeCtrl = {
   rpvModel: null,
   vverModel: null,
   envGroup: null,
+  coreGroup: null,
+  coreBundleInst: null,
+  coreHardwareInst: null,
+  coreRccaSpidersInst: null,
+  coreRccaRodsInst: null,
+  coreSupportBase: null,
+  coreSelectionRing: null,
+  coreRccaMap: [],
+  coreLastColorSync: 0,
+  tvsModel: null,
+  tvsFrontRods: null,
+  tvsRccaCluster: null,
+  tvsRccaCurrentLift: 2.70,
+  fuelRodModel: null,
+  rodPelletsSlide: null,
+  rodSpringMesh: null,
+  rodSlideBasePos: null,
+  rodSpringBasePos: null,
+  rodExplodeProgress: 0.0,
+  rodExplodeTarget: 0.0,
   equipmentModel: null,
   equipmentMeshes: [],
   equipmentMaterials: {},
@@ -545,6 +777,7 @@ const threeCtrl = {
 
   // Состояние 3D-сцены
   state: {
+    viewKind: 'reactor',
     labelsVisible: true,
     uiVisible: true,
     selectedId: 'rpv',
@@ -555,7 +788,13 @@ const threeCtrl = {
     xray: false,
     exploded: false,
     equipmentMode: false,
-    detailId: null
+    detailId: null,
+    coreLayer: 'metal',
+    coreCutaway: false,
+    selectedCoreFaId: 82,
+    tvsCutaway: false,
+    tvsRodSyncSim: true,
+    tvsRodPct: 72.4
   },
 
   // DOM оверлей
@@ -795,6 +1034,13 @@ const threeCtrl = {
       .vver-spec-item { min-width: 0; background: #E8EFF3; border: 1px solid #C6D5DF; border-radius: 6px; padding: 5px 8px; }
       .vver-node-btn { color: #08131F; font-family: inherit; font-size: 11px; font-weight: 600; text-align: left; cursor: pointer; border-color: #A9BDC9; }
       .vver-node-btn:hover { border-color: #2E4F6B; color: #16314A; background: #E8EFF3; }
+      .vver-card-action-btn {
+        grid-column: 1 / -1; margin-top: 2px; padding: 7px 10px; border-radius: 6px;
+        background: #2E4F6B; border: 1px solid #16314A; color: #FFFFFF;
+        font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; text-align: center;
+        transition: background 0.15s ease;
+      }
+      .vver-card-action-btn:hover { background: #16314A; }
       .vver-spec-label { font-size: 9.5px; color: #2E4F6B; text-transform: uppercase; letter-spacing: 0.03em; }
       .vver-spec-val { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #08131F; margin-top: 2px; overflow-wrap: anywhere; }
       #vver-hover-tooltip {
@@ -1061,7 +1307,9 @@ const threeCtrl = {
     const isHidden = this.cardEl.classList.contains('hidden');
     if (this.mobileInfoBtn) {
       const spec = VVER_SPECS[this.state.selectedId];
-      if (this.state.selectedId === 'eq_overview') {
+      if (this.state.viewKind === 'core' && this.state.selectedCoreFaId) {
+        this.mobileInfoBtn.textContent = `ТВС-2М №${this.state.selectedCoreFaId} ▴`;
+      } else if (this.state.selectedId === 'eq_overview') {
         this.mobileInfoBtn.textContent = 'Узлы установки (9) ▴';
       } else if (spec) {
         this.mobileInfoBtn.textContent = `${spec.title} ▴`;
@@ -1074,6 +1322,585 @@ const threeCtrl = {
     if (help && sim && sim.viewMode === '3d') {
       help.style.display = (this.isCompactUi() && !isHidden) ? 'none' : 'block';
     }
+  },
+
+  createDracoLoader() {
+    const loader = new THREE.GLTFLoader();
+    if (typeof THREE.DRACOLoader !== 'undefined') {
+      const draco = new THREE.DRACOLoader();
+      draco.setDecoderPath('./vendor/three/draco/gltf/');
+      loader.setDRACOLoader(draco);
+      return { loader, draco };
+    }
+    return { loader, draco: null };
+  },
+
+  // ==========================================================================
+  // РЕЖИМ «АКТИВНАЯ ЗОНА»: 163 ТВС-2М + 121 ПС СУЗ (INSTANCED + LIVE SIM)
+  // ==========================================================================
+  loadCoreUnitAsset() {
+    if (this.coreGroup) return Promise.resolve(this.coreGroup);
+    if (typeof THREE.GLTFLoader === 'undefined') {
+      return Promise.reject(new Error('GLTFLoader недоступен'));
+    }
+    const { loader, draco } = this.createDracoLoader();
+    return new Promise((resolve, reject) => {
+      loader.load('./vver1200_core_unit.glb', (gltf) => {
+        const src = gltf.scene;
+        const getPartMesh = (name) => {
+          const obj = src.getObjectByName(name);
+          if (!obj) return null;
+          if (obj.isMesh) return obj;
+          let found = null;
+          obj.traverse((c) => { if (!found && c.isMesh) found = c; });
+          return found;
+        };
+
+        const bundleMesh = getPartMesh('Core_FA_Bundle');
+        const hardMesh = getPartMesh('Core_FA_Hardware');
+        const spiderMesh = getPartMesh('Core_RCCA_Spiders');
+        const rodsMesh = getPartMesh('Core_RCCA_Rods');
+        const baseMesh = getPartMesh('Core_Support_Base');
+
+        if (!bundleMesh || !hardMesh || !spiderMesh || !rodsMesh) {
+          if (draco) draco.dispose();
+          reject(new Error('Неполный состав vver1200_core_unit.glb'));
+          return;
+        }
+
+        if ((!window.coreAssemblies || window.coreAssemblies.length !== 163) && typeof window.initCoreCartogram === 'function') {
+          window.initCoreCartogram();
+        }
+        const assemblies = Array.isArray(window.coreAssemblies) ? window.coreAssemblies : [];
+        const faCount = assemblies.length;
+
+        const grp = new THREE.Group();
+        grp.name = 'VVER1200_Core_Instanced';
+
+        if (baseMesh) {
+          const baseClone = baseMesh.clone();
+          baseClone.receiveShadow = true;
+          baseClone.castShadow = false;
+          grp.add(baseClone);
+        }
+
+        const makeInstMat = (srcMat, metalness, roughness) => {
+          const m = srcMat ? srcMat.clone() : new THREE.MeshStandardMaterial();
+          m.color.setHex(0xffffff);
+          m.metalness = metalness;
+          m.roughness = roughness;
+          m.envMapIntensity = 0.7;
+          return m;
+        };
+
+        const bundleInst = new THREE.InstancedMesh(bundleMesh.geometry, makeInstMat(bundleMesh.material, 0.28, 0.44), faCount);
+        const hardInst = new THREE.InstancedMesh(hardMesh.geometry, makeInstMat(hardMesh.material, 0.78, 0.28), faCount);
+        bundleInst.name = 'Core_FA_Bundle_Instanced';
+        hardInst.name = 'Core_FA_Hardware_Instanced';
+        bundleInst.frustumCulled = false;
+        hardInst.frustumCulled = false;
+        bundleInst.castShadow = true;
+        bundleInst.receiveShadow = true;
+        hardInst.castShadow = true;
+        hardInst.receiveShadow = true;
+
+        const rccaEntries = [];
+        const dummy = new THREE.Object3D();
+        const white = new THREE.Color(0xffffff);
+        const sq3Half = Math.sqrt(3) * 0.5;
+        const pitch = 0.236;
+
+        assemblies.forEach((a, idx) => {
+          const x = pitch * (a.q + a.r * 0.5);
+          const z = pitch * sq3Half * a.r;
+          a._posX3d = x;
+          a._posZ3d = z;
+          dummy.position.set(x, 0, z);
+          dummy.rotation.set(0, 0, 0);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          bundleInst.setMatrixAt(idx, dummy.matrix);
+          hardInst.setMatrixAt(idx, dummy.matrix);
+          bundleInst.setColorAt(idx, white);
+          hardInst.setColorAt(idx, white);
+          if (a.bank !== null) {
+            rccaEntries.push({ instIdx: rccaEntries.length, faIdx: idx, assembly: a, x, z });
+          }
+        });
+        bundleInst.instanceMatrix.needsUpdate = true;
+        hardInst.instanceMatrix.needsUpdate = true;
+        if (bundleInst.instanceColor) bundleInst.instanceColor.needsUpdate = true;
+        if (hardInst.instanceColor) hardInst.instanceColor.needsUpdate = true;
+
+        const rccaCount = Math.max(1, rccaEntries.length);
+        const spiderInst = new THREE.InstancedMesh(spiderMesh.geometry, makeInstMat(spiderMesh.material, 0.85, 0.24), rccaCount);
+        const rodsInst = new THREE.InstancedMesh(rodsMesh.geometry, makeInstMat(rodsMesh.material, 0.58, 0.36), rccaCount);
+        spiderInst.name = 'Core_RCCA_Spiders_Instanced';
+        rodsInst.name = 'Core_RCCA_Rods_Instanced';
+        spiderInst.frustumCulled = false;
+        rodsInst.frustumCulled = false;
+        spiderInst.castShadow = true;
+        rodsInst.castShadow = true;
+
+        rccaEntries.forEach((entry) => {
+          dummy.position.set(entry.x, 2.70, entry.z);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          spiderInst.setMatrixAt(entry.instIdx, dummy.matrix);
+          rodsInst.setMatrixAt(entry.instIdx, dummy.matrix);
+          spiderInst.setColorAt(entry.instIdx, white);
+          rodsInst.setColorAt(entry.instIdx, white);
+        });
+        spiderInst.instanceMatrix.needsUpdate = true;
+        rodsInst.instanceMatrix.needsUpdate = true;
+        if (spiderInst.instanceColor) spiderInst.instanceColor.needsUpdate = true;
+        if (rodsInst.instanceColor) rodsInst.instanceColor.needsUpdate = true;
+
+        // Шестигранный контур выделения выбранной ТВС-2М (над головкой на отметке 4.61 м)
+        const ringGeo = new THREE.RingGeometry(0.118, 0.136, 6);
+        ringGeo.rotateX(-Math.PI / 2);
+        const selRing = new THREE.Mesh(
+          ringGeo,
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+        );
+        selRing.position.set(0, 4.61, 0);
+        grp.add(selRing);
+
+        grp.add(bundleInst, hardInst, spiderInst, rodsInst);
+        grp.visible = false;
+        this.scene.add(grp);
+
+        this.coreGroup = grp;
+        this.coreBundleInst = bundleInst;
+        this.coreHardwareInst = hardInst;
+        this.coreRccaSpidersInst = spiderInst;
+        this.coreRccaRodsInst = rodsInst;
+        this.coreSupportBase = baseMesh ? grp.children[0] : null;
+        this.coreSelectionRing = selRing;
+        this.coreRccaMap = rccaEntries;
+
+        this.updateCoreLive(true);
+        if (draco) draco.dispose();
+        resolve(grp);
+      }, undefined, (err) => {
+        if (draco) draco.dispose();
+        reject(err);
+      });
+    });
+  },
+
+  isCoreAssemblyCut(a) {
+    if (!this.state.coreCutaway) return false;
+    return (a._posX3d > 0.08 && a._posZ3d > 0.08);
+  },
+
+  updateCoreLive(forceColors = false) {
+    if (!this.coreGroup || !Array.isArray(window.coreAssemblies)) return;
+    const assemblies = window.coreAssemblies;
+    const simState = window.sim || {};
+    const dummy = this._coreDummy || (this._coreDummy = new THREE.Object3D());
+    const c1 = this._coreCol1 || (this._coreCol1 = new THREE.Color());
+    const c2 = this._coreCol2 || (this._coreCol2 = new THREE.Color());
+    const steelCol = this._coreSteelCol || (this._coreSteelCol = new THREE.Color(0xcbd5e1));
+
+    // 1. Положение 121 кластера ПС СУЗ (в каждом кадре)
+    const getRod = typeof window.getAssemblyRodState === 'function' ? window.getAssemblyRodState : null;
+    this.coreRccaMap.forEach((entry) => {
+      const cut = this.isCoreAssemblyCut(entry.assembly);
+      const rod = getRod ? getRod(entry.assembly, simState) : { heightPct: entry.assembly.bank === 12 ? 72.4 : 100.0 };
+      const liftY = (Math.max(0, Math.min(100, rod.heightPct)) / 100.0) * 3.73;
+      dummy.position.set(entry.x, liftY, entry.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.setScalar(cut ? 0.0001 : 1.0);
+      dummy.updateMatrix();
+      this.coreRccaSpidersInst.setMatrixAt(entry.instIdx, dummy.matrix);
+      this.coreRccaRodsInst.setMatrixAt(entry.instIdx, dummy.matrix);
+    });
+    this.coreRccaSpidersInst.instanceMatrix.needsUpdate = true;
+    this.coreRccaRodsInst.instanceMatrix.needsUpdate = true;
+
+    // 2. Цвета слоёв и телеметрия (~4 Гц или при переключении слоя/разреза/выбора)
+    const now = performance.now();
+    if (!forceColors && now - this.coreLastColorSync < 240) return;
+    this.coreLastColorSync = now;
+
+    const layer = this.state.coreLayer || 'metal';
+    const isColorLayer = layer === 'kq' || layer === 'banks';
+    if (this.coreBundleInst && this.coreBundleInst.material) {
+      this.coreBundleInst.material.metalness = isColorLayer ? 0.12 : 0.30;
+      this.coreBundleInst.material.roughness = isColorLayer ? 0.58 : 0.44;
+      this.coreBundleInst.material.envMapIntensity = isColorLayer ? 0.32 : 0.70;
+    }
+    if (this.coreHardwareInst && this.coreHardwareInst.material) {
+      this.coreHardwareInst.material.metalness = isColorLayer ? 0.25 : 0.78;
+      this.coreHardwareInst.material.roughness = isColorLayer ? 0.48 : 0.28;
+      this.coreHardwareInst.material.envMapIntensity = isColorLayer ? 0.40 : 0.75;
+    }
+    const selId = this.state.selectedCoreFaId || 82;
+    const updateTel = typeof window.updateAssemblyTelemetry === 'function' ? window.updateAssemblyTelemetry : null;
+    const palette = window.BANK_PALETTE || {};
+
+    assemblies.forEach((a, idx) => {
+      if (updateTel) updateTel(a, simState);
+      const cut = this.isCoreAssemblyCut(a);
+      dummy.position.set(a._posX3d || 0, 0, a._posZ3d || 0);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.setScalar(cut ? 0.0001 : 1.0);
+      dummy.updateMatrix();
+      this.coreBundleInst.setMatrixAt(idx, dummy.matrix);
+      this.coreHardwareInst.setMatrixAt(idx, dummy.matrix);
+
+      const isSel = a.id === selId;
+      if (layer === 'kq') {
+        const kq = a.currentKq || 1.0;
+        const hex = kq >= 1.24 ? '#E11D48' : (kq >= 1.15 ? '#F59E0B' : (kq >= 0.86 ? '#0284C7' : '#38BDF8'));
+        c1.set(hex);
+        c2.copy(c1).lerp(steelCol, 0.35);
+      } else if (layer === 'banks') {
+        const st = palette[a.bank || 0];
+        if (a.bank) {
+          c1.set(st ? st.fill : '#94A3B8');
+          c2.copy(c1).lerp(steelCol, 0.28);
+        } else {
+          c1.set('#CBD5E1');
+          c2.set('#E2E8F0');
+        }
+      } else {
+        // Реалистичный цвет металла: свежесть топлива слегка варьирует оттенок оболочки Э-110
+        const yr = a.campaignYear || 1;
+        c1.set(yr === 1 ? '#c4beb2' : (yr === 2 ? '#b8b2a6' : (yr === 3 ? '#a6a198' : '#96928a')));
+        c2.set('#d2d8e0');
+      }
+      if (isSel) {
+        c1.lerp(new THREE.Color(0x38bdf8), 0.35);
+        c2.set(0x38bdf8);
+      }
+      c1.convertSRGBToLinear();
+      c2.convertSRGBToLinear();
+      this.coreBundleInst.setColorAt(idx, c1);
+      this.coreHardwareInst.setColorAt(idx, c2);
+    });
+
+    this.coreBundleInst.instanceMatrix.needsUpdate = true;
+    this.coreHardwareInst.instanceMatrix.needsUpdate = true;
+    if (this.coreBundleInst.instanceColor) this.coreBundleInst.instanceColor.needsUpdate = true;
+    if (this.coreHardwareInst.instanceColor) this.coreHardwareInst.instanceColor.needsUpdate = true;
+
+    this.coreRccaMap.forEach((entry) => {
+      const a = entry.assembly;
+      if (layer === 'banks') {
+        const st = palette[a.bank || 0];
+        c1.set(st ? st.fill : '#64748B');
+        c2.copy(c1).lerp(new THREE.Color(0x1e293b), 0.35);
+      } else {
+        c1.set(a.bank === 12 ? '#60a5fa' : '#d5dce4');
+        c2.set(a.bank === 12 ? '#2563eb' : '#374250');
+      }
+      c1.convertSRGBToLinear();
+      c2.convertSRGBToLinear();
+      this.coreRccaSpidersInst.setColorAt(entry.instIdx, c1);
+      this.coreRccaRodsInst.setColorAt(entry.instIdx, c2);
+    });
+    if (this.coreRccaSpidersInst.instanceColor) this.coreRccaSpidersInst.instanceColor.needsUpdate = true;
+    if (this.coreRccaRodsInst.instanceColor) this.coreRccaRodsInst.instanceColor.needsUpdate = true;
+
+    const selA = assemblies.find((a) => a.id === selId) || assemblies[81] || assemblies[0];
+    if (selA && this.coreSelectionRing) {
+      this.coreSelectionRing.visible = !this.isCoreAssemblyCut(selA);
+      this.coreSelectionRing.position.set(selA._posX3d || 0, 4.61, selA._posZ3d || 0);
+    }
+    if (this.state.viewKind === 'core' && selA) {
+      this.renderCoreAssemblyCard(selA);
+    }
+  },
+
+  renderCoreAssemblyCard(a) {
+    if (!this.cardEl || !a) return;
+    const s = window.sim || {};
+    const rod = typeof window.getAssemblyRodState === 'function'
+      ? window.getAssemblyRodState(a, s)
+      : { hasRod: Boolean(a.bank), heightCm: 373, depthCm: 0 };
+    const grp12Cm = ((s.az1Tripped ? 0 : (typeof s.group10Pos === 'number' ? s.group10Pos : 72.4)) * 3.73).toFixed(0);
+    const grpAzCm = ((s.az1Tripped ? 0 : (typeof s.groups1to9Pos === 'number' ? s.groups1to9Pos : 100.0)) * 3.73).toFixed(0);
+
+    this.cardEl.classList.remove('hidden');
+    if (this.cardTagEl) this.cardTagEl.textContent = `АКТИВНАЯ ЗОНА В-491 · ${a.fuelType || 'Z49'} (${a.campaignYear || 1}-й год)`;
+    if (this.cardTitleEl) this.cardTitleEl.textContent = `ТВС-2М №${a.id} (${a.coordLabel ? a.coordLabel.split(' ')[0] : 'центр'})`;
+    if (this.cardDescEl) {
+      this.cardDescEl.textContent = a.bank
+        ? (a.bank === 12
+          ? `Регулирующая группа №12 (АРМ): высота H = ${rod.heightCm.toFixed(0)} см от низа зоны.`
+          : `Группа АЗ №${a.bank}: высота H = ${rod.heightCm.toFixed(0)} см от низа зоны (при АЗ-1 падает за 1,2–4,0 с).`)
+        : 'ТВС без кластера ПС СУЗ (свободные каналы под штанги).';
+    }
+    if (this.cardSpecsEl) {
+      const rows = [
+        ['Мощность / Kq', `${(a.powerMW || 19.6).toFixed(2)} МВт · ${Number(a.currentKq || 1).toFixed(3)}`],
+        ['T вых / T обол', `${(a.outletTemp || 329.7).toFixed(1)} / ${(a.cladTempC || 342).toFixed(1)} °C`],
+        ['Запас DNBR', `${(a.dnbr || 2.15).toFixed(2)}`],
+        ['Обогащение / выг.', `${(a.enrichment || 4.9).toFixed(1)}% · ${(a.burnupMWd || 0).toFixed(1)}`],
+        ['Гр. №12 (раб.)', `H = ${grp12Cm} см`],
+        ['Гр. №1–11 (АЗ)', `H = ${grpAzCm} см`]
+      ];
+      this.cardSpecsEl.innerHTML = '';
+      rows.forEach(([label, val]) => {
+        const item = document.createElement('div');
+        item.className = 'vver-spec-item';
+        item.innerHTML = `<div class="vver-spec-label">${label}</div><div class="vver-spec-val">${val}</div>`;
+        this.cardSpecsEl.appendChild(item);
+      });
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vver-card-action-btn';
+      btn.textContent = 'Осмотреть ТВС-2М крупно →';
+      btn.addEventListener('click', () => this.showTvs());
+      this.cardSpecsEl.appendChild(btn);
+    }
+    this.updateMobileCardUi();
+  },
+
+  selectCoreAssembly3D(faId) {
+    if (!Array.isArray(window.coreAssemblies)) return;
+    const target = window.coreAssemblies.find((x) => x.id === faId);
+    if (!target) return;
+    this.state.selectedCoreFaId = target.id;
+    if (window.sim) window.sim.selectedAssemblyId = target.id;
+    this.updateCoreLive(true);
+  },
+
+  setCoreLayer(layer) {
+    if (!['metal', 'kq', 'banks'].includes(layer)) return;
+    this.state.coreLayer = layer;
+    this.updateCoreLive(true);
+    this.updateToolbarButtons();
+    if (typeof sound !== 'undefined' && sound.click) sound.click(560);
+  },
+
+  toggleCoreCutaway() {
+    this.state.coreCutaway = !this.state.coreCutaway;
+    this.updateCoreLive(true);
+    this.updateToolbarButtons();
+    if (typeof sound !== 'undefined' && sound.click) sound.click(540);
+  },
+
+  async showCore() {
+    if (this.state.xray) this.setXRay(false);
+    if (this.explodedTarget > 0 || this.explodedProgress > 0) this.setExploded(0, true);
+    try {
+      await this.loadCoreUnitAsset();
+    } catch (err) {
+      console.warn('Не удалось загрузить vver1200_core_unit.glb:', err);
+      if (typeof addLog === 'function') addLog('3D: ошибка загрузки модели активной зоны.', 'warn');
+      return;
+    }
+    this.state.viewKind = 'core';
+    this.state.equipmentMode = false;
+    this.state.detailId = null;
+    if (window.sim && window.sim.selectedAssemblyId) {
+      this.state.selectedCoreFaId = window.sim.selectedAssemblyId;
+    }
+    this.applyViewState();
+    this.updateCoreLive(true);
+    if (this.isCompactUi() && this.cardEl) {
+      this.cardEl.classList.add('hidden');
+      this.updateMobileCardUi();
+    }
+    this.setPreset('iso');
+  },
+
+  // ==========================================================================
+  // РЕЖИМ «ТВС-2М»: ДЕТАЛЬНАЯ КАССЕТА 1:1 (vver1200_tvs2m.glb)
+  // ==========================================================================
+  loadTvsAsset() {
+    if (this.tvsModel) return Promise.resolve(this.tvsModel);
+    if (typeof THREE.GLTFLoader === 'undefined') {
+      return Promise.reject(new Error('GLTFLoader недоступен'));
+    }
+    const { loader, draco } = this.createDracoLoader();
+    return new Promise((resolve, reject) => {
+      loader.load('./vver1200_tvs2m.glb', (gltf) => {
+        const model = gltf.scene;
+        model.name = 'VVER1200_TVS2M_GLB';
+        const partMap = {
+          'TVS_Tail': 'tvs_tail',
+          'TVS_Head': 'tvs_head',
+          'TVS_Spacer_Grids': 'tvs_grids',
+          'TVS_Guide_Tubes': 'tvs_guide_tubes',
+          'TVS_Central_Tube': 'tvs_guide_tubes',
+          'TVS_Fuel_Rods_Back': 'tvs_fuel_rods',
+          'TVS_Fuel_Rods_Front': 'tvs_fuel_rods',
+          'TVS_RCCA_Cluster': 'tvs_rcca'
+        };
+        const mapOf = (obj) => {
+          for (let o = obj; o; o = o.parent) {
+            if (partMap[o.name]) return partMap[o.name];
+          }
+          return 'tvs_overview';
+        };
+        model.traverse((c) => {
+          if (!c.isMesh) return;
+          c.castShadow = true;
+          c.receiveShadow = true;
+          const compId = mapOf(c);
+          c.userData.componentId = compId;
+          if (c.material) c.material.envMapIntensity = 0.75;
+        });
+
+        this.tvsFrontRods = model.getObjectByName('TVS_Fuel_Rods_Front');
+        this.tvsRccaCluster = model.getObjectByName('TVS_RCCA_Cluster');
+        if (this.tvsFrontRods) this.tvsFrontRods.visible = !this.state.tvsCutaway;
+
+        model.visible = false;
+        this.scene.add(model);
+        this.tvsModel = model;
+        if (draco) draco.dispose();
+        resolve(model);
+      }, undefined, (err) => {
+        if (draco) draco.dispose();
+        reject(err);
+      });
+    });
+  },
+
+  toggleTvsCutaway() {
+    this.state.tvsCutaway = !this.state.tvsCutaway;
+    if (this.tvsFrontRods) this.tvsFrontRods.visible = !this.state.tvsCutaway;
+    this.updateToolbarButtons();
+    if (typeof sound !== 'undefined' && sound.click) sound.click(540);
+  },
+
+  toggleTvsRodSync() {
+    this.state.tvsRodSyncSim = !this.state.tvsRodSyncSim;
+    this.updateToolbarButtons();
+    if (typeof sound !== 'undefined' && sound.click) sound.click(560);
+  },
+
+  setTvsRodPct(pct, fromSlider = false) {
+    const val = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (fromSlider) this.state.tvsRodSyncSim = false;
+    this.state.tvsRodPct = val;
+    this.updateToolbarButtons();
+  },
+
+  async showTvs() {
+    if (this.state.xray) this.setXRay(false);
+    if (this.explodedTarget > 0 || this.explodedProgress > 0) this.setExploded(0, true);
+    try {
+      await this.loadTvsAsset();
+    } catch (err) {
+      console.warn('Не удалось загрузить vver1200_tvs2m.glb:', err);
+      if (typeof addLog === 'function') addLog('3D: ошибка загрузки модели ТВС-2М.', 'warn');
+      return;
+    }
+    this.state.viewKind = 'tvs';
+    this.state.equipmentMode = false;
+    this.state.detailId = null;
+    this.applyViewState();
+    this.selectComponent('tvs_overview', false);
+    if (this.isCompactUi() && this.cardEl) {
+      this.cardEl.classList.add('hidden');
+      this.updateMobileCardUi();
+    }
+    this.setPreset('iso');
+  },
+
+  // ==========================================================================
+  // РЕЖИМ «ТВЭЛ И UO₂»: МАКРО-РАЗРЕЗ 100× (vver1200_fuel_rod.glb)
+  // ==========================================================================
+  loadFuelRodAsset() {
+    if (this.fuelRodModel) return Promise.resolve(this.fuelRodModel);
+    if (typeof THREE.GLTFLoader === 'undefined') {
+      return Promise.reject(new Error('GLTFLoader недоступен'));
+    }
+    const { loader, draco } = this.createDracoLoader();
+    return new Promise((resolve, reject) => {
+      loader.load('./vver1200_fuel_rod.glb', (gltf) => {
+        const model = gltf.scene;
+        model.name = 'VVER1200_FuelRod_GLB';
+        const partMap = {
+          'Rod_Cladding': 'rod_cladding',
+          'Rod_Plug_Bottom': 'rod_plugs',
+          'Rod_Plug_Top': 'rod_plugs',
+          'Rod_Spring': 'rod_spring',
+          'Rod_Pellets_Fixed': 'rod_pellets',
+          'Rod_Pellets_Slide': 'rod_pellets',
+          'Rod_Pellet_Hero': 'rod_pellet_hero'
+        };
+        const mapOf = (obj) => {
+          for (let o = obj; o; o = o.parent) {
+            if (partMap[o.name]) return partMap[o.name];
+          }
+          return 'rod_overview';
+        };
+        model.traverse((c) => {
+          if (!c.isMesh) return;
+          c.castShadow = true;
+          c.receiveShadow = true;
+          c.userData.componentId = mapOf(c);
+          if (c.material) c.material.envMapIntensity = 0.75;
+        });
+
+        this.rodPelletsSlide = model.getObjectByName('Rod_Pellets_Slide');
+        this.rodSpringMesh = model.getObjectByName('Rod_Spring');
+        if (this.rodPelletsSlide) this.rodSlideBasePos = this.rodPelletsSlide.position.clone();
+        if (this.rodSpringMesh) this.rodSpringBasePos = this.rodSpringMesh.position.clone();
+
+        model.visible = false;
+        this.scene.add(model);
+        this.fuelRodModel = model;
+        if (draco) draco.dispose();
+        resolve(model);
+      }, undefined, (err) => {
+        if (draco) draco.dispose();
+        reject(err);
+      });
+    });
+  },
+
+  toggleRodExplode() {
+    this.rodExplodeTarget = this.rodExplodeTarget > 0.5 ? 0.0 : 1.0;
+    this.updateToolbarButtons();
+    if (typeof sound !== 'undefined' && sound.click) sound.click(540);
+  },
+
+  applyRodExploded(progress) {
+    const k = Math.max(0, Math.min(1, progress));
+    if (this.rodPelletsSlide && this.rodSlideBasePos) {
+      this.rodPelletsSlide.position.set(
+        this.rodSlideBasePos.x + 0.55 * k,
+        this.rodSlideBasePos.y,
+        this.rodSlideBasePos.z + 2.15 * k
+      );
+    }
+    if (this.rodSpringMesh && this.rodSpringBasePos) {
+      this.rodSpringMesh.position.set(
+        this.rodSpringBasePos.x + 1.15 * k,
+        this.rodSpringBasePos.y,
+        this.rodSpringBasePos.z
+      );
+    }
+  },
+
+  async showFuelRod() {
+    if (this.state.xray) this.setXRay(false);
+    if (this.explodedTarget > 0 || this.explodedProgress > 0) this.setExploded(0, true);
+    try {
+      await this.loadFuelRodAsset();
+    } catch (err) {
+      console.warn('Не удалось загрузить vver1200_fuel_rod.glb:', err);
+      if (typeof addLog === 'function') addLog('3D: ошибка загрузки модели твэла.', 'warn');
+      return;
+    }
+    this.state.viewKind = 'fuelrod';
+    this.state.equipmentMode = false;
+    this.state.detailId = null;
+    this.applyViewState();
+    this.selectComponent('rod_overview', false);
+    if (this.isCompactUi() && this.cardEl) {
+      this.cardEl.classList.add('hidden');
+      this.updateMobileCardUi();
+    }
+    this.setPreset('iso');
   },
 
   async showOverview() {
@@ -1091,6 +1918,7 @@ const threeCtrl = {
       }
     }
 
+    this.state.viewKind = 'overview';
     this.state.equipmentMode = true;
     this.state.detailId = null;
     if (this.equipmentMeshes) {
@@ -1106,6 +1934,7 @@ const threeCtrl = {
   },
 
   showReactor() {
+    this.state.viewKind = 'reactor';
     this.state.equipmentMode = false;
     this.state.detailId = null;
     this.applyViewState();
@@ -1118,16 +1947,64 @@ const threeCtrl = {
   },
 
   updateToolbarButtons() {
-    const isReactor = !this.state.equipmentMode;
-    const btnReactor = document.getElementById('btnThreeReactor');
-    const btnOverview = document.getElementById('btnThreeOverview');
-    if (btnReactor) btnReactor.classList.toggle('active', isReactor);
-    if (btnOverview) btnOverview.classList.toggle('active', !isReactor);
+    const kind = this.state.viewKind || (this.state.equipmentMode ? 'overview' : 'reactor');
+    const setAct = (id, on) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('active', Boolean(on));
+    };
+    setAct('btnThreeOverview', kind === 'overview');
+    setAct('btnThreeReactor', kind === 'reactor');
+    setAct('btnThreeCore', kind === 'core');
+    setAct('btnThreeTvs', kind === 'tvs');
+    setAct('btnThreeFuelRod', kind === 'fuelrod');
+
     const arBtn = document.getElementById('btnThreeAutoRotate');
     if (arBtn && this.controls) arBtn.classList.toggle('active', Boolean(this.controls.autoRotate));
-    // Разборка относится только к сцене корпуса реактора
-    const explodeGroup = document.getElementById('threeExplodeGroup');
-    if (explodeGroup) explodeGroup.style.display = isReactor ? 'flex' : 'none';
+
+    const showGrp = (id, visible) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = visible ? 'flex' : 'none';
+    };
+    showGrp('threeExplodeGroup', kind === 'reactor');
+    showGrp('threeCoreGroup', kind === 'core');
+    showGrp('threeTvsGroup', kind === 'tvs');
+    showGrp('threeFuelRodGroup', kind === 'fuelrod');
+
+    if (kind === 'core') {
+      setAct('btnCoreLayerMetal', this.state.coreLayer === 'metal');
+      setAct('btnCoreLayerKq', this.state.coreLayer === 'kq');
+      setAct('btnCoreLayerBanks', this.state.coreLayer === 'banks');
+      const cutBtn = document.getElementById('btnCoreCutaway');
+      if (cutBtn) {
+        cutBtn.classList.toggle('active', this.state.coreCutaway);
+        cutBtn.setAttribute('aria-pressed', this.state.coreCutaway ? 'true' : 'false');
+      }
+    }
+    if (kind === 'tvs') {
+      const cutBtn = document.getElementById('btnTvsCutaway');
+      if (cutBtn) {
+        cutBtn.classList.toggle('active', this.state.tvsCutaway);
+        cutBtn.setAttribute('aria-pressed', this.state.tvsCutaway ? 'true' : 'false');
+      }
+      const syncBtn = document.getElementById('btnTvsRodSync');
+      if (syncBtn) {
+        syncBtn.classList.toggle('active', this.state.tvsRodSyncSim);
+        syncBtn.setAttribute('aria-pressed', this.state.tvsRodSyncSim ? 'true' : 'false');
+      }
+      const rng = document.getElementById('tvsRodRange');
+      const valEl = document.getElementById('tvsRodVal');
+      if (rng) rng.value = String(Math.round(this.state.tvsRodPct));
+      if (valEl) valEl.textContent = `${Math.round((this.state.tvsRodPct / 100) * 373)} см`;
+    }
+    if (kind === 'fuelrod') {
+      const exBtn = document.getElementById('btnRodExplode');
+      const on = this.rodExplodeTarget > 0.5;
+      if (exBtn) {
+        exBtn.classList.toggle('active', on);
+        exBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        exBtn.textContent = on ? 'Собрать твэл' : 'Выдвинуть таблетки';
+      }
+    }
   },
 
   // Отдельный экран узла. Реактор открывает подробную сцену корпуса,
@@ -1223,21 +2100,33 @@ const threeCtrl = {
   },
 
   applyViewState() {
+    const kind = this.state.viewKind || (this.state.equipmentMode ? 'overview' : 'reactor');
     const { equipmentMode, detailId } = this.state;
-    const isOverview = equipmentMode && !detailId;
-    const isReactor = !equipmentMode;
+    const isOverview = kind === 'overview' && !detailId;
+    const isReactor = kind === 'reactor';
 
-    if (this.equipmentModel) this.equipmentModel.visible = equipmentMode;
+    if (this.equipmentModel) this.equipmentModel.visible = kind === 'overview';
     if (this.rpvModel) this.rpvModel.visible = isReactor;
+    if (this.coreGroup) this.coreGroup.visible = kind === 'core';
+    if (this.tvsModel) this.tvsModel.visible = kind === 'tvs';
+    if (this.fuelRodModel) this.fuelRodModel.visible = kind === 'fuelrod';
     if (this.envGroup) this.envGroup.visible = isReactor;
-    if (this.scene) {
-      this.scene.fog = equipmentMode ? null : new THREE.FogExp2(0x070c14, 0.0085);
-      // Карта отражений в обоих режимах: без неё металл корпуса и ВКУ выглядит почти чёрным
-      this.scene.environment = equipmentMode ? this.getEquipmentEnvironment() : this.getReactorEnvironment();
-      if (this.renderer) this.renderer.toneMappingExposure = equipmentMode ? 0.72 : 0.95;
-    }
-    if (this.controls) this.controls.maxDistance = equipmentMode ? 130.0 : 95.0;
 
+    if (this.scene) {
+      this.scene.fog = isReactor ? new THREE.FogExp2(0x070c14, 0.0085) : null;
+      this.scene.environment = (kind === 'overview') ? this.getEquipmentEnvironment() : this.getReactorEnvironment();
+      if (this.renderer) {
+        this.renderer.toneMappingExposure = kind === 'overview' ? 0.72 : (kind === 'core' ? 0.88 : (kind === 'reactor' ? 0.95 : 1.05));
+      }
+    }
+    if (this.controls) {
+      this.controls.minDistance = kind === 'tvs' ? 0.8 : (kind === 'fuelrod' ? 2.6 : (kind === 'core' ? 1.8 : 3.5));
+      this.controls.maxDistance = kind === 'overview' ? 130.0 : (kind === 'reactor' ? 95.0 : 32.0);
+    }
+
+    (this.pinElements || []).forEach((pin) => {
+      pin.el.style.display = (pin.mode === kind) ? 'flex' : 'none';
+    });
     this.updateLabelsVisibility();
     this.setEquipmentHighlight(null);
     this.state.hoveredId = null;
@@ -1249,9 +2138,10 @@ const threeCtrl = {
     const help = document.getElementById('threeHelpBadge');
     if (help) {
       const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-      help.textContent = (isCoarse ? '1 палец — вращение • 2 пальца — масштаб и сдвиг' : 'ЛКМ — вращение • ПКМ — сдвиг • колесо — масштаб')
-        + (isOverview ? (isCoarse ? ' • касание узла — отдельный экран' : ' • клик по узлу — отдельный экран')
-          : isReactor ? (isCoarse ? ' • касание узла — карточка' : ' • клик по узлу — карточка') : '');
+      const baseHelp = isCoarse ? '1 палец — вращение • 2 пальца — масштаб и сдвиг' : 'ЛКМ — вращение • ПКМ — сдвиг • колесо — масштаб';
+      const tail = isOverview ? (isCoarse ? ' • касание узла — отдельный экран' : ' • клик по узлу — отдельный экран')
+        : (kind === 'core' ? ' • клик по ТВС — паспорт' : (kind === 'reactor' || kind === 'tvs' || kind === 'fuelrod' ? ' • клик по узлу — карточка' : ''));
+      help.textContent = baseHelp + tail;
     }
   },
 
@@ -1265,12 +2155,23 @@ const threeCtrl = {
 
   updateLabelsVisibility() {
     if (!this.labelsLayer) return;
-    this.labelsLayer.classList.toggle('hidden', !this.state.labelsVisible || this.state.equipmentMode);
+    const kind = this.state.viewKind || 'reactor';
+    const show = this.state.labelsVisible && (kind === 'reactor' || kind === 'tvs' || kind === 'fuelrod');
+    this.labelsLayer.classList.toggle('hidden', !show);
   },
 
   raycastMeshes() {
-    if (!this.state.equipmentMode) return this.interactableMeshes;
-    return this.state.detailId ? [] : this.equipmentMeshes;
+    const kind = this.state.viewKind || (this.state.equipmentMode ? 'overview' : 'reactor');
+    if (kind === 'overview') return this.state.detailId ? [] : this.equipmentMeshes;
+    if (kind === 'core') {
+      const arr = [];
+      if (this.coreBundleInst) arr.push(this.coreBundleInst);
+      if (this.coreHardwareInst) arr.push(this.coreHardwareInst);
+      return arr;
+    }
+    if (kind === 'tvs') return this.tvsModel ? [this.tvsModel] : [];
+    if (kind === 'fuelrod') return this.fuelRodModel ? [this.fuelRodModel] : [];
+    return this.interactableMeshes;
   },
 
   loadReactorAsset() {
@@ -1662,7 +2563,7 @@ const threeCtrl = {
       });
 
       this.labelsLayer.appendChild(pinEl);
-      this.pinElements.push({ id, el: pinEl, baseWorldPos: data.labelPos.clone() });
+      this.pinElements.push({ id, mode: data.mode || 'reactor', el: pinEl, baseWorldPos: data.labelPos.clone() });
     });
   },
 
@@ -1685,8 +2586,24 @@ const threeCtrl = {
 
       this.raycaster.setFromCamera(this.mouseNDC, this.camera);
       const hits = this.filterClipHits(this.raycaster.intersectObjects(this.raycastMeshes(), true));
+      const kind = this.state.viewKind || 'reactor';
 
       if (hits.length > 0) {
+        if (kind === 'core' && typeof hits[0].instanceId === 'number' && Array.isArray(window.coreAssemblies)) {
+          const a = window.coreAssemblies[hits[0].instanceId];
+          if (a) {
+            this.state.hoveredId = 'core_fa_' + a.id;
+            this.canvas.style.cursor = 'pointer';
+            if (this.hoverTooltip) {
+              const bankTxt = a.bank ? (a.bank === 12 ? 'Гр. 12 (раб.)' : `Гр. ${a.bank} (АЗ)`) : 'без ОР СУЗ';
+              this.hoverTooltip.textContent = `ТВС-2М №${a.id} · Kq ${Number(a.currentKq || 1).toFixed(2)} · ${bankTxt}`;
+              this.hoverTooltip.style.left = `${e.clientX - rect.left}px`;
+              this.hoverTooltip.style.top = `${e.clientY - rect.top}px`;
+              this.hoverTooltip.classList.add('visible');
+            }
+            return;
+          }
+        }
         const compId = hits[0].object.userData.componentId;
         if (compId && VVER_SPECS[compId]) {
           if (this.state.equipmentMode && this.state.hoveredId !== compId) this.setEquipmentHighlight(compId);
@@ -1721,7 +2638,16 @@ const threeCtrl = {
 
       this.raycaster.setFromCamera(this.mouseNDC, this.camera);
       const hits = this.filterClipHits(this.raycaster.intersectObjects(this.raycastMeshes(), true));
+      const kind = this.state.viewKind || 'reactor';
       if (hits.length > 0) {
+        if (kind === 'core' && typeof hits[0].instanceId === 'number' && Array.isArray(window.coreAssemblies)) {
+          const a = window.coreAssemblies[hits[0].instanceId];
+          if (a) {
+            this.selectCoreAssembly3D(a.id);
+            if (typeof sound !== 'undefined' && sound.click) sound.click(620);
+          }
+          return;
+        }
         const compId = hits[0].object.userData.componentId;
         if (compId) {
           if (this.state.equipmentMode) this.showNode(compId);
@@ -1734,35 +2660,47 @@ const threeCtrl = {
     this.canvas.addEventListener('pointermove', this._boundPointerMove);
     this.canvas.addEventListener('pointerup', this._boundPointerUp);
 
-    const btnOverview = document.getElementById('btnThreeOverview');
-    if (btnOverview) {
-      btnOverview.addEventListener('click', () => {
-        this.showOverview();
-        if (typeof sound !== 'undefined' && sound.click) sound.click(580);
-      });
-    }
+    const bindClick = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', fn);
+    };
+    bindClick('btnThreeOverview', () => {
+      this.showOverview();
+      if (typeof sound !== 'undefined' && sound.click) sound.click(580);
+    });
+    bindClick('btnThreeReactor', () => {
+      this.showReactor();
+      if (typeof sound !== 'undefined' && sound.click) sound.click(580);
+    });
+    bindClick('btnThreeCore', () => {
+      this.showCore();
+      if (typeof sound !== 'undefined' && sound.click) sound.click(580);
+    });
+    bindClick('btnThreeTvs', () => {
+      this.showTvs();
+      if (typeof sound !== 'undefined' && sound.click) sound.click(580);
+    });
+    bindClick('btnThreeFuelRod', () => {
+      this.showFuelRod();
+      if (typeof sound !== 'undefined' && sound.click) sound.click(580);
+    });
+    bindClick('btnThreeAutoRotate', () => this.toggleAutoRotate());
+    bindClick('btnThreeExplode', () => this.toggleExploded());
+    bindClick('btnThreeXRay', () => this.toggleXRay());
 
-    const btnReactor = document.getElementById('btnThreeReactor');
-    if (btnReactor) {
-      btnReactor.addEventListener('click', () => {
-        this.showReactor();
-        if (typeof sound !== 'undefined' && sound.click) sound.click(580);
-      });
-    }
+    bindClick('btnCoreLayerMetal', () => this.setCoreLayer('metal'));
+    bindClick('btnCoreLayerKq', () => this.setCoreLayer('kq'));
+    bindClick('btnCoreLayerBanks', () => this.setCoreLayer('banks'));
+    bindClick('btnCoreCutaway', () => this.toggleCoreCutaway());
 
-    const autoRotBtn = document.getElementById('btnThreeAutoRotate');
-    if (autoRotBtn) {
-      autoRotBtn.addEventListener('click', () => this.toggleAutoRotate());
+    bindClick('btnTvsCutaway', () => this.toggleTvsCutaway());
+    bindClick('btnTvsRodSync', () => this.toggleTvsRodSync());
+    const tvsRodRange = document.getElementById('tvsRodRange');
+    if (tvsRodRange) {
+      tvsRodRange.addEventListener('input', () => this.setTvsRodPct(Number(tvsRodRange.value), true));
     }
+    bindClick('btnRodExplode', () => this.toggleRodExplode());
 
-    const explodeBtn = document.getElementById('btnThreeExplode');
-    if (explodeBtn) {
-      explodeBtn.addEventListener('click', () => this.toggleExploded());
-    }
-    const xrayBtn = document.getElementById('btnThreeXRay');
-    if (xrayBtn) {
-      xrayBtn.addEventListener('click', () => this.toggleXRay());
-    }
     const explodeRange = document.getElementById('threeExplodeRange');
     if (explodeRange) {
       explodeRange.addEventListener('input', () => this.setExploded(Number(explodeRange.value) / 100));
@@ -1797,6 +2735,17 @@ const threeCtrl = {
         nodeBtn.addEventListener('click', () => this.showNode(nodeId));
         this.cardSpecsEl.appendChild(nodeBtn);
       });
+      if (info.actionLabel && info.actionMode) {
+        const actBtn = document.createElement('button');
+        actBtn.type = 'button';
+        actBtn.className = 'vver-card-action-btn';
+        actBtn.textContent = info.actionLabel;
+        actBtn.addEventListener('click', () => {
+          if (info.actionMode === 'fuelrod') this.showFuelRod();
+          else if (info.actionMode === 'tvs') this.showTvs();
+        });
+        this.cardSpecsEl.appendChild(actBtn);
+      }
     }
 
     this.pinElements.forEach((p) => {
@@ -1857,16 +2806,26 @@ const threeCtrl = {
 
   setPreset(preset) {
     if (!this.controls || !this.camera) return;
-    if (this.state.equipmentMode && this.state.detailId) {
+    const kind = this.state.viewKind || (this.state.equipmentMode ? 'overview' : 'reactor');
+    if (kind === 'overview' && this.state.detailId) {
       this.frameNode();
       return;
     }
-    const equipmentView = this.state.equipmentMode
+    const equipmentView = (kind === 'overview')
       ? EQUIPMENT_VIEWS[preset === 'overview' ? 'iso' : preset === 'bottom' ? 'ulr' : preset === 'core' ? 'vessel' : preset]
       : null;
     if (equipmentView) {
       this.state.camTargetPos.set(...equipmentView.pos);
       this.state.camTargetLook.set(...equipmentView.look);
+    } else if (kind === 'core' && (preset === 'iso' || preset === 'overview')) {
+      this.state.camTargetPos.set(6.4, 9.8, 8.4);
+      this.state.camTargetLook.set(0.45, 3.4, 0);
+    } else if (kind === 'tvs' && (preset === 'iso' || preset === 'overview')) {
+      this.state.camTargetPos.set(4.6, 3.8, 7.8);
+      this.state.camTargetLook.set(0.35, 3.1, 0);
+    } else if (kind === 'fuelrod' && (preset === 'iso' || preset === 'overview')) {
+      this.state.camTargetPos.set(3.2, 5.2, 16.5);
+      this.state.camTargetLook.set(0.5, 3.5, 0.4);
     } else if (preset === 'iso' || preset === 'overview') {
       this.state.camTargetPos.set(17.0, 17.0, 24.0);
       this.state.camTargetLook.set(0, 9.7, 0);
@@ -2179,6 +3138,37 @@ const threeCtrl = {
       this.applyExploded(this.explodedProgress);
     }
 
+    // Анимация и живая синхронизация режимов активной зоны
+    const kind = this.state.viewKind || 'reactor';
+    if (kind === 'core' && this.coreGroup) {
+      this.updateCoreLive(false);
+    } else if (kind === 'tvs' && this.tvsRccaCluster) {
+      let targetPct = this.state.tvsRodPct;
+      if (this.state.tvsRodSyncSim && window.sim) {
+        targetPct = window.sim.az1Tripped ? 0.0 : (typeof window.sim.group10Pos === 'number' ? window.sim.group10Pos : 72.4);
+        if (Math.abs(targetPct - this.state.tvsRodPct) > 0.2) {
+          this.state.tvsRodPct = targetPct;
+          const rng = document.getElementById('tvsRodRange');
+          const valEl = document.getElementById('tvsRodVal');
+          if (rng) rng.value = String(Math.round(targetPct));
+          if (valEl) valEl.textContent = `${Math.round((targetPct / 100) * 373)} см`;
+        }
+      }
+      const targetLift = (Math.max(0, Math.min(100, targetPct)) / 100.0) * 3.73;
+      this.tvsRccaCurrentLift += (targetLift - this.tvsRccaCurrentLift) * Math.min(1.0, dt * 8.0);
+      this.tvsRccaCluster.position.y = this.tvsRccaCurrentLift;
+      const rccaPin = (this.pinElements || []).find((p) => p.id === 'tvs_rcca');
+      if (rccaPin) rccaPin.baseWorldPos.y = 4.62 + this.tvsRccaCurrentLift;
+    } else if (kind === 'fuelrod' && this.fuelRodModel) {
+      if (Math.abs(this.rodExplodeProgress - this.rodExplodeTarget) > 0.0005) {
+        this.rodExplodeProgress += (this.rodExplodeTarget - this.rodExplodeProgress) * Math.min(1.0, dt * 6.5);
+        this.applyRodExploded(this.rodExplodeProgress);
+      } else if (this.rodExplodeProgress !== this.rodExplodeTarget) {
+        this.rodExplodeProgress = this.rodExplodeTarget;
+        this.applyRodExploded(this.rodExplodeProgress);
+      }
+    }
+
     // Плавная интерполяция перемещения камеры
     if (this.state.camAnimating) {
       this.camera.position.lerp(this.state.camTargetPos, Math.min(1, dt * 5.2));
@@ -2208,11 +3198,16 @@ const threeCtrl = {
 
       const insideVisible = this.explodedProgress > 0.35 || this.state.xray;
       this.pinElements.forEach((pin) => {
+        if (pin.mode !== kind) {
+          pin.el.style.opacity = '0';
+          pin.el.style.pointerEvents = 'none';
+          return;
+        }
         this.projectedVec.copy(pin.baseWorldPos);
         this.projectedVec.project(this.camera);
 
         const spec = VVER_SPECS[pin.id];
-        if ((spec && spec.internal && !insideVisible) || this.projectedVec.z > 1.0 || this.projectedVec.z < -1.0) {
+        if ((kind === 'reactor' && spec && spec.internal && !insideVisible) || this.projectedVec.z > 1.0 || this.projectedVec.z < -1.0) {
           pin.el.style.opacity = '0';
           pin.el.style.pointerEvents = 'none';
         } else {
@@ -2273,12 +3268,29 @@ const threeCtrl = {
     window.vverModel = null;
     this.vverModel = null;
     this.envGroup = null;
+    this.coreGroup = null;
+    this.coreBundleInst = null;
+    this.coreHardwareInst = null;
+    this.coreRccaSpidersInst = null;
+    this.coreRccaRodsInst = null;
+    this.coreSupportBase = null;
+    this.coreSelectionRing = null;
+    this.coreRccaMap = [];
+    this.tvsModel = null;
+    this.tvsFrontRods = null;
+    this.tvsRccaCluster = null;
+    this.fuelRodModel = null;
+    this.rodPelletsSlide = null;
+    this.rodSpringMesh = null;
+    this.rodExplodeProgress = 0.0;
+    this.rodExplodeTarget = 0.0;
     this.equipmentModel = null;
     this.equipmentMeshes = [];
     this.equipmentMaterials = {};
     this.detailMeshes = [];
     this.equipmentEnvironment = null;
-    this.state.equipmentMode = true;
+    this.state.viewKind = 'reactor';
+    this.state.equipmentMode = false;
     this.state.detailId = null;
     this.explodedProgress = 0.0;
     this.explodedTarget = 0.0;

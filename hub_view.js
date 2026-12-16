@@ -1271,7 +1271,10 @@
         const target = launchBtn.dataset.hubLaunch;
         const scenarioKey = launchBtn.dataset.hubScenario;
         if (typeof window.activateViewMode === 'function') {
-          window.activateViewMode(target, { updateHash: true, push: true });
+          const extra = (target === 'systems' && (scenarioKey === 'loca' || scenarioKey === 'blackout'))
+            ? { subMode: 'cross' }
+            : {};
+          window.activateViewMode(target, { updateHash: true, push: true, ...extra });
           if (scenarioKey) {
             const scenarioSelect = document.getElementById('scenarioSelect');
             if (scenarioSelect) scenarioSelect.value = scenarioKey;

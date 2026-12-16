@@ -1,0 +1,1512 @@
+/* ==========================================================================
+   svbu_hmi.css — ReactorLab // Единый пульт СВБУ БЩУ ВВЭР-1200 (В-491)
+   Палитра: Arctic Harbor + ГОСТ 14202-69 (среды) + ВВЭР (кр=вкл, зел=откл)
+   ========================================================================== */
+
+.svbu-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--bg-main, #DFE8EF);
+  background-image: var(--bg-gradient, linear-gradient(135deg, #E9EFF4 0%, #DFE8EF 52%, #D5E0E8 100%));
+  color: var(--text-main, #08131F);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.svbu-shell[hidden] {
+  display: none !important;
+}
+
+/* ---------- Зона 1: Верхняя оперативная полоса СВБУ ---------- */
+.svbu-top-strip {
+  flex: 0 0 auto;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--border-subtle, #A9BDC9);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.svbu-top-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.svbu-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.svbu-back-pill {
+  padding: 5px 10px;
+  border: 1px solid #2E4F6B;
+  border-radius: 5px;
+  background: #2E4F6B;
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.svbu-back-pill:hover {
+  background: #16314A;
+  border-color: #08131F;
+}
+
+.svbu-back-pill[hidden] {
+  display: none !important;
+}
+
+.svbu-loc-badge {
+  padding: 4px 9px;
+  border: 1px solid #C6D5DF;
+  border-radius: 5px;
+  background: #F8FAFC;
+  color: #16314A;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.svbu-kpis {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.svbu-kpi {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  border: 1px solid #C6D5DF;
+  background: #F8FAFC;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.svbu-kpi-k {
+  font-weight: 700;
+  color: #2E4F6B;
+}
+
+.svbu-kpi-v {
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-weight: 700;
+  color: #08131F;
+}
+
+.svbu-kpi[data-state="warn"] {
+  background: #FEF3C7;
+  border-color: #D97706;
+}
+
+.svbu-kpi[data-state="warn"] .svbu-kpi-v {
+  color: #B45309;
+}
+
+.svbu-kpi[data-state="danger"] {
+  background: #FEE2E2;
+  border-color: #DC2626;
+}
+
+.svbu-kpi[data-state="danger"] .svbu-kpi-v {
+  color: #B91C1C;
+}
+
+.svbu-view-ctrls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.svbu-ctrl-btn {
+  padding: 4px 7px;
+  border: 1px solid #C6D5DF;
+  border-radius: 4px;
+  background: #FFFFFF;
+  color: #2E4F6B;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.svbu-ctrl-btn:hover {
+  background: #E8EFF3;
+  color: #08131F;
+}
+
+.svbu-ctrl-btn.active {
+  background: #E8EFF3;
+  border-color: #2E4F6B;
+  color: #08131F;
+  font-weight: 700;
+}
+
+.svbu-zoom-readout {
+  min-width: 36px;
+  text-align: center;
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2E4F6B;
+}
+
+/* Постоянный баннер сигнализации (ISA-101 / NUREG-0700) */
+.svbu-alarm-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 245px;
+  padding: 4px 9px;
+  border-radius: 5px;
+  border: 1px solid #C6D5DF;
+  background: #E8EFF3;
+  color: #2E4F6B;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  flex: 0 1 auto;
+}
+
+.svbu-alarm-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #64748B;
+}
+
+.svbu-alarm-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.svbu-alarm-banner[data-state="warn"] {
+  background: #FEF3C7;
+  border-color: #D97706;
+  color: #92400E;
+}
+
+.svbu-alarm-banner[data-state="warn"] .svbu-alarm-dot {
+  background: #D97706;
+}
+
+.svbu-alarm-banner[data-state="danger"] {
+  background: #FEE2E2;
+  border-color: #DC2626;
+  color: #991B1B;
+  animation: svbuBannerPulse 1.3s ease-in-out infinite;
+}
+
+.svbu-alarm-banner[data-state="danger"] .svbu-alarm-dot {
+  background: #DC2626;
+}
+
+@keyframes svbuBannerPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.25); }
+  50% { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16); }
+}
+
+/* Двухшаговый ключ АЗ-1 */
+.svbu-az-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+  border-left: 1px solid #C6D5DF;
+  flex: 0 0 auto;
+}
+
+.svbu-az-cover {
+  padding: 4px 7px;
+  border: 1px solid #94A3B8;
+  border-radius: 4px;
+  background: #F8FAFC;
+  color: #08131F;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.svbu-az-cover.is-open {
+  background: #FEF3C7;
+  border-color: #D97706;
+  color: #92400E;
+  font-weight: 700;
+}
+
+.svbu-az-btn {
+  padding: 4px 9px;
+  border: 1px solid #DC2626;
+  border-radius: 4px;
+  background: #DC2626;
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.svbu-az-btn:disabled {
+  background: #FEE2E2;
+  border-color: #FCA5A5;
+  color: #991B1B;
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.svbu-az-recover {
+  padding: 4px 8px;
+  border: 1px solid #2E4F6B;
+  border-radius: 4px;
+  background: #2E4F6B;
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.svbu-az-recover[hidden] {
+  display: none !important;
+}
+
+/* ---------- Зоны 2 и 3: Рабочая область (Мнемосхема + Стойка БЩУ) ---------- */
+.svbu-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 352px;
+  gap: 8px;
+  padding: 8px;
+}
+
+@media (min-width: 1500px) {
+  .svbu-body {
+    grid-template-columns: minmax(0, 1fr) 388px;
+  }
+}
+
+/* ---------- Центральный хост мнемосхем ---------- */
+.svbu-mimic-host {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle, #A9BDC9);
+  border-radius: 6px;
+  box-shadow: var(--surface-shadow);
+  cursor: grab;
+  user-select: none;
+}
+
+.svbu-mimic-host.is-dragging {
+  cursor: grabbing;
+}
+
+.svbu-ov-stage {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.svbu-ov-stage.is-active {
+  display: flex;
+}
+
+.svbu-ov-canvas {
+  position: relative;
+  flex: 0 0 auto;
+  transform-origin: center center;
+}
+
+.svbu-ov-connectors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.svbu-ov-halo {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 11;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.svbu-ov-pipe {
+  fill: none;
+  stroke-width: 5.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.svbu-ov-pipe.is-steam { stroke: #DC2626; }
+.svbu-ov-pipe.is-water { stroke: #15803D; }
+
+.svbu-ov-flow {
+  display: none;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 2.2;
+  stroke-dasharray: 10 24;
+  stroke-linecap: round;
+  animation: ctnDash 1.3s linear infinite;
+}
+
+.svbu-ov-flow.on {
+  display: inline;
+}
+
+.svbu-ov-connectors.is-paused .svbu-ov-flow,
+.svbu-shell.is-paused .svbu-ov-flow,
+.svbu-shell.is-paused .ctn-flow,
+.ctn-svg.is-paused .ctn-flow {
+  animation-play-state: paused;
+}
+
+.svbu-ov-slot {
+  position: absolute;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.svbu-ov-slot > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ctn-svg.is-overview-mode {
+  pointer-events: none;
+}
+
+.ctn-svg.is-overview-mode .ctn-edge-stub,
+.ctn-svg.is-overview-mode .ctn-legend-svg {
+  display: none !important;
+}
+
+.svbu-ov-zone-btn {
+  position: absolute;
+  z-index: 4;
+  padding: 0;
+  margin: 0;
+  border: 2px solid #C6D5DF;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.svbu-ov-zone-btn:hover {
+  border-color: #2E4F6B;
+  background: rgba(46, 79, 107, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(46, 79, 107, 0.25), 0 4px 14px rgba(8, 19, 31, 0.12);
+}
+
+.svbu-ov-zone-pill {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  border: 1px solid #A9BDC9;
+  background: rgba(255, 255, 255, 0.94);
+  color: #16314A;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 1px 4px rgba(8, 19, 31, 0.08);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.svbu-ov-zone-btn:hover .svbu-ov-zone-pill {
+  background: #2E4F6B;
+  border-color: #16314A;
+  color: #FFFFFF;
+}
+
+.svbu-dashed {
+  stroke-dasharray: 6 4;
+}
+
+.svbu-line-elec .ctn-pipe {
+  stroke: #334155 !important;
+  stroke-width: 2.5;
+}
+
+.svbu-line-elec.is-dead .ctn-pipe {
+  stroke: #94A3B8 !important;
+  stroke-dasharray: 4 4;
+}
+
+/* Анимации 3-го контура (градирня и брызгальный бассейн) */
+.svbu-tower-plume {
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.svbu-tower-drops line {
+  stroke: #0284C7;
+  stroke-width: 1.4;
+  stroke-dasharray: 3 8;
+  opacity: 0.22;
+}
+
+.svbu-tower-drops.is-active line {
+  opacity: 0.85;
+  animation: svbuRain 0.9s linear infinite;
+}
+
+.svbu-shell.is-paused .svbu-tower-drops.is-active line,
+.ctn-root.is-paused .svbu-tower-drops.is-active line {
+  animation-play-state: paused;
+}
+
+@keyframes svbuRain {
+  to { stroke-dashoffset: -22; }
+}
+
+.svbu-spray-plumes path {
+  fill: none;
+  stroke: #0284C7;
+  stroke-width: 1.4;
+  stroke-dasharray: 3 5;
+  opacity: 0.18;
+}
+
+.svbu-spray-plumes.is-active path {
+  opacity: 0.88;
+  animation: svbuSpray 0.8s linear infinite;
+}
+
+.svbu-shell.is-paused .svbu-spray-plumes.is-active path,
+.ctn-root.is-paused .svbu-spray-plumes.is-active path {
+  animation-play-state: paused;
+}
+
+@keyframes svbuSpray {
+  to { stroke-dashoffset: -16; }
+}
+
+.svbu-tooltip {
+  position: absolute;
+  z-index: 15;
+  display: none;
+  max-width: 260px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  border: 1px solid #5F7F98;
+  background: rgba(8, 19, 31, 0.94);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  line-height: 1.35;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(8, 19, 31, 0.22);
+}
+
+.svbu-tooltip b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+}
+
+.svbu-tooltip span {
+  color: #CBD5E1;
+  font-size: 10.5px;
+}
+
+/* SVG стили мнемосхем L1 и L2 в стиле Arctic Harbor + ГОСТ 14202-69 */
+.svbu-zone-box {
+  fill: #F8FAFC;
+  stroke: #CBD5E1;
+  stroke-width: 1.4;
+  stroke-dasharray: 6 4;
+}
+
+.svbu-zone-box.is-cool {
+  fill: #F0F9FF;
+  stroke: #93C5FD;
+}
+
+.svbu-zone-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  fill: #2E4F6B;
+  letter-spacing: 0.05em;
+}
+
+.svbu-line-halo {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.svbu-pipe {
+  fill: none;
+  stroke-width: 2.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.svbu-pipe.is-thin {
+  stroke-width: 1.9;
+}
+
+.svbu-pipe.is-water {
+  stroke: #15803D;
+}
+
+.svbu-pipe.is-steam {
+  stroke: #DC2626;
+}
+
+.svbu-pipe.is-air {
+  stroke: #2563EB;
+}
+
+.svbu-pipe.is-alkali {
+  stroke: #7C3AED;
+}
+
+.svbu-pipe.is-elec {
+  stroke: #334155;
+  stroke-width: 2.5;
+}
+
+.svbu-pipe.is-cool3k {
+  stroke: #15803D;
+  stroke-width: 2.4;
+}
+
+.svbu-rad-rings {
+  fill: none;
+  stroke: #FACC15;
+  stroke-width: 3.4;
+  stroke-dasharray: 4 38;
+  stroke-linecap: butt;
+  pointer-events: none;
+}
+
+.svbu-flow {
+  display: none;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 1.3;
+  stroke-dasharray: 5 13;
+  stroke-linecap: round;
+  animation: ctnDash 1.4s linear infinite;
+  pointer-events: none;
+}
+
+.svbu-flow.on {
+  display: inline;
+}
+
+.svbu-shell.is-paused .svbu-flow {
+  animation-play-state: paused;
+}
+
+.svbu-equip {
+  fill: #FFFFFF;
+  stroke: #1E293B;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.svbu-equip-soft {
+  fill: #E8EFF3;
+  stroke: #334155;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.svbu-shaft {
+  stroke: #334155;
+  stroke-width: 5;
+  stroke-linecap: butt;
+}
+
+.svbu-node {
+  cursor: pointer;
+  transition: opacity 0.14s ease;
+}
+
+.svbu-node-hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.svbu-node:hover .svbu-equip,
+.svbu-node:hover .svbu-equip-soft {
+  stroke: #2E4F6B;
+  stroke-width: 2.5;
+}
+
+.svbu-node.is-selected .svbu-equip,
+.svbu-node.is-selected .svbu-equip-soft {
+  stroke: #16314A;
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 4px rgba(46, 79, 107, 0.42));
+}
+
+/* ВВЭР индикация насосов и арматуры на SVG-схемах (красный=вкл/откр, зелёный=откл/закр) */
+.svbu-vver-state {
+  stroke: #1E293B;
+  stroke-width: 1.7;
+  transition: fill 0.16s ease, stroke 0.16s ease;
+}
+
+.svbu-vver-state.is-on {
+  fill: #DC2626;
+}
+
+.svbu-vver-state.is-off {
+  fill: #16A34A;
+}
+
+.svbu-vver-state.is-coast {
+  fill: #DC2626;
+  stroke: #D97706;
+  stroke-width: 2.6;
+}
+
+.svbu-svg-name {
+  font-size: 11px;
+  font-weight: 700;
+  fill: #08131F;
+  pointer-events: none;
+}
+
+.svbu-svg-sub {
+  font-size: 9.5px;
+  font-weight: 600;
+  fill: #2E4F6B;
+  pointer-events: none;
+}
+
+.svbu-svg-val {
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: #08131F;
+  pointer-events: none;
+}
+
+.svbu-svg-val.is-muted {
+  fill: #475569;
+  font-weight: 600;
+}
+
+.svbu-legend-box {
+  fill: rgba(248, 250, 252, 0.96);
+  stroke: #C6D5DF;
+  stroke-width: 1.2;
+}
+
+/* ---------- Зона 3: Правая оперативная стойка БЩУ ---------- */
+.svbu-dock {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle, #A9BDC9);
+  border-radius: 6px;
+  box-shadow: var(--surface-shadow);
+  overflow: hidden;
+}
+
+.svbu-dock-tabs {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid #C6D5DF;
+  background: #F8FAFC;
+}
+
+.svbu-dock-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #2E4F6B;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.svbu-dock-tab:hover {
+  background: #E8EFF3;
+  color: #08131F;
+}
+
+.svbu-dock-tab.active {
+  background: #FFFFFF;
+  color: #08131F;
+  border-bottom-color: #2E4F6B;
+}
+
+.svbu-tab-badge {
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  background: #E2E8F0;
+  color: #334155;
+}
+
+.svbu-tab-badge[hidden] {
+  display: none !important;
+}
+
+.svbu-tab-badge[data-state="warn"] {
+  background: #FEF3C7;
+  color: #B45309;
+}
+
+.svbu-tab-badge[data-state="danger"] {
+  background: #FEE2E2;
+  color: #B91C1C;
+}
+
+.svbu-dock-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.svbu-dock-pane {
+  display: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.svbu-dock-pane.is-active {
+  display: flex;
+}
+
+.svbu-dock-pane--flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Шапка ОДУ */
+.svbu-odu-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #C6D5DF;
+}
+
+.svbu-odu-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #08131F;
+  line-height: 1.25;
+}
+
+.svbu-odu-sub {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #2E4F6B;
+  font-weight: 600;
+}
+
+.svbu-odu-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.svbu-mini-link {
+  padding: 4px 8px;
+  border: 1px solid #5F7F98;
+  border-radius: 5px;
+  background: #E8EFF3;
+  color: #16314A;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.svbu-mini-link:hover {
+  background: #2E4F6B;
+  border-color: #16314A;
+  color: #FFFFFF;
+}
+
+.svbu-mini-link.on {
+  background: #2E4F6B;
+  border-color: #16314A;
+  color: #FFFFFF;
+}
+
+.svbu-card {
+  border: 1px solid #C6D5DF;
+  border-radius: 6px;
+  padding: 8px 9px;
+  background: #F8FAFC;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.svbu-card-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #2E4F6B;
+}
+
+.svbu-reads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.svbu-read {
+  background: #FFFFFF;
+  border: 1px solid #C6D5DF;
+  border-radius: 5px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.svbu-read-k {
+  font-size: 10px;
+  color: #475569;
+  font-weight: 600;
+}
+
+.svbu-read-v {
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #08131F;
+}
+
+.svbu-read-v[data-state="warn"] {
+  color: #B45309;
+}
+
+.svbu-read-v[data-state="danger"] {
+  color: #B91C1C;
+}
+
+.svbu-row {
+  display: flex;
+  gap: 6px;
+}
+
+.svbu-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.svbu-segment {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.svbu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-height: 30px;
+  padding: 5px 8px;
+  border: 1px solid #A9BDC9;
+  border-radius: 5px;
+  background: #FFFFFF;
+  color: #08131F;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.svbu-btn:hover:not(:disabled) {
+  background: #E8EFF3;
+  border-color: #2E4F6B;
+}
+
+.svbu-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* Переключатели режимов (АРМ, сегменты): акцент Arctic Harbor */
+.svbu-btn.on:not(.equip):not(.alert) {
+  background: #2E4F6B;
+  border-color: #16314A;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+/* ВВЭР-оборудование: лампа состояния (красный = вкл/откр, зелёный = откл/закр) */
+.svbu-btn.equip::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #16A34A;
+  border: 1px solid #1E293B;
+}
+
+.svbu-btn.equip.on {
+  background: #FEF2F2;
+  border-color: #DC2626;
+  color: #991B1B;
+  font-weight: 700;
+}
+
+.svbu-btn.equip.on::before {
+  background: #DC2626;
+}
+
+.svbu-btn.equip.coastdown {
+  background: #FFFBEB;
+  border-color: #D97706;
+  color: #92400E;
+}
+
+.svbu-btn.equip.coastdown::before {
+  background: #DC2626;
+  box-shadow: 0 0 0 2px #D97706;
+}
+
+.svbu-btn.alert {
+  border-color: #D97706;
+  color: #92400E;
+  background: #FFFBEB;
+}
+
+.svbu-btn.alert.on,
+.svbu-btn.alert.is-tripped {
+  background: #DC2626;
+  border-color: #B91C1C;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.svbu-btn-hold.on {
+  background: #2E4F6B;
+  border-color: #16314A;
+  color: #FFFFFF;
+}
+
+.svbu-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: #2E4F6B;
+  font-weight: 600;
+}
+
+.svbu-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.svbu-slider-head b {
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  color: #08131F;
+  font-size: 11.5px;
+}
+
+.svbu-slider input[type="range"] {
+  width: 100%;
+  accent-color: #2E4F6B;
+  cursor: pointer;
+}
+
+/* Полосы уровней и положений с отметками норм и уставок */
+.svbu-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: #2E4F6B;
+  font-weight: 600;
+}
+
+.svbu-bar-track {
+  position: relative;
+  height: 9px;
+  border-radius: 4px;
+  background: #E2E8F0;
+  border: 1px solid #C6D5DF;
+  overflow: visible;
+}
+
+.svbu-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: #2E4F6B;
+  transition: width 0.16s ease;
+}
+
+.svbu-bar-fill[data-state="warn"] {
+  background: #D97706;
+}
+
+.svbu-bar-fill[data-state="danger"] {
+  background: #DC2626;
+}
+
+.svbu-bar-tick {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: #16A34A;
+  pointer-events: none;
+}
+
+.svbu-bar-tick.is-limit {
+  background: #DC2626;
+}
+
+.svbu-note {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.38;
+  color: #475569;
+}
+
+.svbu-conn-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #1E293B;
+}
+
+/* Табло сигнализации (18 плиток) */
+.svbu-alarm-legend {
+  display: flex;
+  gap: 10px;
+  font-size: 10.5px;
+  color: #475569;
+  font-weight: 600;
+}
+
+.svbu-alarm-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.svbu-alarm-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+  border: 1px solid #CBD5E1;
+}
+
+.svbu-alarm-legend i.is-norm { background: #F1F5F9; }
+.svbu-alarm-legend i.is-warn { background: #D97706; border-color: #B45309; }
+.svbu-alarm-legend i.is-danger { background: #DC2626; border-color: #991B1B; }
+
+.svbu-annunciator {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.svbu-alarm-tile {
+  padding: 6px 7px;
+  border-radius: 5px;
+  border: 1px solid #C6D5DF;
+  background: #F1F5F9;
+  color: #475569;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.svbu-alarm-tile:hover {
+  border-color: #2E4F6B;
+}
+
+.svbu-alarm-tile[data-state="warn"] {
+  background: #FEF3C7;
+  border-color: #D97706;
+  color: #92400E;
+}
+
+.svbu-alarm-tile[data-state="danger"] {
+  background: #FEE2E2;
+  border-color: #DC2626;
+  color: #991B1B;
+}
+
+/* Вкладка Тренды и Журнал */
+.svbu-charts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.svbu-chart {
+  border: 1px solid #C6D5DF;
+  border-radius: 5px;
+  background: #FFFFFF;
+  padding: 5px 7px;
+}
+
+.svbu-chart-title {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #2E4F6B;
+  margin-bottom: 2px;
+}
+
+.svbu-chart canvas {
+  display: block;
+  width: 100%;
+  height: 92px;
+}
+
+.ctl-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 9px;
+  margin-bottom: 3px;
+  font-size: 10px;
+  color: #2E4F6B;
+}
+
+.ctl-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.ctl-chart-legend i {
+  width: 10px;
+  height: 3px;
+  border-radius: 1px;
+  display: inline-block;
+}
+
+.ctl-chart-legend b {
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-weight: 700;
+  color: #08131F;
+}
+
+.svbu-log-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid #C6D5DF;
+  border-radius: 6px;
+  padding: 7px 8px;
+  background: #F8FAFC;
+  min-height: 155px;
+  flex: 1 1 160px;
+}
+
+.svbu-log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.svbu-log-card .event-log {
+  flex: 1 1 auto;
+  min-height: 110px;
+  max-height: 220px;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border: 1px solid #C6D5DF;
+  border-radius: 4px;
+  padding: 5px 6px;
+  font-size: 11px;
+}
+
+.svbu-fault-card {
+  border: 1px dashed #D97706;
+  border-radius: 6px;
+  padding: 8px 9px;
+  background: #FFFBEB;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Вкладка Реестр */
+.svbu-registry-slot {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.svbu-registry-slot[hidden] {
+  display: none !important;
+}
+
+.svbu-registry-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.svbu-reg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #C6D5DF;
+  border-radius: 5px;
+  background: #FFFFFF;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.svbu-reg-row:hover {
+  background: #E8EFF3;
+  border-color: #5F7F98;
+}
+
+.svbu-reg-row.is-selected {
+  background: #DCE6EE;
+  border-color: #2E4F6B;
+}
+
+.svbu-reg-row b {
+  display: block;
+  font-size: 11.5px;
+  color: #08131F;
+}
+
+.svbu-reg-row small {
+  display: block;
+  font-size: 10px;
+  color: #475569;
+}
+
+.svbu-reg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #64748B;
+}
+
+.svbu-reg-dot[data-state="on"] { background: #DC2626; }
+.svbu-reg-dot[data-state="off"] { background: #16A34A; }
+.svbu-reg-dot[data-state="warn"] { background: #D97706; }
+
+/* Сквозной реестр в Overview + единый стиль полноэкранных зон (ГО / Машзал / 3К) */
+.svbu-ov-reg-zones {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 10px 6px;
+  border-bottom: 1px solid #C6D5DF;
+  background: #F8FAFC;
+}
+
+#svbuDock .svbu-registry-slot > .ctn-search {
+  margin: 8px 10px 2px;
+  width: calc(100% - 20px);
+}
+
+.svbu-reg-arrow {
+  font-size: 13px;
+  font-weight: 800;
+  color: #2E4F6B;
+  flex: 0 0 auto;
+}
+
+#containmentView.is-svbu,
+.svbu-zone-root.is-svbu {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 0;
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  background: transparent;
+}
+
+#containmentView.is-svbu .ctn-stage,
+.svbu-zone-root.is-svbu .ctn-stage {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#containmentView.is-svbu .ctn-flyout,
+#containmentView.is-svbu .ctn-drawer-open,
+#containmentView.is-svbu .ctn-st-more,
+.svbu-zone-root.is-svbu .ctn-flyout,
+.svbu-zone-root.is-svbu .ctn-drawer-open,
+.svbu-zone-root.is-svbu .ctn-st-more {
+  display: none !important;
+}
+
+.svbu-registry-slot .ctn-panel {
+  position: static;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.svbu-registry-slot .ctn-collapse {
+  display: none !important;
+}
+
+/* ---------- Зона 4: Нижняя сводка реактивности + строка журнала ---------- */
+.svbu-bottom-bar {
+  position: static !important;
+  flex: 0 0 32px;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 10px;
+  background: #F8FAFC;
+  border-top: 1px solid var(--border-subtle, #A9BDC9);
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.svbu-bottom-bar .hud-pill {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  font-size: 11px;
+  gap: 8px;
+}
+
+.svbu-last-log {
+  margin-left: auto;
+  max-width: 340px;
+  padding: 2px 8px;
+  border: 1px solid #C6D5DF;
+  border-radius: 4px;
+  background: #FFFFFF;
+  color: #2E4F6B;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.svbu-last-log:hover {
+  border-color: #2E4F6B;
+  color: #08131F;
+}
+
+.svbu-last-log[data-type="warn"] {
+  background: #FEF3C7;
+  border-color: #D97706;
+  color: #92400E;
+}
+
+.svbu-last-log[data-type="danger"] {
+  background: #FEE2E2;
+  border-color: #DC2626;
+  color: #991B1B;
+}

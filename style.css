@@ -606,6 +606,7 @@ code,
 .canvas-container,
 .core-container {
   flex: 1;
+  min-height: 0;
   position: relative;
   width: 100%;
   height: 100%;
@@ -615,6 +616,95 @@ code,
   background-color: var(--bg-main);
   background-image: var(--bg-gradient);
   border: none;
+}
+
+/* Верхняя плашка переключения 2D/3D режимов внутри [АКТИВНАЯ ЗОНА] (Arctic Harbor) */
+.core-mode-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 12px;
+  background: #FFFFFF;
+  border-bottom: 1px solid #A9BDC9;
+  box-shadow: 0 1px 3px rgba(8, 19, 31, 0.06);
+  z-index: 26;
+}
+
+.core-mode-bar[hidden] {
+  display: none !important;
+}
+
+.core-mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 2px;
+  background: #E8EFF3;
+  border: 1px solid #C6D5DF;
+  border-radius: 7px;
+}
+
+.core-mode-tab {
+  background: transparent;
+  color: #2E4F6B;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.core-mode-tab:hover {
+  background: rgba(255, 255, 255, 0.72);
+  color: #08131F;
+}
+
+.core-mode-tab.active {
+  background: #2E4F6B;
+  color: #FFFFFF;
+  border-color: #16314A;
+}
+
+.core-3d-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.core-ctrl-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 2px;
+  background: #E8EFF3;
+  border: 1px solid #C6D5DF;
+  border-radius: 6px;
+}
+
+.core-ctrl-group .three-cam-btn {
+  padding: 3px 9px;
+  font-size: 11px;
+  color: #2E4F6B;
+}
+
+.core-ctrl-group .three-cam-btn.active {
+  background: #FFFFFF;
+  color: #08131F;
+  border-color: #A9BDC9;
+}
+
+.core-ctrl-common {
+  background: #F4F7FA;
 }
 
 .canvas-container:active {
@@ -764,9 +854,10 @@ body[data-view="systems"] #canvasContainer {
   color: var(--text-muted);
   border: 1px solid transparent;
   border-radius: 6px;
-  padding: 4px 10px;
+  padding: 4px 8px;
   font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -782,11 +873,12 @@ body[data-view="systems"] #canvasContainer {
   font-weight: 700;
 }
 
-/* Разборка корпуса реактора и рентген: кнопки в панели 3D */
+/* Режимы осмотра корпуса реактора (разрез, разборка ППР, рентген, потоки, масштаб) */
 .three-explode {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 3px;
   padding-left: 6px;
   margin-left: 2px;
   border-left: 1px solid var(--border-subtle);

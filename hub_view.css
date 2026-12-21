@@ -109,7 +109,19 @@
   margin-top: 8px;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
+}
+
+.hub-hero-actions .hub-btn-hero-primary,
+.hub-hero-actions .hub-btn-hero-ghost {
+  min-height: 44px;
+  padding: 11px 22px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+.hub-hero-actions .hub-btn-hero-primary {
+  box-shadow: 0 6px 20px rgba(8, 19, 31, 0.28);
 }
 
 /* --- Тонкий полноширинный разделитель между треками и свободным обзором --- */

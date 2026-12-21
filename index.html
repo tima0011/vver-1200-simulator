@@ -83,10 +83,9 @@
                 Обучение <span class="hub-caret" aria-hidden="true">▾</span>
               </button>
               <ul id="hubMenuLearn" class="hub-top-dropdown" popover="auto">
-                <li><a class="hub-drop-link" href="#hub/learn/starter">Трек «С нуля» <span class="hub-drop-hint">квесты и живой стенд</span></a></li>
-                <li><a class="hub-drop-link" href="#hub/learn/student">Трек «Студент: ВВЭР-1200» <span class="hub-drop-hint">6 ступеней CLP4NET и KKS</span></a></li>
-                <li><a class="hub-drop-link" href="#hub/trainer-chain">Тренажёр: цепная реакция <span class="hub-drop-hint">свободный стенд k_эфф и 2К</span></a></li>
-                <li><a class="hub-drop-link" href="#hub/trainer-kks">Практикум В-491 <span class="hub-drop-hint">кейсы и коды KKS</span></a></li>
+                <li><a class="hub-drop-link" href="#hub/learn/starter">С нуля: атом и АЭС <span class="hub-drop-hint">6 глав базы и 3D-модели</span></a></li>
+                <li><a class="hub-drop-link" href="#hub/learn/student">Практикум ВВЭР-1200 <span class="hub-drop-hint">6 тем на модели В-491</span></a></li>
+                <li><a class="hub-drop-link" href="#hub/trainer-kks">Кейсы и коды KKS <span class="hub-drop-hint">самопроверка по В-491</span></a></li>
                 <li class="hub-drop-sep" role="separator" aria-hidden="true"></li>
                 <li><a class="hub-drop-link" href="#hub/universities">Профильные вузы <span class="hub-drop-hint">Казахстан и мировой топ-20</span></a></li>
               </ul>
@@ -264,10 +263,9 @@
         </div>
         <div class="mobile-nav-group">
           <div class="mobile-nav-group-title">Обучение</div>
-          <a class="mobile-nav-link" href="#hub/learn/starter">Трек «С нуля» <small>квесты и живой стенд</small></a>
-          <a class="mobile-nav-link" href="#hub/learn/student">Трек «Студент: ВВЭР-1200» <small>6 ступеней CLP4NET и KKS</small></a>
-          <a class="mobile-nav-link" href="#hub/trainer-chain">Тренажёр: цепная реакция <small>свободный стенд k_эфф и 2К</small></a>
-          <a class="mobile-nav-link" href="#hub/trainer-kks">Практикум В-491 <small>кейсы и коды KKS</small></a>
+          <a class="mobile-nav-link" href="#hub/learn/starter">С нуля: атом и АЭС <small>6 глав базы и 3D-модели</small></a>
+          <a class="mobile-nav-link" href="#hub/learn/student">Практикум ВВЭР-1200 <small>6 тем на модели В-491</small></a>
+          <a class="mobile-nav-link" href="#hub/trainer-kks">Кейсы и коды KKS <small>самопроверка по В-491</small></a>
           <a class="mobile-nav-link" href="#hub/universities">Профильные вузы</a>
         </div>
         <div class="mobile-nav-group">
@@ -307,6 +305,40 @@
 
       <!-- ЭКРАН ХОЛСТА (ОБСЛУЖИВАЕТ [SYSTEMS], [CORE] И [3D TWIN]) -->
       <section class="viewport-screen" id="viewportScreen">
+        <!-- Верхняя плашка переключения 2D/3D режимов (видна ТОЛЬКО во вкладке [АКТИВНАЯ ЗОНА]) -->
+        <div id="coreModeBar" class="core-mode-bar" hidden>
+          <div class="core-mode-tabs" role="tablist" aria-label="Вид активной зоны">
+            <button type="button" class="core-mode-tab active" id="btnCoreSub2D" data-core-sub="2d" role="tab" aria-selected="true">2D Картограмма</button>
+            <button type="button" class="core-mode-tab" id="btnCoreSub3DCore" data-core-sub="core" role="tab" aria-selected="false">3D Активная зона (163 ТВС)</button>
+            <button type="button" class="core-mode-tab" id="btnCoreSub3DTvs" data-core-sub="tvs" role="tab" aria-selected="false">3D ТВС-2М</button>
+            <button type="button" class="core-mode-tab" id="btnCoreSub3DFuelRod" data-core-sub="fuelrod" role="tab" aria-selected="false">3D Твэл и UO₂</button>
+          </div>
+          <div id="core3DControls" class="core-3d-controls" style="display:none;">
+            <div class="core-ctrl-group" id="threeCoreGroup" style="display:none;" aria-label="Слои активной зоны">
+              <button class="three-cam-btn active" id="btnCoreLayerMetal" type="button" data-core-3d-layer="metal">Металл</button>
+              <button class="three-cam-btn" id="btnCoreLayerKq" type="button" data-core-3d-layer="kq">Поле Kq</button>
+              <button class="three-cam-btn" id="btnCoreLayerBanks" type="button" data-core-3d-layer="banks">Группы СУЗ</button>
+              <button class="three-cam-btn" id="btnCoreCutaway" type="button" aria-pressed="false" title="Скрыть передний сектор для осмотра центра зоны и ПС СУЗ">Разрез зоны</button>
+              <button class="three-cam-btn" id="btnCoreAllRcca" type="button" aria-pressed="false" title="Показать все 121 кластер ПС СУЗ (включая запаркованные в БЗТ)">Все 121 ПС СУЗ</button>
+            </div>
+            <div class="core-ctrl-group" id="threeTvsGroup" style="display:none;" aria-label="Инспекция ТВС-2М">
+              <button class="three-cam-btn" id="btnTvsCutaway" type="button" aria-pressed="false" title="Скрыть переднюю половину пучка твэлов, чтобы увидеть 18 КН, ЦТ и ПС СУЗ">Разрез пучка</button>
+              <button class="three-cam-btn" id="btnTvsRodSync" type="button" aria-pressed="false" title="Синхронизация хода ПС СУЗ с рабочей группой №12 симулятора">ПС СУЗ: sim</button>
+              <label class="three-rod-ctrl" title="Положение кластера ПС СУЗ по высоте зоны (0–373 см)">
+                <span>H</span>
+                <input type="range" id="tvsRodRange" min="0" max="100" step="1" value="22">
+                <span class="three-rod-val" id="tvsRodVal">82 см</span>
+              </label>
+            </div>
+            <div class="core-ctrl-group" id="threeFuelRodGroup" style="display:none;" aria-label="Инспекция твэла и таблетки">
+              <button class="three-cam-btn" id="btnRodExplode" type="button" aria-pressed="false" title="Выдвинуть таблетки UO₂ для осмотра зазора и отверстия">Выдвинуть таблетки</button>
+            </div>
+            <div class="core-ctrl-group core-ctrl-common">
+              <button class="three-cam-btn active" id="btnCore3DScaleRef" type="button" aria-pressed="true" title="Показать или скрыть реальный эталон масштаба 1:1">Масштаб: 1,75 м</button>
+              <button class="three-cam-btn" id="btnCore3DAutoRotate" type="button" aria-pressed="false" title="Плавное автовращение сцены">Автовращение</button>
+            </div>
+          </div>
+        </div>
         <div class="canvas-container core-container" id="canvasContainer">
           <div id="coreMobileBar" class="core-mobile-bar" hidden></div>
           <canvas id="simCanvas"></canvas>
@@ -361,35 +393,15 @@
           <div id="threeContainer" class="three-container"></div>
 
           <div id="threeToolbar" class="three-toolbar">
-            <div class="three-mode-group" role="group" aria-label="Режимы 3D-модели">
-              <button class="three-cam-btn" id="btnThreeOverview" type="button">Вся установка</button>
-              <button class="three-cam-btn active" id="btnThreeReactor" type="button">Корпус реактора</button>
-              <button class="three-cam-btn" id="btnThreeCore" type="button">Активная зона</button>
-              <button class="three-cam-btn" id="btnThreeTvs" type="button">ТВС-2М</button>
-              <button class="three-cam-btn" id="btnThreeFuelRod" type="button">Твэл и UO₂</button>
-            </div>
+            <button class="three-cam-btn" id="btnThreeOverview" type="button">Вся установка</button>
+            <button class="three-cam-btn active" id="btnThreeReactor" type="button">Корпус реактора</button>
             <button class="three-cam-btn active" id="btnThreeAutoRotate" type="button">Автовращение</button>
-            <div class="three-explode" id="threeExplodeGroup" title="Послойная разборка корпуса реактора вбок: корпус и шахта — влево, БЗТ и верхний блок с ШЭМ-3 — вправо">
-              <button class="three-cam-btn" id="btnThreeExplode" type="button" aria-pressed="false" title="Разобрать корпус по слоям или собрать обратно">Разобрать</button>
-              <button class="three-cam-btn" id="btnThreeXRay" type="button" aria-pressed="false" title="Корпус и верхний блок полупрозрачные, внутренние узлы видны">Рентген</button>
-            </div>
-            <div class="three-explode" id="threeCoreGroup" style="display:none;" aria-label="Слои активной зоны">
-              <button class="three-cam-btn active" id="btnCoreLayerMetal" type="button" data-core-3d-layer="metal">Металл</button>
-              <button class="three-cam-btn" id="btnCoreLayerKq" type="button" data-core-3d-layer="kq">Поле Kq</button>
-              <button class="three-cam-btn" id="btnCoreLayerBanks" type="button" data-core-3d-layer="banks">Группы СУЗ</button>
-              <button class="three-cam-btn" id="btnCoreCutaway" type="button" aria-pressed="false" title="Скрыть передний сектор для осмотра центра зоны и ПС СУЗ">Разрез зоны</button>
-            </div>
-            <div class="three-explode" id="threeTvsGroup" style="display:none;" aria-label="Инспекция ТВС-2М">
-              <button class="three-cam-btn" id="btnTvsCutaway" type="button" aria-pressed="false" title="Скрыть переднюю половину пучка твэлов, чтобы увидеть 18 КН, ЦТ и ПС СУЗ">Разрез пучка</button>
-              <button class="three-cam-btn active" id="btnTvsRodSync" type="button" aria-pressed="true" title="Синхронизация хода ПС СУЗ с рабочей группой №12 симулятора">ПС СУЗ: sim</button>
-              <label class="three-rod-ctrl" title="Положение кластера ПС СУЗ по высоте зоны (0–373 см)">
-                <span>H</span>
-                <input type="range" id="tvsRodRange" min="0" max="100" step="1" value="72">
-                <span class="three-rod-val" id="tvsRodVal">270 см</span>
-              </label>
-            </div>
-            <div class="three-explode" id="threeFuelRodGroup" style="display:none;" aria-label="Инспекция твэла и таблетки">
-              <button class="three-cam-btn" id="btnRodExplode" type="button" aria-pressed="false" title="Выдвинуть таблетки UO₂ и пружину для осмотра зазора и отверстия">Выдвинуть таблетки</button>
+            <div class="three-explode" id="threeExplodeGroup" title="Режимы осмотра реактора В-491: ступенчатый разрез, вертикальная разборка (порядок ППР), чистый рентген, потоки теплоносителя и мерная рейка">
+              <button class="three-cam-btn" id="btnThreeCutaway" type="button" aria-pressed="false" title="Ступенчатый CAD-разрез корпуса, шахты ВКУ, выгородки и активной зоны">Разрез</button>
+              <button class="three-cam-btn" id="btnThreeExplode" type="button" aria-pressed="false" title="Поочерёдная вертикальная разборка по оси (порядок ППР)">Разобрать</button>
+              <button class="three-cam-btn" id="btnThreeXRay" type="button" aria-pressed="false" title="Прозрачные корпус и верхний блок без лишних линий на крепеже">Рентген</button>
+              <button class="three-cam-btn" id="btnThreeFlow" type="button" aria-pressed="false" title="Тракт теплоносителя: вход 298,6 °C → активная зона → выход 329,7 °C">Потоки</button>
+              <button class="three-cam-btn active" id="btnThreeScaleRef" type="button" aria-pressed="true" title="Показать или скрыть мерные рейки: высота 0–19,41 м (рост 1,75 м) и ширина Ø 4,645 / 5,260 м">Масштаб: 1,75 м</button>
             </div>
           </div>
 

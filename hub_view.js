@@ -412,11 +412,10 @@
     '#hub/site-history': 'Об авторе — ReactorLab',
     '#hub/about': 'Об авторе — ReactorLab',
     '#hub/universities': 'Профильные вузы',
-    '#hub/learn': 'Учебные программы ReactorLab',
-    '#hub/learn/starter': 'Обучение — трек «С нуля и для школьников»',
-    '#hub/learn/student': 'Обучение — трек «Студент: ВВЭР-1200»',
-    '#hub/trainer-chain': 'Тренажёр: цепная реакция и два контура',
-    '#hub/trainer-kks': 'Практикум В-491: ситуации и коды KKS',
+    '#hub/learn': 'Обучение ReactorLab',
+    '#hub/learn/starter': 'Обучение — С нуля: атом и АЭС',
+    '#hub/learn/student': 'Обучение — Практикум ВВЭР-1200 (В-491)',
+    '#hub/trainer-kks': 'Практикум В-491: кейсы и коды KKS',
     '#systems': 'Симулятор — Системы',
     '#controls': 'Симулятор — Управление',
     '#core': 'Симулятор — Активная зона',
@@ -1270,11 +1269,21 @@
       if (launchBtn) {
         const target = launchBtn.dataset.hubLaunch;
         const scenarioKey = launchBtn.dataset.hubScenario;
+        const coreSub = launchBtn.dataset.hubCoreSub;
+        const systemsSub = launchBtn.dataset.hubSubMode;
         if (typeof window.activateViewMode === 'function') {
-          const extra = (target === 'systems' && (scenarioKey === 'loca' || scenarioKey === 'blackout'))
-            ? { subMode: 'cross' }
-            : {};
+          let extra = {};
+          if (target === 'systems') {
+            if (systemsSub) {
+              extra = { subMode: systemsSub };
+            } else if (scenarioKey === 'loca' || scenarioKey === 'blackout') {
+              extra = { subMode: 'cross' };
+            }
+          }
           window.activateViewMode(target, { updateHash: true, push: true, ...extra });
+          if (target === 'core' && coreSub && typeof window.setCoreSubMode === 'function') {
+            window.setCoreSubMode(coreSub);
+          }
           if (scenarioKey) {
             const scenarioSelect = document.getElementById('scenarioSelect');
             if (scenarioSelect) scenarioSelect.value = scenarioKey;

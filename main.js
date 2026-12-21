@@ -469,8 +469,13 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     var activeHotspots = [];
     window.activeHotspots = activeHotspots;
 
+    function isCore3DActive() {
+      return sim.viewMode === 'core' && Boolean(sim.coreSubMode && sim.coreSubMode !== '2d');
+    }
+
     function isCoreCompactCameraActive() {
       return sim.viewMode === 'core'
+        && !isCore3DActive()
         && typeof window.isCoreCompactLayout === 'function'
         && window.isCoreCompactLayout();
     }
@@ -492,15 +497,16 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       const viewCtrl = document.getElementById('canvasViewControls');
       const particlesBtn = document.getElementById('btnToggleParticles');
       const mobileBar = document.getElementById('coreMobileBar');
+      const core3dOn = isCore3DActive();
       const compactCore = isCoreCompactCameraActive();
 
       if (vp) vp.classList.toggle('is-core-mobile', compactCore);
-      if (mobileBar) mobileBar.hidden = !compactCore;
+      if (mobileBar) mobileBar.hidden = !compactCore || core3dOn;
 
       if (sim.viewMode === 'core') {
-        if (overlayTop) overlayTop.style.display = compactCore ? 'flex' : 'none';
+        if (overlayTop) overlayTop.style.display = (!core3dOn && compactCore) ? 'flex' : 'none';
         if (sysSwitch) sysSwitch.style.display = 'none';
-        if (viewCtrl) viewCtrl.style.display = compactCore ? 'flex' : 'none';
+        if (viewCtrl) viewCtrl.style.display = (!core3dOn && compactCore) ? 'flex' : 'none';
         if (particlesBtn) particlesBtn.style.display = compactCore ? 'none' : '';
       } else if (particlesBtn) {
         particlesBtn.style.display = '';
@@ -541,7 +547,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       resizeSimCanvas();
       syncCoreMobileMode();
       if (typeof syncTopbarActualHeight === 'function') syncTopbarActualHeight();
-      if (sim.viewMode === '3d' && typeof threeCtrl !== 'undefined' && threeCtrl.initialized) {
+      if ((sim.viewMode === '3d' || isCore3DActive()) && typeof threeCtrl !== 'undefined' && threeCtrl.initialized) {
         threeCtrl.resize();
       } else if (sim.viewMode === 'core' || sim.viewMode === 'systems') {
         renderCanvas(0.016);
@@ -853,37 +859,37 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
 
     canvasContainer.addEventListener('wheel', e => {
       e.preventDefault();
-      if (sim.viewMode === 'core' && !isCoreCompactCameraActive()) return;
-      if (sim.viewMode === '3d') {
+      if (sim.viewMode === '3d' || isCore3DActive()) {
         threeCtrl.zoomWheel(e.deltaY);
         return;
       }
+      if (sim.viewMode === 'core' && !isCoreCompactCameraActive()) return;
       const factor = e.deltaY < 0 ? 1.12 : 0.89;
       zoomCanvasAtClientPoint(cam.zoom * factor, e.clientX, e.clientY);
     }, { passive: false });
 
     document.getElementById('btnZoomIn').addEventListener('click', () => {
-      if (sim.viewMode === 'core' && !isCoreCompactCameraActive()) return;
-      if (sim.viewMode === '3d') {
+      if (sim.viewMode === '3d' || isCore3DActive()) {
         threeCtrl.zoomStep(-1);
         return;
       }
+      if (sim.viewMode === 'core' && !isCoreCompactCameraActive()) return;
       cam.zoom = Math.min(3.5, cam.zoom * 1.18);
       updateZoomReadout();
     });
 
     document.getElementById('btnZoomOut').addEventListener('click', () => {
-      if (sim.viewMode === 'core' && !isCoreCompactCameraActive()) return;
-      if (sim.viewMode === '3d') {
+      if (sim.viewMode === '3d' || isCore3DActive()) {
         threeCtrl.zoomStep(1);
         return;
       }
+      if (sim.viewMode === 'core' && !isCoreCompactCameraActive()) return;
       cam.zoom = Math.max(0.55, cam.zoom / 1.18);
       updateZoomReadout();
     });
 
     document.getElementById('btnResetView').addEventListener('click', () => {
-      if (sim.viewMode === '3d') {
+      if (sim.viewMode === '3d' || isCore3DActive()) {
         threeCtrl.setPreset('iso');
         return;
       }
@@ -1569,19 +1575,31 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       }
       const ribbon = document.getElementById('stagesRibbon');
       if (ribbon) ribbon.style.display = 'none';
-      document.getElementById('canvasOverlayTop').style.display = (is3D || isSystems) ? 'none' : 'flex';
+      const coreModeBarEl = document.getElementById('coreModeBar');
+      if (coreModeBarEl) coreModeBarEl.hidden = !isCore;
+      if (isCore && !sim.coreSubMode) sim.coreSubMode = '2d';
+      const core3dOn = isCore && sim.coreSubMode !== '2d';
+      document.getElementById('canvasOverlayTop').style.display = (is3D || isSystems || core3dOn) ? 'none' : 'flex';
       const viewCtrlEl = document.getElementById('canvasViewControls');
       if (viewCtrlEl) viewCtrlEl.style.display = '';
       syncCoreMobileMode();
 
-      document.getElementById('threeContainer').style.display = is3D ? 'block' : 'none';
+      const core3dControlsEl = document.getElementById('core3DControls');
+      if (core3dControlsEl) core3dControlsEl.style.display = core3dOn ? 'flex' : 'none';
+      const coreInfoPanelEl = document.getElementById('coreInfoPanel');
+      if (coreInfoPanelEl) coreInfoPanelEl.style.display = (isCore && !core3dOn) ? '' : 'none';
+
+      document.getElementById('threeContainer').style.display = (is3D || core3dOn) ? 'block' : 'none';
       document.getElementById('threeToolbar').style.display = is3D ? 'flex' : 'none';
-      document.getElementById('threeHelpBadge').style.display = is3D ? 'block' : 'none';
-      document.getElementById('simCanvas').style.display = (is3D || isSystems) ? 'none' : 'block';
+      document.getElementById('threeHelpBadge').style.display = (is3D || core3dOn) ? 'block' : 'none';
+      document.getElementById('simCanvas').style.display = (is3D || isSystems || core3dOn) ? 'none' : 'block';
       tooltipEl.style.display = 'none';
 
       if (is3D) {
         threeCtrl.ensureInitialized();
+        if (['core', 'tvs', 'fuelrod'].includes(threeCtrl.state.viewKind)) {
+          threeCtrl.showReactor();
+        }
         threeCtrl.resize();
         threeCtrl.updateHudZoom();
       } else if (isSystems) {
@@ -1591,6 +1609,8 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         if (window.SvbuHMI && typeof window.SvbuHMI.onActivate === 'function') {
           window.SvbuHMI.onActivate(sim.systemsSubMode);
         }
+      } else if (core3dOn) {
+        setCoreSubMode(sim.coreSubMode);
       } else {
         document.getElementById('webglErrorBanner').style.display = 'none';
         if (isCore && typeof window.syncCoreMobileBar === 'function') {
@@ -1601,6 +1621,49 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         renderCanvas(0.016);
       }
     }
+
+    function setCoreSubMode(subMode) {
+      const allowed = ['2d', 'core', 'tvs', 'fuelrod'];
+      const next = allowed.includes(subMode) ? subMode : '2d';
+      sim.coreSubMode = next;
+      const isCore3d = next !== '2d';
+
+      document.querySelectorAll('.core-mode-tab').forEach(btn => {
+        const active = btn.dataset.coreSub === next;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      if (sim.viewMode !== 'core') return;
+
+      const core3dControlsEl = document.getElementById('core3DControls');
+      if (core3dControlsEl) core3dControlsEl.style.display = isCore3d ? 'flex' : 'none';
+      const coreInfoPanelEl = document.getElementById('coreInfoPanel');
+      if (coreInfoPanelEl) coreInfoPanelEl.style.display = isCore3d ? 'none' : '';
+      document.getElementById('threeContainer').style.display = isCore3d ? 'block' : 'none';
+      document.getElementById('threeToolbar').style.display = 'none';
+      document.getElementById('threeHelpBadge').style.display = isCore3d ? 'block' : 'none';
+      document.getElementById('simCanvas').style.display = isCore3d ? 'none' : 'block';
+      document.getElementById('canvasOverlayTop').style.display = isCore3d ? 'none' : (isCoreCompactCameraActive() ? 'flex' : 'none');
+      tooltipEl.style.display = 'none';
+      syncCoreMobileMode();
+
+      if (isCore3d) {
+        threeCtrl.ensureInitialized();
+        if (next === 'core') threeCtrl.showCore();
+        else if (next === 'tvs') threeCtrl.showTvs();
+        else if (next === 'fuelrod') threeCtrl.showFuelRod();
+        threeCtrl.resize();
+        threeCtrl.updateHudZoom();
+      } else {
+        document.getElementById('webglErrorBanner').style.display = 'none';
+        if (typeof window.syncCoreMobileBar === 'function') window.syncCoreMobileBar();
+        resizeSimCanvas();
+        updateZoomReadout();
+        renderCanvas(0.016);
+      }
+    }
+    window.setCoreSubMode = setCoreSubMode;
 
     function applyHashRoute() {
       const rawHash = (window.location.hash || '').trim();
@@ -1660,11 +1723,19 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       if (typeof window.syncHubTopNav === 'function') window.syncHubTopNav();
     }
 
-    // Главные переключатели 4 полноэкранных режимов ([СИСТЕМЫ], [УПРАВЛЕНИЕ], [АКТИВНАЯ ЗОНА], [3D МОДЕЛЬ])
+    // Главные переключатели 4 полноэкранных режимов ([БЩУ], [АКТИВНАЯ ЗОНА], [3D МОДЕЛЬ], [О РЕАКТОРЕ])
     document.querySelectorAll('.view-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         activateViewMode(btn.dataset.view, { updateHash: true, push: true });
         sound.click(620);
+      });
+    });
+
+    // Плашка 2D/3D подрежимов внутри вкладки [АКТИВНАЯ ЗОНА]
+    document.querySelectorAll('.core-mode-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setCoreSubMode(btn.dataset.coreSub);
+        sound.click(580);
       });
     });
 
@@ -1795,7 +1866,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
 
     // ГЛАВНАЯ ФУНКЦИЯ РЕНДЕРИНГА ХОЛСТА
     function renderCanvas(dtReal = 0.016) {
-      if (sim.viewMode === '3d') {
+      if (sim.viewMode === '3d' || isCore3DActive()) {
         threeCtrl.updateAndRender(dtReal);
         return;
       }

@@ -239,118 +239,120 @@ class VVEROrbitControls {
 // ============================================================================
 const VVER_SPECS = {
   rpv: {
-    tag: 'РЕАКТОРНАЯ УСТАНОВКА В-491',
+    tag: 'БАРЬЕР БЕЗОПАСНОСТИ · 1-Й КОНТУР',
     title: 'Корпус реактора ВВЭР-1200',
-    desc: 'Вертикальный цилиндрический сосуд из стали 15Х2НМФА с внутренней антикоррозионной наплавкой: фланец, две обечайки зоны патрубков, опорная обечайка, две цилиндрические обечайки и эллиптическое днище. Рабочее давление 16,2 МПа, расчётные 17,64 МПа и 350 °C.',
+    desc: 'Толстостенный сосуд давления из стали 15Х2НМФА с внутренней антикоррозионной наплавкой 9 мм: удерживает теплоноситель при 16,2 МПа и направляет поток от холодных патрубков вниз по кольцевому зазору к днищу и далее вверх через активную зону.',
     specs: [
-      ['Высота корпуса', '11,185 м'],
-      ['Ø внутр. / наруж. (зона АЗ)', '4,250 / 4,645 м'],
-      ['Ø фланца', '4,585 м'],
-      ['Стенка + наплавка', '197,5 + 9 мм']
+      ['Высота / в сборе', '11,185 / 19,41 м'],
+      ['Ø внутр. / наруж. (АЗ)', '4,250 / 4,645 м'],
+      ['Стенка + наплавка', '197,5 + 9 мм'],
+      ['Рабочее / расч. P₁', '16,2 / 17,64 МПа']
     ],
-    camOffset: [15.0, 9.0, 17.0],
-    labelPos: [0, 1.4, 2.25],
+    camOffset: [15.5, 10.0, 22.0],
+    labelPos: [0.0, 1.15, 2.25],
     hot: false
   },
   upper_block: {
     tag: 'СИСТЕМА УПРАВЛЕНИЯ И ЗАЩИТЫ',
     title: 'Верхний блок и 121 привод ШЭМ-3',
-    desc: 'Эллиптическая крышка толщиной 320 мм с 121 патрубком СУЗ и 18 патрубками ВРК, металлоконструкция на шести штангах, воздушный коллектор охлаждения приводов и траверса. На патрубках СУЗ — шаговые электромагнитные приводы ШЭМ-3.',
+    desc: 'Эллиптическая крышка 320 мм герметизирует реактор сверху и несёт 121 патрубок СУЗ с шаговыми приводами ШЭМ-3, 18 патрубков ВРК, воздушный коллектор охлаждения и траверсу с серьгой под полярный кран для подъёма при ППР.',
     specs: [
       ['Приводы СУЗ', '121 ШЭМ-3'],
-      ['Патрубки ВРК', '18'],
-      ['Падение ОР СУЗ при АЗ', '1,2–4,0 с'],
+      ['Патрубки ВРК', '18 шт.'],
+      ['Падение ОР СУЗ (АЗ)', '1,2–4,0 с'],
       ['Высота / масса', '8,22 м / 137 т']
     ],
-    camOffset: [11.0, 19.0, 13.0],
-    labelPos: [0, 17.6, 1.95],
+    camOffset: [11.5, 19.2, 15.0],
+    labelPos: [1.55, 17.4, 1.55],
     hot: true
   },
   flange: {
     tag: 'ГЕРМЕТИЧНЫЙ ФЛАНЕЦ КОРПУСА',
-    title: 'Главный разъем и 54 шпильки М170',
-    desc: 'Разъём корпуса и крышки реактора. Уплотняется двумя прутковыми прокладками в кольцевых канавках фланца; плотность контролируется по давлению в полости между прокладками.',
+    title: 'Главный разъём и 54 шпильки М170',
+    desc: 'Разъёмное соединение корпуса и крышки для перегрузки топлива. Две прутковые прокладки в кольцевых канавках фланца удерживают 16,2 МПа; плотность контролируется по давлению в полости между ними.',
     specs: [
       ['Шпильки разъёма', '54 × М170×6'],
-      ['Ø фланца корпуса / крышки', '4,585 / 4,580 м'],
+      ['Ø фланца корп. / крышки', '4,585 / 4,580 м'],
       ['Уплотнение', '2 прутковые прокладки'],
-      ['Контроль', 'протечки межпрокладочной полости']
+      ['Контроль', 'протечки между прокл.']
     ],
-    camOffset: [8.5, 13.0, 9.5],
-    labelPos: [0, 12.15, 2.07],
+    camOffset: [9.0, 13.0, 11.0],
+    labelPos: [-2.25, 11.75, 0.95],
     hot: false
   },
   nozzles: {
     tag: 'ПЕРВЫЙ КОНТУР ТЕПЛОНОСИТЕЛЯ',
     title: 'Патрубки Ду-850 ГЦТ',
-    desc: 'Двухъярусная зона врезки 8 патрубков главного циркуляционного трубопровода (4 горячие нитки DN850 верхнего яруса и 4 холодные нитки DN850 нижнего яруса).',
+    desc: 'Двухъярусная зона 4 петель ГЦТ: холодная вода 298,6 °C входит в нижний ярус Ду-850 и уходит в опускной зазор за шахтой; нагретая до 329,7 °C выходит из верхнего яруса через окна в шахте и БЗТ.',
     specs: [
       ['Количество патрубков', '8 шт. (4 гор. + 4 хол.)'],
-      ['Внутренний диаметр', 'Ду-850 (850 мм)'],
+      ['Т вх. / Т вых.', '298,6 / 329,7 °C'],
       ['Расход через реактор', '88 000 м³/ч'],
-      ['Размер по патрубкам', '5,260 м']
+      ['Габарит по патрубкам', '5,260 м']
     ],
-    camOffset: [10.0, 10.5, 9.0],
-    labelPos: [2.46, 7.535, 0.92], // холодный патрубок ГЦНА-2 (−20°30′)
+    camOffset: [10.0, 10.5, 10.5],
+    labelPos: [2.75, 7.535, 0.95],
     hot: true
   },
   barrel: {
     tag: 'ВНУТРИКОРПУСНЫЕ УСТРОЙСТВА',
     title: 'Шахта реактора (ВКУ)',
-    desc: 'Шахта внутрикорпусная из стали 08Х18Н10Т разделяет опускной поток теплоносителя (кольцевой зазор между корпусом и шахтой) и подъёмный поток через активную зону. Несёт вес ТВС, выгородки и БЗТ; перфорированное днище с опорами фиксирует хвостовики 163 ТВС и выравнивает поток на входе в зону.',
+    desc: 'Подвешена на бурте фланца корпуса и разделяет опускной (холодный) и подъёмный (горячий) потоки. Перфорированное днище выравнивает поток на входе в зону; опорная плита несёт вес 163 ТВС, выгородки и БЗТ.',
     specs: [
       ['Материал', '08Х18Н10Т'],
+      ['Высота / масса', '10,87 м / 76 т'],
       ['Опоры ТВС', '163, шаг 236 мм'],
-      ['Опирание', 'бурт фланца корпуса'],
-      ['Высота / масса', '10,87 м / 76 т']
+      ['Выход потока', '4 окна напротив Ду-850']
     ],
-    camOffset: [10.0, 8.0, 12.0],
-    labelPos: [0, 3.3, 1.75],
+    camOffset: [9.5, 7.8, 12.5],
+    labelPos: [-2.15, 2.85, 1.05],
     hot: false,
     internal: true
   },
   shroud: {
     tag: 'ВЫГОРОДКА И АКТИВНАЯ ЗОНА',
-    title: 'Выгородка и 163 ТВС-2М',
-    desc: 'Выгородка из четырёх колец стали 08Х18Н10Т повторяет контур 163 ТВС (зазор 4 мм) и перекрывает всю высоту активной зоны. Вместе с теплоносителем и шахтой снижает поток и флюенс быстрых нейтронов на корпус и уменьшает протечки мимо зоны.',
+    title: 'Выгородка (4 кольца 08Х18Н10Т)',
+    desc: 'Повторяет контур 163 шестигранных ТВС (зазор 4 мм), исключает протечки теплоносителя мимо топлива и вместе с водой в зазоре снижает флюенс быстрых нейтронов на стенку корпуса.',
     specs: [
       ['Высота / масса', '4,45 м / 38 т'],
       ['Материал', '08Х18Н10Т, 4 кольца'],
-      ['ТВС', '163 ТВС-2М'],
-      ['Высота АЗ (топливо)', 'H = 3,73 м']
+      ['Охват', 'вся высота активной зоны'],
+      ['Назначение', 'защита корпуса от нейтр.']
     ],
-    camOffset: [8.5, 7.5, 9.5],
-    labelPos: [0, 5.2, 1.64],
-    hot: true,
+    camOffset: [9.0, 7.2, 11.0],
+    labelPos: [-2.05, 5.85, 1.15],
+    hot: false,
     internal: true
   },
   core: {
     tag: 'АКТИВНАЯ ЗОНА ВВЭР-1200',
     title: 'Активная зона: 163 ТВС-2М',
-    desc: 'Монолитный массив 163 бесчехловых ТВС-2М. Циркониевые твэлы сплава Э110, топливо — таблетки UO2 с профилированным обогащением до 4,95% по U-235.',
+    desc: 'Место выделения 3200 МВт тепла: 163 бесчехловые ТВС-2М (по 312 твэлов Э-110 с таблетками UO₂). Вода поднимается снизу вверх между твэлами, замедляет нейтроны и нагревается на ΔT = 31,1 °C.',
     specs: [
-      ['Количество ТВС', '163 шт. ТВС-2М'],
-      ['Количество твэлов', '312 шт. в каждой ТВС'],
-      ['Материал оболочек', 'Сплав циркония Э110'],
-      ['Высота ТВС / топлива', '4,570 / 3,730 м']
+      ['ТВС-2М / твэлов', '163 × 312 шт.'],
+      ['Высота ТВС / топлива', '4,570 / 3,730 м'],
+      ['Оболочка / топливо', 'Э-110 / UO₂ (≤4,95 %)'],
+      ['ΔT / запас до кипения', '31,1 / ≈18,7 °C']
     ],
-    camOffset: [8.0, 7.0, 9.0],
-    labelPos: [0, 7.0, 1.0],
+    actionLabel: 'Открыть 3D Активной зоны (163 ТВС) →',
+    actionMode: 'core',
+    camOffset: [8.2, 6.2, 10.6],
+    labelPos: [2.05, 4.35, 1.15],
     hot: true,
-    showPin: false
+    internal: true
   },
   bzt: {
     tag: 'ВЕРХНИЕ ВКУ И СУЗ',
     title: 'Блок защитных труб (БЗТ)',
-    desc: 'Фиксирует и поджимает головки 163 ТВС при уплотнении главного разъёма, совмещает каналы ПС СУЗ и СВРД. 121 направляющий каркас защищает ПС СУЗ и штанги приводов от потока теплоносителя на выходе из зоны; перфорированная опорная обечайка выравнивает поток на выходе.',
+    desc: 'Прижимает головки 163 ТВС от всплытия в потоке воды и защищает 121 кластер ПС СУЗ и штанги приводов от поперечной вибрации струй на выходе к горячим патрубкам Ду-850.',
     specs: [
       ['Высота / масса', '7,46 м / 70 т'],
-      ['Направляющие каркасы', '121 ПС СУЗ'],
-      ['Каналы СВРД', '54'],
-      ['Функция', 'поджатие головок ТВС']
+      ['Каркасы ПС СУЗ', '121 шт.'],
+      ['Каналы СВРД', '54 шт.'],
+      ['Функция', 'прижим ТВС и защита СУЗ']
     ],
-    camOffset: [9.0, 12.0, 10.5],
-    labelPos: [0, 9.9, 1.62],
+    camOffset: [9.5, 11.2, 11.8],
+    labelPos: [-2.05, 9.65, 1.15],
     hot: false,
     internal: true
   },
@@ -561,7 +563,7 @@ const VVER_SPECS = {
       ['Отверстия снизу КН', '4 × Ø2 мм']
     ],
     camOffset: [1.50, 1.85, 1.80],
-    labelPos: [0.05, 1.60, 0.05],
+    labelPos: [0.16, 1.15, 0.10],
     hot: false
   },
   tvs_tail: {
@@ -579,40 +581,55 @@ const VVER_SPECS = {
     labelPos: [0, 0.14, 0.10],
     hot: false
   },
+  tvs_scale_ref: {
+    mode: 'tvs',
+    tag: 'РЕАЛЬНЫЙ МАСШТАБ 1:1',
+    title: 'Мерная рейка (рост 1,75 м)',
+    desc: 'Инженерная мерная рейка 0–4,57 м с отметкой среднего роста человека (1,75 м). Одна ТВС-2М в 2,6 раза выше человека при ширине «под ключ» всего 23,5 см.',
+    specs: [
+      ['Рост эталона', '1,75 м'],
+      ['Высота ТВС-2М', '4,570 м (×2,6)'],
+      ['Ширина «под ключ»', '235,1 мм'],
+      ['Масса ТВС в сборе', '742 кг']
+    ],
+    camOffset: [1.2, 2.0, 3.8],
+    labelPos: [-0.92, 1.88, 0.05],
+    hot: false
+  },
 
   // Режим «Твэл и UO₂» (vver1200_fuel_rod.glb, масштаб 100×: 1 ед. = 10 мм)
   rod_overview: {
     mode: 'fuelrod',
     tag: '1-Й И 2-Й БАРЬЕРЫ БЕЗОПАСНОСТИ',
     title: 'Твэл Э-110 и таблетка UO₂',
-    desc: 'Разрез твэла ВВЭР-1200 с условным разрывом средней части (масштаб 100×) и вынесенная вниз таблетка UO₂ (×3 к твэлу) для осмотра осевого отверстия и зазора. Длина твэла 4031 мм, столб топлива 3730 мм.',
+    desc: 'Разрез твэла ВВЭР-1200 (условный разрыв ~3,88 м; полная длина 4031 мм) рядом с эталонами 1:1: батарейкой AA (Ø14,5 × 50,5 мм), таблеткой UO₂ (Ø7,6 × 11 мм) и линейкой 0–150 мм. Справа — таблетка в разрезе ×3.',
     specs: [
+      ['Длина / столб UO₂', '4,031 м / 3,730 м'],
       ['Оболочка (Э-110)', 'Ø9,1 / 7,73 мм (0,685 мм)'],
-      ['Таблетка UO₂', 'Ø7,6 мм / отв. Ø1,2 мм'],
-      ['Высота таблетки', '≈ 11 мм ◇'],
-      ['Масса UO₂ в твэле', '1,71 кг']
+      ['Таблетка UO₂', 'Ø7,6 × ≈11 мм ◇'],
+      ['Эталон AA', 'Ø14,5 × 50,5 мм (толще!)']
     ],
     showPin: false
   },
   rod_cladding: {
     mode: 'fuelrod',
     tag: '2-Й ФИЗИЧЕСКИЙ БАРЬЕР',
-    title: 'Оболочка (сплав Э-110: Zr + 1% Nb)',
-    desc: 'Циркониевая трубка со сверхнизким сечением захвата тепловых нейтронов и коррозионной стойкостью в теплоносителе 1К. Внутри заполнена гелием и аргоном.',
+    title: 'Оболочка Э-110 (Ø9,1 мм)',
+    desc: 'Циркониевая трубка (Zr + 1% Nb) со сверхнизким сечением захвата тепловых нейтронов и коррозионной стойкостью в воде 1К. Внутри — гелий и аргон.',
     specs: [
       ['Ø наруж. / внутр.', '9,1 / 7,73 мм'],
       ['Толщина стенки', '0,685 мм'],
       ['Предел при ПА', '≤ 1200 °C'],
       ['Предел НЭ (обол.)', '≤ 355 °C']
     ],
-    camOffset: [-2.8, 7.0, 7.6],
-    labelPos: [-3.2, 5.75, 0.15],
+    camOffset: [-3.2, 7.2, 7.2],
+    labelPos: [-3.5, 6.26, 0.10],
     hot: false
   },
   rod_pellets: {
     mode: 'fuelrod',
     tag: 'ТОПЛИВНЫЙ СТОЛБ',
-    title: 'Спечённые таблетки UO₂',
+    title: 'Таблетки UO₂',
     desc: 'Столб спечённых таблеток двуокиси урана высотой 3730 мм (в холодном состоянии). Радиальный зазор (0,065 мм на радиус) компенсирует тепловое расширение и распухание.',
     specs: [
       ['Наружный Ø / зазор', '7,6 мм / 0,065 мм'],
@@ -620,14 +637,14 @@ const VVER_SPECS = {
       ['T плавления UO₂', '≈ 2800 °C'],
       ['Обогащение (стац.)', 'до 4,95 % U-235']
     ],
-    camOffset: [1.5, 6.9, 7.0],
-    labelPos: [1.1, 5.75, 0.35],
+    camOffset: [0.6, 7.1, 6.8],
+    labelPos: [0.45, 6.26, 0.25],
     hot: true
   },
   rod_pellet_hero: {
     mode: 'fuelrod',
     tag: '1-Й БАРЬЕР — ТОПЛИВНАЯ МАТРИЦА',
-    title: 'Таблетка UO₂ (в разрезе ×3)',
+    title: 'Таблетка UO₂ (разрез ×3)',
     desc: 'Осевое отверстие Ø1,2 мм снижает максимальную температуру в центре таблетки и служит коллектором для газообразных продуктов деления; фаски и лунки компенсируют распухание.',
     specs: [
       ['Ø таблетки / отв.', '7,6 мм / 1,2 мм'],
@@ -635,14 +652,14 @@ const VVER_SPECS = {
       ['Массовая доля U', '≥ 87,9 %'],
       ['В твэгах (Gd₂O₃)', '5,0 или 8,0 %']
     ],
-    camOffset: [2.6, 3.8, 9.2],
-    labelPos: [0.0, 3.65, 1.60],
+    camOffset: [5.4, 4.4, 8.8],
+    labelPos: [4.40, 4.35, 0.35],
     hot: true
   },
   rod_spring: {
     mode: 'fuelrod',
     tag: 'КОМПЕНСАЦИОННЫЙ ОБЪЁМ',
-    title: 'Пружина-фиксатор (12Х18Н10Т)',
+    title: 'Пружина 12Х18Н10Т',
     desc: 'Размещена в верхней газосборной полости между разрезной втулкой Э-110 и верхней заглушкой: удерживает столб таблеток при транспортировке и оставляет свободный объём для ГПД.',
     specs: [
       ['Материал пружины', 'Сталь 12Х18Н10Т'],
@@ -650,14 +667,14 @@ const VVER_SPECS = {
       ['Газовая среда', 'Гелий + аргон'],
       ['Макс. линейная q', '420 Вт/см (твэл)']
     ],
-    camOffset: [4.8, 6.8, 7.6],
-    labelPos: [4.5, 5.65, 0.10],
+    camOffset: [4.2, 7.1, 7.2],
+    labelPos: [4.0, 6.26, 0.10],
     hot: false
   },
   rod_plugs: {
     mode: 'fuelrod',
     tag: 'ГЕРМЕТИЗАЦИЯ ТВЭЛА',
-    title: 'Нижняя и верхняя заглушки (Э-110)',
+    title: 'Заглушки Э-110',
     desc: 'Герметизируются электронно-лучевой сваркой с последующим отжигом швов. Нижняя заглушка профилирована под цанговое крепление в нижней несущей решётке ТВС.',
     specs: [
       ['Материал', 'Сплав Э-110'],
@@ -665,9 +682,39 @@ const VVER_SPECS = {
       ['Длина твэла общая', '4031 мм'],
       ['Контроль плотности', 'Экспл. предел 0,2 %']
     ],
-    camOffset: [-6.4, 6.8, 7.2],
-    labelPos: [-6.8, 5.65, 0.0],
+    camOffset: [-6.8, 7.1, 6.8],
+    labelPos: [-7.0, 6.22, 0.0],
     hot: false
+  },
+  rod_scale_aa: {
+    mode: 'fuelrod',
+    tag: 'ЭТАЛОН МАСШТАБА 1:1',
+    title: 'Батарейка AA (Ø14,5 × 50,5 мм)',
+    desc: 'Стандартный элемент IEC R6 в том же масштабе 100×, что и твэл сверху: твэл ВВЭР-1200 (Ø9,1 мм) заметно тоньше пальчиковой батарейки, а одна таблетка UO₂ (≈11 мм) в 4,6 раза короче её.',
+    specs: [
+      ['Диаметр AA / твэла', '14,5 / 9,1 мм'],
+      ['Длина AA / таблетки', '50,5 / ≈11 мм ◇'],
+      ['Линейка снизу', '0–150 мм (шаг 5/10 мм)'],
+      ['Назначение', 'Визуальный масштаб 1:1']
+    ],
+    camOffset: [-2.8, 3.0, 7.6],
+    labelPos: [-2.95, 3.05, 0.15],
+    hot: false
+  },
+  rod_pellet_1to1: {
+    mode: 'fuelrod',
+    tag: 'ЭТАЛОН МАСШТАБА 1:1',
+    title: 'Таблетка UO₂ (1:1)',
+    desc: 'Топливная таблетка в одном масштабе с батарейкой AA и твэлом: диаметр 7,6 мм, высота ≈11 мм (◇), центральное отверстие 1,2 мм.',
+    specs: [
+      ['Ø / высота', '7,6 мм / ≈11 мм ◇'],
+      ['Осевое отверстие', 'Ø1,2 мм'],
+      ['Масштаб', '1:1 с батарейкой AA'],
+      ['Топливо', 'UO₂ (10,4–10,7 г/см³)']
+    ],
+    camOffset: [0.85, 2.8, 6.4],
+    labelPos: [0.85, 2.85, 0.15],
+    hot: true
   }
 };
 
@@ -729,16 +776,20 @@ const threeCtrl = {
   coreRccaSpidersInst: null,
   coreRccaRodsInst: null,
   coreSupportBase: null,
+  coreScaleRef: null,
+  coreBztEnvelope: null,
   coreSelectionRing: null,
   coreRccaMap: [],
   coreLastColorSync: 0,
   tvsModel: null,
   tvsFrontRods: null,
   tvsRccaCluster: null,
-  tvsRccaCurrentLift: 2.70,
+  tvsScaleRef: null,
+  tvsRccaCurrentLift: 0.82,
   fuelRodModel: null,
   rodPelletsSlide: null,
   rodSpringMesh: null,
+  rodScaleRef: null,
   rodSlideBasePos: null,
   rodSpringBasePos: null,
   rodExplodeProgress: 0.0,
@@ -756,9 +807,16 @@ const threeCtrl = {
   elapsed: 0,
   hoveredMesh: null,
 
-  // Взрыв-схема и X-Ray
+  // Взрыв-схема, разрез, потоки и X-Ray
   explodedProgress: 0.0,
   explodedTarget: 0.0,
+  rpvWedgeParts: [],
+  rpvCutCapParts: [],
+  rpvScaleRef: null,
+  rpvFlowGroup: null,
+  rpvFlowPulses: [],
+  rpvAxisGuides: null,
+  layerBaseY: null,
   origPositions: {
     vessel: 0,
     barrel: 0,
@@ -787,14 +845,19 @@ const threeCtrl = {
     camTargetLook: null,
     xray: false,
     exploded: false,
+    rpvCutaway: false,
+    rpvFlow: false,
+    rpvScaleRefVisible: true,
     equipmentMode: false,
     detailId: null,
     coreLayer: 'metal',
     coreCutaway: false,
+    coreShowAllRcca: false,
+    coreScaleRefVisible: true,
     selectedCoreFaId: 82,
     tvsCutaway: false,
-    tvsRodSyncSim: true,
-    tvsRodPct: 72.4
+    tvsRodSyncSim: false,
+    tvsRodPct: 22
   },
 
   // DOM оверлей
@@ -1384,17 +1447,44 @@ const threeCtrl = {
           grp.add(baseClone);
         }
 
+        const scaleMesh = getPartMesh('Core_Scale_Ref');
+        let scaleClone = null;
+        if (scaleMesh) {
+          scaleClone = src.getObjectByName('Core_Scale_Ref').clone(true);
+          // Выдвигаем инженерную мерную рейку (0–4,57 м + риска 1,75 м) вперёд по +Z
+          scaleClone.position.set(0.0, 0.0, 1.35);
+          this.decorateHeightRuler(scaleClone, -2.72, 0.0, 4.57, -1.78);
+          scaleClone.visible = this.state.coreScaleRefVisible;
+          grp.add(scaleClone);
+        }
+
+        const bztObj = src.getObjectByName('Core_BZT_Envelope');
+        let bztClone = null;
+        if (bztObj) {
+          bztClone = bztObj.clone(true);
+          bztClone.traverse((c) => {
+            if (!c.isMesh || !c.material) return;
+            c.material = c.material.clone();
+            c.material.transparent = true;
+            c.material.opacity = 0.28;
+            c.material.depthWrite = false;
+            c.castShadow = false;
+          });
+          bztClone.visible = false;
+          grp.add(bztClone);
+        }
+
         const makeInstMat = (srcMat, metalness, roughness) => {
           const m = srcMat ? srcMat.clone() : new THREE.MeshStandardMaterial();
           m.color.setHex(0xffffff);
           m.metalness = metalness;
-          m.roughness = roughness;
-          m.envMapIntensity = 0.7;
+          m.roughness = m.roughnessMap ? 1.0 : roughness;
+          m.envMapIntensity = 0.92;
           return m;
         };
 
-        const bundleInst = new THREE.InstancedMesh(bundleMesh.geometry, makeInstMat(bundleMesh.material, 0.28, 0.44), faCount);
-        const hardInst = new THREE.InstancedMesh(hardMesh.geometry, makeInstMat(hardMesh.material, 0.78, 0.28), faCount);
+        const bundleInst = new THREE.InstancedMesh(bundleMesh.geometry, makeInstMat(bundleMesh.material, 0.85, 0.30), faCount);
+        const hardInst = new THREE.InstancedMesh(hardMesh.geometry, makeInstMat(hardMesh.material, 0.94, 0.24), faCount);
         bundleInst.name = 'Core_FA_Bundle_Instanced';
         hardInst.name = 'Core_FA_Hardware_Instanced';
         bundleInst.frustumCulled = false;
@@ -1433,8 +1523,8 @@ const threeCtrl = {
         if (hardInst.instanceColor) hardInst.instanceColor.needsUpdate = true;
 
         const rccaCount = Math.max(1, rccaEntries.length);
-        const spiderInst = new THREE.InstancedMesh(spiderMesh.geometry, makeInstMat(spiderMesh.material, 0.85, 0.24), rccaCount);
-        const rodsInst = new THREE.InstancedMesh(rodsMesh.geometry, makeInstMat(rodsMesh.material, 0.58, 0.36), rccaCount);
+        const spiderInst = new THREE.InstancedMesh(spiderMesh.geometry, makeInstMat(spiderMesh.material, 0.92, 0.22), rccaCount);
+        const rodsInst = new THREE.InstancedMesh(rodsMesh.geometry, makeInstMat(rodsMesh.material, 0.82, 0.30), rccaCount);
         spiderInst.name = 'Core_RCCA_Spiders_Instanced';
         rodsInst.name = 'Core_RCCA_Rods_Instanced';
         spiderInst.frustumCulled = false;
@@ -1476,6 +1566,8 @@ const threeCtrl = {
         this.coreRccaSpidersInst = spiderInst;
         this.coreRccaRodsInst = rodsInst;
         this.coreSupportBase = baseMesh ? grp.children[0] : null;
+        this.coreScaleRef = scaleClone;
+        this.coreBztEnvelope = bztClone;
         this.coreSelectionRing = selRing;
         this.coreRccaMap = rccaEntries;
 
@@ -1503,15 +1595,23 @@ const threeCtrl = {
     const c2 = this._coreCol2 || (this._coreCol2 = new THREE.Color());
     const steelCol = this._coreSteelCol || (this._coreSteelCol = new THREE.Color(0xcbd5e1));
 
-    // 1. Положение 121 кластера ПС СУЗ (в каждом кадре)
+    // 1. Положение кластеров ПС СУЗ (в каждом кадре)
+    // По умолчанию на номинале показываем только 6 активных кластеров рабочей группы №12;
+    // все 121 появляются автоматически при АЗ-1/снижении групп 1–11 или по кнопке «Все 121 ПС СУЗ».
+    const azActive = Boolean(simState.az1Tripped) || (typeof simState.groups1to9Pos === 'number' && simState.groups1to9Pos < 98);
+    const showAllRcca = Boolean(this.state.coreShowAllRcca) || azActive;
+    if (this.coreBztEnvelope) {
+      this.coreBztEnvelope.visible = Boolean(this.state.coreShowAllRcca) && !azActive;
+    }
     const getRod = typeof window.getAssemblyRodState === 'function' ? window.getAssemblyRodState : null;
     this.coreRccaMap.forEach((entry) => {
       const cut = this.isCoreAssemblyCut(entry.assembly);
+      const visible = !cut && (showAllRcca || entry.assembly.bank === 12);
       const rod = getRod ? getRod(entry.assembly, simState) : { heightPct: entry.assembly.bank === 12 ? 72.4 : 100.0 };
       const liftY = (Math.max(0, Math.min(100, rod.heightPct)) / 100.0) * 3.73;
       dummy.position.set(entry.x, liftY, entry.z);
       dummy.rotation.set(0, 0, 0);
-      dummy.scale.setScalar(cut ? 0.0001 : 1.0);
+      dummy.scale.setScalar(visible ? 1.0 : 0.0001);
       dummy.updateMatrix();
       this.coreRccaSpidersInst.setMatrixAt(entry.instIdx, dummy.matrix);
       this.coreRccaRodsInst.setMatrixAt(entry.instIdx, dummy.matrix);
@@ -1527,14 +1627,16 @@ const threeCtrl = {
     const layer = this.state.coreLayer || 'metal';
     const isColorLayer = layer === 'kq' || layer === 'banks';
     if (this.coreBundleInst && this.coreBundleInst.material) {
-      this.coreBundleInst.material.metalness = isColorLayer ? 0.12 : 0.30;
-      this.coreBundleInst.material.roughness = isColorLayer ? 0.58 : 0.44;
-      this.coreBundleInst.material.envMapIntensity = isColorLayer ? 0.32 : 0.70;
+      const bm = this.coreBundleInst.material;
+      bm.metalness = isColorLayer ? 0.16 : 0.85;
+      bm.roughness = bm.roughnessMap ? (isColorLayer ? 1.0 : 0.95) : (isColorLayer ? 0.56 : 0.30);
+      bm.envMapIntensity = isColorLayer ? 0.35 : 0.92;
     }
     if (this.coreHardwareInst && this.coreHardwareInst.material) {
-      this.coreHardwareInst.material.metalness = isColorLayer ? 0.25 : 0.78;
-      this.coreHardwareInst.material.roughness = isColorLayer ? 0.48 : 0.28;
-      this.coreHardwareInst.material.envMapIntensity = isColorLayer ? 0.40 : 0.75;
+      const hm = this.coreHardwareInst.material;
+      hm.metalness = isColorLayer ? 0.28 : 0.94;
+      hm.roughness = hm.roughnessMap ? (isColorLayer ? 1.0 : 0.92) : (isColorLayer ? 0.46 : 0.24);
+      hm.envMapIntensity = isColorLayer ? 0.42 : 0.96;
     }
     const selId = this.state.selectedCoreFaId || 82;
     const updateTel = typeof window.updateAssemblyTelemetry === 'function' ? window.updateAssemblyTelemetry : null;
@@ -1591,10 +1693,10 @@ const threeCtrl = {
       if (layer === 'banks') {
         const st = palette[a.bank || 0];
         c1.set(st ? st.fill : '#64748B');
-        c2.copy(c1).lerp(new THREE.Color(0x1e293b), 0.35);
+        c2.copy(c1).lerp(new THREE.Color(0x1e293b), 0.25);
       } else {
-        c1.set(a.bank === 12 ? '#60a5fa' : '#d5dce4');
-        c2.set(a.bank === 12 ? '#2563eb' : '#374250');
+        c1.set(a.bank === 12 ? '#a78bfa' : '#dbe4ee');
+        c2.set(a.bank === 12 ? '#7C3AED' : '#5b6b7f');
       }
       c1.convertSRGBToLinear();
       c2.convertSRGBToLinear();
@@ -1653,7 +1755,10 @@ const threeCtrl = {
       btn.type = 'button';
       btn.className = 'vver-card-action-btn';
       btn.textContent = 'Осмотреть ТВС-2М крупно →';
-      btn.addEventListener('click', () => this.showTvs());
+      btn.addEventListener('click', () => {
+        if (typeof window.setCoreSubMode === 'function') window.setCoreSubMode('tvs');
+        else this.showTvs();
+      });
       this.cardSpecsEl.appendChild(btn);
     }
     this.updateMobileCardUi();
@@ -1679,6 +1784,23 @@ const threeCtrl = {
   toggleCoreCutaway() {
     this.state.coreCutaway = !this.state.coreCutaway;
     this.updateCoreLive(true);
+    this.updateToolbarButtons();
+    if (typeof sound !== 'undefined' && sound.click) sound.click(540);
+  },
+
+  toggleCoreAllRcca() {
+    this.state.coreShowAllRcca = !this.state.coreShowAllRcca;
+    this.updateCoreLive(true);
+    this.updateToolbarButtons();
+    this.setPreset('iso');
+    if (typeof sound !== 'undefined' && sound.click) sound.click(560);
+  },
+
+  toggleCoreScaleRef() {
+    this.state.coreScaleRefVisible = !this.state.coreScaleRefVisible;
+    if (this.coreScaleRef) this.coreScaleRef.visible = this.state.coreScaleRefVisible;
+    if (this.tvsScaleRef) this.tvsScaleRef.visible = this.state.coreScaleRefVisible;
+    if (this.rodScaleRef) this.rodScaleRef.visible = this.state.coreScaleRefVisible;
     this.updateToolbarButtons();
     if (typeof sound !== 'undefined' && sound.click) sound.click(540);
   },
@@ -1729,7 +1851,8 @@ const threeCtrl = {
           'TVS_Central_Tube': 'tvs_guide_tubes',
           'TVS_Fuel_Rods_Back': 'tvs_fuel_rods',
           'TVS_Fuel_Rods_Front': 'tvs_fuel_rods',
-          'TVS_RCCA_Cluster': 'tvs_rcca'
+          'TVS_RCCA_Cluster': 'tvs_rcca',
+          'TVS_Scale_Ref': 'tvs_scale_ref'
         };
         const mapOf = (obj) => {
           for (let o = obj; o; o = o.parent) {
@@ -1743,12 +1866,17 @@ const threeCtrl = {
           c.receiveShadow = true;
           const compId = mapOf(c);
           c.userData.componentId = compId;
-          if (c.material) c.material.envMapIntensity = 0.75;
+          if (c.material) c.material.envMapIntensity = 0.95;
         });
 
         this.tvsFrontRods = model.getObjectByName('TVS_Fuel_Rods_Front');
         this.tvsRccaCluster = model.getObjectByName('TVS_RCCA_Cluster');
+        this.tvsScaleRef = model.getObjectByName('TVS_Scale_Ref');
         if (this.tvsFrontRods) this.tvsFrontRods.visible = !this.state.tvsCutaway;
+        if (this.tvsScaleRef) {
+          this.decorateHeightRuler(this.tvsScaleRef, -1.26, 0.0, 4.57, -0.48);
+          this.tvsScaleRef.visible = this.state.coreScaleRefVisible;
+        }
 
         model.visible = false;
         this.scene.add(model);
@@ -1824,7 +1952,8 @@ const threeCtrl = {
           'Rod_Spring': 'rod_spring',
           'Rod_Pellets_Fixed': 'rod_pellets',
           'Rod_Pellets_Slide': 'rod_pellets',
-          'Rod_Pellet_Hero': 'rod_pellet_hero'
+          'Rod_Pellet_Hero': 'rod_pellet_hero',
+          'Rod_Scale_Ref': 'rod_scale_aa'
         };
         const mapOf = (obj) => {
           for (let o = obj; o; o = o.parent) {
@@ -1837,13 +1966,25 @@ const threeCtrl = {
           c.castShadow = true;
           c.receiveShadow = true;
           c.userData.componentId = mapOf(c);
-          if (c.material) c.material.envMapIntensity = 0.75;
+          if (c.material) c.material.envMapIntensity = 0.95;
         });
 
         this.rodPelletsSlide = model.getObjectByName('Rod_Pellets_Slide');
         this.rodSpringMesh = model.getObjectByName('Rod_Spring');
+        this.rodScaleRef = model.getObjectByName('Rod_Scale_Ref');
         if (this.rodPelletsSlide) this.rodSlideBasePos = this.rodPelletsSlide.position.clone();
         if (this.rodSpringMesh) this.rodSpringBasePos = this.rodSpringMesh.position.clone();
+        if (this.rodScaleRef) {
+          this.decorateMmRuler(this.rodScaleRef);
+          this.rodScaleRef.visible = this.state.coreScaleRefVisible;
+        }
+        // Явная табличка условного разрыва длины прямо под разрывом твэла (-0.96..-0.54)
+        if (!model.getObjectByName('Rod_Break_Badge')) {
+          const breakBadge = this.makeScaleSprite('// разрыв ~3,88 м · L = 4,031 м', 3.40, 0.42, true, 560);
+          breakBadge.name = 'Rod_Break_Badge';
+          breakBadge.position.set(-0.75, 4.92, 0.12);
+          model.add(breakBadge);
+        }
 
         model.visible = false;
         this.scene.add(model);
@@ -1863,20 +2004,119 @@ const threeCtrl = {
     if (typeof sound !== 'undefined' && sound.click) sound.click(540);
   },
 
+  makeScaleSprite(text, scaleW, scaleH, accent = false, canvasW = 256) {
+    const cv = document.createElement('canvas');
+    cv.width = canvasW;
+    cv.height = 64;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = accent ? 'rgba(14, 165, 233, 0.22)' : 'rgba(11, 22, 36, 0.80)';
+    ctx.strokeStyle = accent ? 'rgba(56, 189, 248, 0.85)' : 'rgba(148, 163, 184, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(10, 8, canvasW - 20, 48, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = accent ? '#e0f2fe' : '#f1f5f9';
+    ctx.font = '700 28px "JetBrains Mono", "Inter", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, canvasW * 0.5, 33);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding;
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(scaleW, scaleH, 1);
+    sp.renderOrder = 10;
+    return sp;
+  },
+
+  decorateHeightRuler(parent, x, z, hMax, humanMarkX) {
+    if (!parent || parent.userData.scaleDecorated) return;
+    parent.userData.scaleDecorated = true;
+    const marks = [0, 1, 2, 3, 4, hMax];
+    const lblW = humanMarkX != null && x < -2.0 ? 0.78 : 0.60;
+    const lblH = humanMarkX != null && x < -2.0 ? 0.195 : 0.15;
+    for (const h of marks) {
+      const text = h === hMax ? '4,57 м' : `${h} м`;
+      const sp = this.makeScaleSprite(text, lblW, lblH, h === hMax);
+      sp.position.set(x, Math.max(0.06, h), z);
+      parent.add(sp);
+    }
+    if (humanMarkX != null) {
+      const isCore = x < -2.0;
+      const spH = this.makeScaleSprite('Рост 1,75 м', isCore ? 1.05 : 0.78, isCore ? 0.21 : 0.155, true, 320);
+      spH.position.set(humanMarkX, 1.75, z);
+      parent.add(spH);
+    }
+  },
+
+  decorateMmRuler(parent) {
+    if (!parent || parent.userData.rulerDecorated) return;
+    parent.userData.rulerDecorated = true;
+    const cv = document.createElement('canvas');
+    cv.width = 1540;
+    cv.height = 96;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(1.5, 1.5, cv.width - 3, cv.height - 3);
+    // 15.0 ед. внутри ширины 15.4 ед. => по 20 px поля с краёв
+    const pxPerMm = 1500 / 150;
+    ctx.strokeStyle = '#0f172a';
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    for (let mm = 0; mm <= 150; mm++) {
+      const px = 20 + mm * pxPerMm;
+      const is5cm = mm % 50 === 0;
+      const isCm = mm % 10 === 0;
+      const is5mm = mm % 5 === 0;
+      const th = is5cm ? 46 : (isCm ? 34 : (is5mm ? 24 : 14));
+      ctx.lineWidth = is5cm ? 4 : (isCm ? 3 : 1.5);
+      ctx.beginPath();
+      ctx.moveTo(px, 2);
+      ctx.lineTo(px, 2 + th);
+      ctx.stroke();
+      if (isCm) {
+        ctx.font = is5cm ? '700 30px "JetBrains Mono", monospace' : '600 22px "JetBrains Mono", monospace';
+        let label = `${mm}`;
+        let tx = px;
+        if (mm === 0) {
+          ctx.textAlign = 'left';
+          label = '0 мм';
+          tx = 18;
+        } else if (mm === 150) {
+          ctx.textAlign = 'right';
+          label = '150';
+          tx = cv.width - 16;
+        } else {
+          ctx.textAlign = 'center';
+        }
+        ctx.fillText(label, tx, cv.height - 8);
+      }
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = 4;
+    const plane = new THREE.Mesh(
+      new THREE.PlaneGeometry(15.4, 0.62),
+      new THREE.MeshBasicMaterial({ map: tex })
+    );
+    // Передняя грань линейки в Three.js: centre (0, 0.50, 0.15), depth 0.14 => front Z = 0.22
+    plane.position.set(0.0, 0.50, 0.228);
+    plane.userData.componentId = 'rod_scale_aa';
+    parent.add(plane);
+  },
+
   applyRodExploded(progress) {
     const k = Math.max(0, Math.min(1, progress));
     if (this.rodPelletsSlide && this.rodSlideBasePos) {
       this.rodPelletsSlide.position.set(
-        this.rodSlideBasePos.x + 0.55 * k,
+        this.rodSlideBasePos.x,
         this.rodSlideBasePos.y,
         this.rodSlideBasePos.z + 2.15 * k
-      );
-    }
-    if (this.rodSpringMesh && this.rodSpringBasePos) {
-      this.rodSpringMesh.position.set(
-        this.rodSpringBasePos.x + 1.15 * k,
-        this.rodSpringBasePos.y,
-        this.rodSpringBasePos.z
       );
     }
   },
@@ -1959,7 +2199,20 @@ const threeCtrl = {
     setAct('btnThreeFuelRod', kind === 'fuelrod');
 
     const arBtn = document.getElementById('btnThreeAutoRotate');
-    if (arBtn && this.controls) arBtn.classList.toggle('active', Boolean(this.controls.autoRotate));
+    const arCoreBtn = document.getElementById('btnCore3DAutoRotate');
+    const isAr = Boolean(this.controls && this.controls.autoRotate);
+    if (arBtn) arBtn.classList.toggle('active', isAr);
+    if (arCoreBtn) {
+      arCoreBtn.classList.toggle('active', isAr);
+      arCoreBtn.setAttribute('aria-pressed', isAr ? 'true' : 'false');
+    }
+
+    const scaleBtn = document.getElementById('btnCore3DScaleRef');
+    if (scaleBtn) {
+      scaleBtn.classList.toggle('active', Boolean(this.state.coreScaleRefVisible));
+      scaleBtn.setAttribute('aria-pressed', this.state.coreScaleRefVisible ? 'true' : 'false');
+      scaleBtn.textContent = kind === 'fuelrod' ? 'Эталон: AA + линейка' : 'Масштаб: 1,75 м';
+    }
 
     const showGrp = (id, visible) => {
       const el = document.getElementById(id);
@@ -1970,6 +2223,36 @@ const threeCtrl = {
     showGrp('threeTvsGroup', kind === 'tvs');
     showGrp('threeFuelRodGroup', kind === 'fuelrod');
 
+    if (kind === 'reactor') {
+      const cutBtn = document.getElementById('btnThreeCutaway');
+      if (cutBtn) {
+        cutBtn.classList.toggle('active', Boolean(this.state.rpvCutaway));
+        cutBtn.setAttribute('aria-pressed', this.state.rpvCutaway ? 'true' : 'false');
+      }
+      const exBtn = document.getElementById('btnThreeExplode');
+      if (exBtn) {
+        const on = this.explodedTarget > 0.5;
+        exBtn.classList.toggle('active', on);
+        exBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        exBtn.textContent = on ? 'Собрать' : 'Разобрать';
+      }
+      const xrBtn = document.getElementById('btnThreeXRay');
+      if (xrBtn) {
+        xrBtn.classList.toggle('active', Boolean(this.state.xray));
+        xrBtn.setAttribute('aria-pressed', this.state.xray ? 'true' : 'false');
+      }
+      const flBtn = document.getElementById('btnThreeFlow');
+      if (flBtn) {
+        flBtn.classList.toggle('active', Boolean(this.state.rpvFlow));
+        flBtn.setAttribute('aria-pressed', this.state.rpvFlow ? 'true' : 'false');
+      }
+      const scBtn = document.getElementById('btnThreeScaleRef');
+      if (scBtn) {
+        scBtn.classList.toggle('active', Boolean(this.state.rpvScaleRefVisible));
+        scBtn.setAttribute('aria-pressed', this.state.rpvScaleRefVisible ? 'true' : 'false');
+      }
+    }
+
     if (kind === 'core') {
       setAct('btnCoreLayerMetal', this.state.coreLayer === 'metal');
       setAct('btnCoreLayerKq', this.state.coreLayer === 'kq');
@@ -1978,6 +2261,11 @@ const threeCtrl = {
       if (cutBtn) {
         cutBtn.classList.toggle('active', this.state.coreCutaway);
         cutBtn.setAttribute('aria-pressed', this.state.coreCutaway ? 'true' : 'false');
+      }
+      const allRccaBtn = document.getElementById('btnCoreAllRcca');
+      if (allRccaBtn) {
+        allRccaBtn.classList.toggle('active', this.state.coreShowAllRcca);
+        allRccaBtn.setAttribute('aria-pressed', this.state.coreShowAllRcca ? 'true' : 'false');
       }
     }
     if (kind === 'tvs') {
@@ -2121,7 +2409,7 @@ const threeCtrl = {
     }
     if (this.controls) {
       this.controls.minDistance = kind === 'tvs' ? 0.8 : (kind === 'fuelrod' ? 2.6 : (kind === 'core' ? 1.8 : 3.5));
-      this.controls.maxDistance = kind === 'overview' ? 130.0 : (kind === 'reactor' ? 95.0 : 32.0);
+      this.controls.maxDistance = kind === 'overview' ? 130.0 : (kind === 'reactor' ? 120.0 : 32.0);
     }
 
     (this.pinElements || []).forEach((pin) => {
@@ -2188,14 +2476,14 @@ const threeCtrl = {
       loader.setDRACOLoader(draco);
     }
     loader.load(
-      './vver1200_rpv.glb',
+      './vver1200_rpv.glb?v=20261221a',
       (gltf) => {
         const model = gltf.scene;
         model.name = 'VVER1200_RPV_GLB';
         // Основание днища модели расположено в Z=0 (в Three.js это Y=0)
         model.position.set(0, 0, 0);
 
-        // 1. Идентификация 5 узлов модели в window.vverModel
+        // 1. Идентификация 6 узлов реактора и мерной рейки
         window.vverModel = {
           root: gltf.scene,
           vessel: gltf.scene.getObjectByName('RPV_Vessel'),
@@ -2203,9 +2491,13 @@ const threeCtrl = {
           shroud: gltf.scene.getObjectByName('RPV_Core_Shroud'),
           core: gltf.scene.getObjectByName('RPV_Core_Assemblies'),
           bzt: gltf.scene.getObjectByName('RPV_BZT'),
-          upper: gltf.scene.getObjectByName('RPV_Upper_Block')
+          upper: gltf.scene.getObjectByName('RPV_Upper_Block'),
+          scaleRef: gltf.scene.getObjectByName('RPV_Scale_Ref')
         };
         this.vverModel = window.vverModel;
+        this.rpvWedgeParts = [];
+        this.rpvCutCapParts = [];
+        this.rpvScaleRef = window.vverModel.scaleRef || null;
 
         // Сохранение исходных отметок по высоте
         this.origPositions = {
@@ -2231,16 +2523,52 @@ const threeCtrl = {
           }
           return { id: 'rpv', spec: VVER_SPECS.rpv };
         };
+        const isCutCapObj = (obj) => {
+          for (let o = obj; o; o = o.parent) {
+            if (/_CutCap($|_)/.test(o.name)) return true;
+          }
+          return false;
+        };
+        const isWedgeObj = (obj) => {
+          for (let o = obj; o; o = o.parent) {
+            if (/_Wedge($|_)/.test(o.name)) return true;
+          }
+          return false;
+        };
+        const isScaleObj = (obj) => {
+          for (let o = obj; o; o = o.parent) {
+            if (o.name === 'RPV_Scale_Ref') return true;
+          }
+          return false;
+        };
 
         model.traverse((child) => {
+          if (child.name && /_Wedge$/.test(child.name)) this.rpvWedgeParts.push(child);
+          if (child.name && /_CutCap$/.test(child.name)) this.rpvCutCapParts.push(child);
           if (child.isMesh) {
+            if (isScaleObj(child)) {
+              child.castShadow = false;
+              child.receiveShadow = true;
+              if (child.material) child.material.envMapIntensity = 0.85;
+              return;
+            }
+            if (isWedgeObj(child) && !this.rpvWedgeParts.includes(child)) {
+              this.rpvWedgeParts.push(child);
+            }
+            if (isCutCapObj(child) && !this.rpvCutCapParts.includes(child)) {
+              this.rpvCutCapParts.push(child);
+            }
             child.castShadow = true;
             child.receiveShadow = true;
+            if (child.material) {
+              child.material.envMapIntensity = isCutCapObj(child) ? 1.05 : 0.92;
+            }
 
             const mapping = mappingOf(child);
             const compSpec = mapping.spec || VVER_SPECS.rpv;
 
             child.userData.componentId = mapping.id;
+            child.userData.isCutCap = isCutCapObj(child);
             child.userData.tooltipInfo = {
               title: compSpec.title,
               sub: compSpec.tag,
@@ -2251,16 +2579,15 @@ const threeCtrl = {
                 : compSpec.title
             };
 
-            // Сохранение исходных свойств материала для X-Ray
             if (child.material && !child.userData.origProps) {
               const mat = child.material;
               child.userData.origProps = {
                 transparent: Boolean(mat.transparent),
                 opacity: typeof mat.opacity === 'number' ? mat.opacity : 1.0,
                 depthWrite: mat.depthWrite !== undefined ? mat.depthWrite : true,
-                colorHex: mat.color ? mat.color.getHex() : 0x556070,
-                roughness: mat.roughness !== undefined ? mat.roughness : 0.35,
-                metalness: mat.metalness !== undefined ? mat.metalness : 0.85,
+                colorHex: mat.color ? mat.color.getHex() : 0x8c96a4,
+                roughness: mat.roughness !== undefined ? mat.roughness : 0.30,
+                metalness: mat.metalness !== undefined ? mat.metalness : 0.88,
                 renderOrder: child.renderOrder || 0
               };
             }
@@ -2277,12 +2604,21 @@ const threeCtrl = {
         if (window.vverModel.bzt) this.componentGroups['bzt'] = [window.vverModel.bzt];
         if (window.vverModel.upper) this.componentGroups['upper_block'] = [window.vverModel.upper];
 
+        if (this.rpvScaleRef) {
+          this.decorateRpvHeightRuler(this.rpvScaleRef);
+          this.rpvScaleRef.visible = Boolean(this.state.rpvScaleRefVisible);
+        }
+        this.buildReactorFlowGroup(model);
+        this.buildExplodeGuides(model);
+
         this.rpvModel = model;
-        model.visible = !this.state.equipmentMode;
+        const activeKind = this.state.viewKind || (this.state.equipmentMode ? 'overview' : 'reactor');
+        model.visible = activeKind === 'reactor';
         this.scene.add(model);
         this.prepareExplodeLayers();
+        this.syncRpvCutawayVisibility();
+        this.syncRpvFlowVisibility();
 
-        // Применение режимов X-Ray или взрыв-схемы, если запрошены до загрузки
         if (this.state.xray) {
           this.setXRay(true);
         }
@@ -2291,7 +2627,7 @@ const threeCtrl = {
         }
 
         if (typeof addLog === 'function') {
-          addLog('3D Digital Twin: Модель реактора vver1200_rpv.glb успешно добавлена в сцену (5 узлов ВКУ).', 'ok');
+          addLog('3D Digital Twin: Pure CAD модель реактора vver1200_rpv.glb загружена (разрез, ППР, рентген, потоки).', 'ok');
         }
       },
       undefined,
@@ -2685,13 +3021,19 @@ const threeCtrl = {
       if (typeof sound !== 'undefined' && sound.click) sound.click(580);
     });
     bindClick('btnThreeAutoRotate', () => this.toggleAutoRotate());
+    bindClick('btnCore3DAutoRotate', () => this.toggleAutoRotate());
+    bindClick('btnCore3DScaleRef', () => this.toggleCoreScaleRef());
+    bindClick('btnThreeCutaway', () => this.toggleRpvCutaway());
     bindClick('btnThreeExplode', () => this.toggleExploded());
     bindClick('btnThreeXRay', () => this.toggleXRay());
+    bindClick('btnThreeFlow', () => this.toggleRpvFlow());
+    bindClick('btnThreeScaleRef', () => this.toggleRpvScaleRef());
 
     bindClick('btnCoreLayerMetal', () => this.setCoreLayer('metal'));
     bindClick('btnCoreLayerKq', () => this.setCoreLayer('kq'));
     bindClick('btnCoreLayerBanks', () => this.setCoreLayer('banks'));
     bindClick('btnCoreCutaway', () => this.toggleCoreCutaway());
+    bindClick('btnCoreAllRcca', () => this.toggleCoreAllRcca());
 
     bindClick('btnTvsCutaway', () => this.toggleTvsCutaway());
     bindClick('btnTvsRodSync', () => this.toggleTvsRodSync());
@@ -2741,8 +3083,22 @@ const threeCtrl = {
         actBtn.className = 'vver-card-action-btn';
         actBtn.textContent = info.actionLabel;
         actBtn.addEventListener('click', () => {
-          if (info.actionMode === 'fuelrod') this.showFuelRod();
-          else if (info.actionMode === 'tvs') this.showTvs();
+          if (info.actionMode === 'core') {
+            if (typeof window.activateViewMode === 'function') {
+              window.activateViewMode('core', { updateHash: true, push: true });
+            }
+            if (typeof window.setCoreSubMode === 'function') {
+              window.setCoreSubMode('core');
+            } else {
+              this.showCore();
+            }
+          } else if (typeof window.setCoreSubMode === 'function' && (info.actionMode === 'fuelrod' || info.actionMode === 'tvs')) {
+            window.setCoreSubMode(info.actionMode);
+          } else if (info.actionMode === 'fuelrod') {
+            this.showFuelRod();
+          } else if (info.actionMode === 'tvs') {
+            this.showTvs();
+          }
         });
         this.cardSpecsEl.appendChild(actBtn);
       }
@@ -2761,18 +3117,13 @@ const threeCtrl = {
 
     const info = VVER_SPECS[componentId];
     if (info && focusCamera) {
-      const dx = this.explodeOffsetFor(componentId, this.explodedProgress);
+      const dy = this.explodeLiftFor(componentId, this.explodedProgress);
       const sc = this.portraitDistanceScale();
       this.state.camTargetLook.copy(info.labelPos);
       const rel = new THREE.Vector3().subVectors(info.camOffset, info.labelPos).multiplyScalar(sc);
       this.state.camTargetPos.copy(info.labelPos).add(rel);
-      this.state.camTargetLook.x += dx;
-      this.state.camTargetPos.x += dx;
-      if (componentId === 'core') {
-        const dy = this.EXPLODE_CORE_LIFT * Math.max(0, Math.min(1, this.explodedProgress || 0));
-        this.state.camTargetLook.y += dy;
-        this.state.camTargetPos.y += dy;
-      }
+      this.state.camTargetLook.y += dy;
+      this.state.camTargetPos.y += dy;
       this.state.camAnimating = true;
     }
   },
@@ -2800,7 +3151,12 @@ const threeCtrl = {
     if (!this.controls) return;
     this.controls.autoRotate = !this.controls.autoRotate;
     const btnThree = document.getElementById('btnThreeAutoRotate');
+    const btnCore = document.getElementById('btnCore3DAutoRotate');
     if (btnThree) btnThree.classList.toggle('active', this.controls.autoRotate);
+    if (btnCore) {
+      btnCore.classList.toggle('active', this.controls.autoRotate);
+      btnCore.setAttribute('aria-pressed', this.controls.autoRotate ? 'true' : 'false');
+    }
     if (typeof sound !== 'undefined' && sound.click) sound.click(580);
   },
 
@@ -2818,17 +3174,22 @@ const threeCtrl = {
       this.state.camTargetPos.set(...equipmentView.pos);
       this.state.camTargetLook.set(...equipmentView.look);
     } else if (kind === 'core' && (preset === 'iso' || preset === 'overview')) {
-      this.state.camTargetPos.set(6.4, 9.8, 8.4);
-      this.state.camTargetLook.set(0.45, 3.4, 0);
+      if (this.state.coreShowAllRcca) {
+        this.state.camTargetPos.set(8.6, 8.8, 13.4);
+        this.state.camTargetLook.set(-0.1, 4.15, 0.2);
+      } else {
+        this.state.camTargetPos.set(6.8, 7.6, 12.6);
+        this.state.camTargetLook.set(-0.15, 3.65, 0.25);
+      }
     } else if (kind === 'tvs' && (preset === 'iso' || preset === 'overview')) {
-      this.state.camTargetPos.set(4.6, 3.8, 7.8);
-      this.state.camTargetLook.set(0.35, 3.1, 0);
+      this.state.camTargetPos.set(4.0, 3.2, 8.6);
+      this.state.camTargetLook.set(0.05, 2.75, 0);
     } else if (kind === 'fuelrod' && (preset === 'iso' || preset === 'overview')) {
-      this.state.camTargetPos.set(3.2, 5.2, 16.5);
-      this.state.camTargetLook.set(0.5, 3.5, 0.4);
+      this.state.camTargetPos.set(1.8, 4.3, 20.0);
+      this.state.camTargetLook.set(1.8, 3.35, 0.0);
     } else if (preset === 'iso' || preset === 'overview') {
-      this.state.camTargetPos.set(17.0, 17.0, 24.0);
-      this.state.camTargetLook.set(0, 9.7, 0);
+      this.state.camTargetPos.set(16.5, 18.0, 31.5);
+      this.state.camTargetLook.set(0.2, 10.4, 0);
     } else if (preset === 'vessel' || preset === 'core') {
       this.state.camTargetPos.set(8.5, 10.5, 9.5);
       this.state.camTargetLook.set(0, 8.36, 0);
@@ -2891,46 +3252,324 @@ const threeCtrl = {
   },
 
   // ==========================================================================
-  // РЕЖИМ X-RAY (РЕНТГЕН КОРПУСА) И ВЗРЫВ-СХЕМА (ПОСЛОЙНЫЙ ПОДЪЕМ ПО ОСИ Y)
+  // РЕАКТОР В-491: МЕРНАЯ РЕЙКА, ПОТОКИ, СТУПЕНЧАТЫЙ РАЗРЕЗ, ЧИСТЫЙ РЕНТГЕН
+  // И ВЕРТИКАЛЬНАЯ ОСЕВАЯ РАЗБОРКА (ПОРЯДОК ППР)
   // ==========================================================================
+  decorateRpvHeightRuler(parent) {
+    if (!parent || parent.userData.rpvRulerDecorated) return;
+    parent.userData.rpvRulerDecorated = true;
+    const marks = [
+      [0.0, '0 м', false, 220, 1.35, 0.34],
+      [5.0, '5 м', false, 220, 1.35, 0.34],
+      [11.185, '11,19 м · корпус', false, 440, 2.55, 0.36],
+      [19.41, '19,41 м', true, 280, 1.65, 0.36],
+    ];
+    marks.forEach(([h, label, accent, cw, sw, sh]) => {
+      const sp = this.makeScaleSprite(label, sw, sh, accent, cw);
+      sp.position.set(-5.15 - (sw - 1.35) * 0.45, Math.max(0.28, h), 0.05);
+      parent.add(sp);
+    });
+    const spHuman = this.makeScaleSprite('Рост 1,75 м', 2.05, 0.38, true, 360);
+    spHuman.position.set(-5.30, 1.75, 0.05);
+    parent.add(spHuman);
+
+    // Подписи горизонтального блока ширины (в Three.js Y_bl = -3.38 / -3.15 → Z = +3.38 / +3.15)
+    const spWidthShell = this.makeScaleSprite('Ø 4,645 м · корпус', 2.85, 0.38, true, 460);
+    spWidthShell.position.set(0.0, 0.34, 3.82);
+    parent.add(spWidthShell);
+
+    const spWidthNoz = this.makeScaleSprite('5,260 м · по патрубкам', 3.15, 0.38, false, 500);
+    spWidthNoz.position.set(3.95, 0.34, 3.15);
+    parent.add(spWidthNoz);
+  },
+
+  buildReactorFlowGroup(parent) {
+    if (this.rpvFlowGroup) return;
+    const grp = new THREE.Group();
+    grp.name = 'RPV_Flow_Paths';
+    const pulses = [];
+
+    const pol = (r, deg, y) => {
+      const a = (deg * Math.PI) / 180;
+      return new THREE.Vector3(r * Math.cos(a), y, -r * Math.sin(a));
+    };
+
+    const addTube = (points, colorHex, radius = 0.055, opacity = 0.88) => {
+      const curve = new THREE.CatmullRomCurve3(points);
+      const geo = new THREE.TubeGeometry(curve, 36, radius, 10, false);
+      const mat = new THREE.MeshBasicMaterial({
+        color: colorHex,
+        transparent: opacity < 1,
+        opacity,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.renderOrder = 4;
+      mesh.raycast = () => {};
+      grp.add(mesh);
+      return curve;
+    };
+
+    const addConeAt = (curve, t, colorHex, size = 0.17) => {
+      const pt = curve.getPointAt(t);
+      const dir = curve.getTangentAt(t).normalize();
+      const geo = new THREE.ConeGeometry(size * 0.56, size * 1.45, 12);
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex, depthWrite: false });
+      const cone = new THREE.Mesh(geo, mat);
+      cone.position.copy(pt);
+      cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+      cone.renderOrder = 5;
+      cone.raycast = () => {};
+      grp.add(cone);
+      return cone;
+    };
+
+    const addPulses = (curve, colorHex, count = 2, speed = 0.38, size = 0.15) => {
+      for (let i = 0; i < count; i++) {
+        const cone = addConeAt(curve, i / count, colorHex, size);
+        pulses.push({ curve, mesh: cone, phase: i / count, speed });
+      }
+    };
+
+    // 1. Холодный вход 298,6 °C (петля 2, -20.5°, Y=7.535) → опускной зазор → днище → вход в зону
+    const coldCurve = addTube([
+      pol(3.22, -20.5, 7.535),
+      pol(2.22, -20.5, 7.535),
+      pol(1.90, -25.0, 6.85),
+      pol(1.90, -28.0, 4.40),
+      pol(1.88, -32.0, 1.85),
+      pol(1.42, -38.0, 0.85),
+      pol(0.75, -52.0, 0.88),
+      pol(0.55, -60.0, 2.15),
+    ], 0x38bdf8, 0.062, 0.90);
+    addPulses(coldCurve, 0x7dd3fc, 3, 0.34, 0.19);
+
+    // 2. Подъём через активную зону (3 вертикальных потока с плавным нагревом #38bdf8 → #f59e0b → #ef4444)
+    const coreSpecs = [
+      { r: 0.62, deg: -40.0 },
+      { r: 0.42, deg: -65.5 },
+      { r: 0.62, deg: -88.0 }
+    ];
+    coreSpecs.forEach((cs) => {
+      const pts = [];
+      for (let k = 0; k <= 12; k++) {
+        const t = k / 12;
+        pts.push(pol(cs.r, cs.deg, 2.15 + t * (6.72 - 2.15)));
+      }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const geo = new THREE.TubeGeometry(curve, 24, 0.052, 8, false);
+      const pos = geo.attributes.position;
+      const colors = new Float32Array(pos.count * 3);
+      const cCold = new THREE.Color(0x38bdf8);
+      const cMid = new THREE.Color(0xf59e0b);
+      const cHot = new THREE.Color(0xef4444);
+      const tmp = new THREE.Color();
+      for (let i = 0; i < pos.count; i++) {
+        const frac = Math.max(0, Math.min(1, (pos.getY(i) - 2.15) / (6.72 - 2.15)));
+        if (frac < 0.5) tmp.copy(cCold).lerp(cMid, frac * 2.0);
+        else tmp.copy(cMid).lerp(cHot, (frac - 0.5) * 2.0);
+        colors[i * 3] = tmp.r;
+        colors[i * 3 + 1] = tmp.g;
+        colors[i * 3 + 2] = tmp.b;
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+        vertexColors: true, transparent: true, opacity: 0.92, depthWrite: false
+      }));
+      mesh.renderOrder = 4;
+      mesh.raycast = () => {};
+      grp.add(mesh);
+      addPulses(curve, 0xfbbf24, 2, 0.48, 0.16);
+    });
+
+    // 3. Горячий выход 329,7 °C (из-под БЗТ → окно шахты → верхний патрубок Ду 850, -20.5°, Y=9.335)
+    const hotCurve = addTube([
+      pol(0.60, -52.0, 6.72),
+      pol(1.15, -35.0, 8.20),
+      pol(1.75, -24.0, 9.20),
+      pol(2.20, -20.5, 9.335),
+      pol(3.22, -20.5, 9.335),
+    ], 0xef4444, 0.062, 0.92);
+    addPulses(hotCurve, 0xfca5a5, 3, 0.40, 0.19);
+
+    // Компактные высококонтрастные 3D-таблички температур снаружи разрезанных патрубков Ду 850
+    const makeFlowBadge = (text, fill, stroke, fg) => {
+      const cv = document.createElement('canvas');
+      cv.width = 520; cv.height = 64;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(10, 8, 500, 48, 10);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = fg;
+      ctx.font = '700 28px "JetBrains Mono", "Inter", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, 260, 33);
+      const tex = new THREE.CanvasTexture(cv);
+      tex.encoding = THREE.sRGBEncoding;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sp.scale.set(3.45, 0.44, 1);
+      sp.renderOrder = 12;
+      return sp;
+    };
+    const spIn = makeFlowBadge('Вход 298,6 °C · Ду 850', 'rgba(12, 74, 110, 0.90)', 'rgba(56, 189, 248, 0.95)', '#e0f2fe');
+    spIn.position.copy(pol(5.05, -20.5, 6.75));
+    grp.add(spIn);
+    const spOut = makeFlowBadge('Выход 329,7 °C · Ду 850', 'rgba(153, 27, 27, 0.90)', 'rgba(248, 113, 113, 0.95)', '#fee2e2');
+    spOut.position.copy(pol(5.05, -20.5, 9.95));
+    grp.add(spOut);
+
+    grp.visible = false;
+    parent.add(grp);
+    this.rpvFlowGroup = grp;
+    this.rpvFlowPulses = pulses;
+  },
+
+  buildExplodeGuides(parent) {
+    if (this.rpvAxisGuides) return;
+    const grp = new THREE.Group();
+    grp.name = 'RPV_Explode_Guides';
+    const matMain = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, depthWrite: false });
+    const matSub = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.26, depthWrite: false });
+    const addLine = (x, z, y0, y1, mat) => {
+      const geo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(x, y0, z),
+        new THREE.Vector3(x, y1, z)
+      ]);
+      const ln = new THREE.Line(geo, mat);
+      ln.raycast = () => {};
+      grp.add(ln);
+    };
+    addLine(0, 0, 0, 45.8, matMain);
+    [[2.15, 2.15], [-2.15, 2.15], [2.15, -2.15], [-2.15, -2.15]].forEach(([x, z]) => {
+      addLine(x, z, 11.2, 38.0, matSub);
+    });
+    grp.visible = false;
+    parent.add(grp);
+    this.rpvAxisGuides = grp;
+  },
+
+  syncRpvCutawayVisibility() {
+    const cutOn = Boolean(this.state.rpvCutaway) || this.explodedProgress > 0.05;
+    (this.rpvWedgeParts || []).forEach((obj) => { obj.visible = !cutOn; });
+    (this.rpvCutCapParts || []).forEach((obj) => { obj.visible = cutOn && !this.state.xray; });
+  },
+
+  syncRpvFlowVisibility() {
+    if (!this.rpvFlowGroup) return;
+    const show = Boolean(this.state.rpvFlow) && this.explodedProgress < 0.08;
+    this.rpvFlowGroup.visible = show;
+  },
+
+  setRpvCutaway(enabled, adjustCam = true) {
+    const on = Boolean(enabled);
+    if (on && this.state.xray) {
+      this.setXRay(false);
+    }
+    this.state.rpvCutaway = on;
+    this.syncRpvCutawayVisibility();
+    if (on && this.explodedTarget < 0.05) {
+      this.state.rpvFlow = true;
+      this.syncRpvFlowVisibility();
+      if (adjustCam && this.state.viewKind === 'reactor') {
+        this.state.camTargetPos.set(14.5, 16.5, 31.0);
+        this.state.camTargetLook.set(1.2, 10.6, 0);
+        this.state.camAnimating = true;
+      }
+    } else if (!on && !this.state.xray) {
+      this.state.rpvFlow = false;
+      this.syncRpvFlowVisibility();
+    }
+    this.updateToolbarButtons();
+    return on;
+  },
+
+  toggleRpvCutaway() {
+    const res = this.setRpvCutaway(!this.state.rpvCutaway, true);
+    if (typeof sound !== 'undefined' && sound.click) sound.click(540);
+    return res;
+  },
+
+  setRpvFlow(enabled) {
+    const on = Boolean(enabled);
+    if (on && !this.state.rpvCutaway && !this.state.xray && this.explodedTarget < 0.05) {
+      this.setRpvCutaway(true, true);
+      return true;
+    }
+    this.state.rpvFlow = on;
+    this.syncRpvFlowVisibility();
+    this.updateToolbarButtons();
+    return on;
+  },
+
+  toggleRpvFlow() {
+    const res = this.setRpvFlow(!this.state.rpvFlow);
+    if (typeof sound !== 'undefined' && sound.click) sound.click(560);
+    return res;
+  },
+
+  toggleRpvScaleRef() {
+    this.state.rpvScaleRefVisible = !this.state.rpvScaleRefVisible;
+    if (this.rpvScaleRef) this.rpvScaleRef.visible = this.state.rpvScaleRefVisible;
+    this.updateToolbarButtons();
+    if (typeof sound !== 'undefined' && sound.click) sound.click(540);
+  },
+
   setXRay(enabled) {
-    this.state.xray = Boolean(enabled);
+    const on = Boolean(enabled);
+    if (on && this.state.rpvCutaway) {
+      this.state.rpvCutaway = false;
+    }
+    this.state.xray = on;
     const m = window.vverModel || {};
-    // Внешние слои: корпус (вместе со шпильками разъёма) и верхний блок. ВКУ, выгородка, ТВС и БЗТ не трогаются.
-    [m.vessel, m.upper || this.upperBlock].forEach((layer) => {
-      if (!layer) return;
-      layer.traverse((child) => {
-        if (!child.isMesh || child.userData.isXrayEdges) return;
+    const layerRules = [
+      { obj: m.vessel, color: 0x7ea8cc, opacity: 0.16, roughness: 0.15, metalness: 0.10, edges: true, edgeAngle: 42, edgeOp: 0.18 },
+      { obj: m.upper || this.upperBlock, color: 0x9ab8d4, opacity: 0.10, roughness: 0.18, metalness: 0.12, edges: false },
+      { obj: m.barrel, color: 0xcbd5e1, opacity: 0.22, roughness: 0.24, metalness: 0.30, edges: false },
+      { obj: m.shroud, color: 0xd8dee6, opacity: 0.32, roughness: 0.26, metalness: 0.35, edges: false }
+    ];
+
+    layerRules.forEach((rule) => {
+      if (!rule.obj) return;
+      rule.obj.traverse((child) => {
+        if (!child.isMesh || child.userData.isXrayEdges || child.userData.isCutCap) return;
         if (!child.userData.solidMaterial) {
           child.userData.solidMaterial = child.material;
-          // Отдельная копия материала: общие материалы GLB не должны «просвечивать» у внутренних узлов
-          const xm = child.material.clone();
-          xm.transparent = true;
-          xm.opacity = 0.16;
-          xm.depthWrite = false;
+          const xm = new THREE.MeshStandardMaterial({
+            color: rule.color,
+            transparent: true,
+            opacity: rule.opacity,
+            roughness: rule.roughness,
+            metalness: rule.metalness,
+            depthWrite: false,
+            side: THREE.FrontSide
+          });
+          xm.envMapIntensity = 0.65;
           child.userData.xrayMaterial = xm;
-          const edges = new THREE.LineSegments(
-            new THREE.EdgesGeometry(child.geometry, 25),
-            new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.35, depthWrite: false })
-          );
-          edges.userData.isXrayEdges = true;
-          edges.raycast = () => {};
-          edges.visible = false;
-          child.add(edges);
-          child.userData.xrayEdges = edges;
+          if (rule.edges) {
+            const edges = new THREE.LineSegments(
+              new THREE.EdgesGeometry(child.geometry, rule.edgeAngle || 42),
+              new THREE.LineBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: rule.edgeOp || 0.18, depthWrite: false })
+            );
+            edges.userData.isXrayEdges = true;
+            edges.raycast = () => {};
+            edges.visible = false;
+            child.add(edges);
+            child.userData.xrayEdges = edges;
+          }
         }
         child.material = this.state.xray ? child.userData.xrayMaterial : child.userData.solidMaterial;
-        child.userData.xrayEdges.visible = this.state.xray;
+        if (child.userData.xrayEdges) child.userData.xrayEdges.visible = this.state.xray;
         child.renderOrder = this.state.xray ? 2 : 0;
         child.castShadow = !this.state.xray;
       });
     });
 
-    const btn = document.getElementById('btnThreeXRay');
-    if (btn) {
-      btn.classList.toggle('active', this.state.xray);
-      btn.setAttribute('aria-pressed', this.state.xray ? 'true' : 'false');
-    }
+    this.syncRpvCutawayVisibility();
+    this.syncRpvFlowVisibility();
+    this.updateToolbarButtons();
     return this.state.xray;
   },
 
@@ -2941,96 +3580,78 @@ const threeCtrl = {
   },
 
   // --------------------------------------------------------------------------
-  // ПОСЛОЙНАЯ РАЗБОРКА КОРПУСА ВБОК (ось X). Слои при полной разборке:
-  //   корпус  ←  шахта (ВКУ)  ←  [выгородка + 163 ТВС]  →  БЗТ  →  верхний блок с ШЭМ-3
+  // ПООЧЕРЁДНАЯ ВЕРТИКАЛЬНАЯ РАЗБОРКА ПО ОСИ (ПОРЯДОК ППР, СНИЗУ ВВЕРХ, БЕЗ ПЕРЕСЕЧЕНИЙ):
+  //   корпус (0) → шахта ВКУ (+2,6) → выгородка (+13,0) → 163 ТВС (+19,1)
+  //   → БЗТ (+20,6) → верхний блок с ШЭМ-3 (+25,2) — зазоры 1,50–1,61 м
   // --------------------------------------------------------------------------
-  EXPLODE_CUT_Y: 10.4, // главный разъём: фланцы корпуса и крышки (10,0…10,8 м по высоте модели)
-  EXPLODE_X: { vessel: -12.0, barrel: -5.2, shroud: 0, core: 0, bzt: 5.2, upper: 10.6 },
-  EXPLODE_CORE_LIFT: 4.9, // подъём сборки ТВС над выгородкой при полной разборке, м
-  // Узел инспектора → слой, за которым следует выноска и камера
+  EXPLODE_CUT_Y: 10.4,
+  EXPLODE_Y: { vessel: 0.0, barrel: 2.6, shroud: 13.0, core: 19.1, bzt: 20.6, upper: 25.2 },
+  EXPLODE_WINDOWS: {
+    upper: [0.00, 0.48],
+    bzt: [0.14, 0.64],
+    core: [0.28, 0.78],
+    shroud: [0.42, 0.90],
+    barrel: [0.54, 1.00]
+  },
   EXPLODE_LAYER_OF: {
     rpv: 'vessel', flange: 'vessel', nozzles: 'vessel', barrel: 'barrel',
     shroud: 'shroud', core: 'core', bzt: 'bzt', upper_block: 'upper'
   },
 
-  explodeOffsetFor(componentId, progress) {
-    const layer = this.EXPLODE_LAYER_OF[componentId];
-    if (!layer) return 0;
-    return (this.EXPLODE_X[layer] || 0) * Math.max(0, Math.min(1, progress || 0));
+  layerWindowEase(layer, progress) {
+    const k = Math.max(0, Math.min(1, progress || 0));
+    const win = this.EXPLODE_WINDOWS[layer];
+    if (!win) return k;
+    const t = Math.max(0, Math.min(1, (k - win[0]) / Math.max(0.001, win[1] - win[0])));
+    return t * t * (3 - 2 * t);
   },
 
-  // Верхний блок (крышка + 121 привод ШЭМ-3) отделяется от корпуса копией меша с отсечением выше разъёма
+  explodeLiftFor(componentId, progress) {
+    const layer = this.EXPLODE_LAYER_OF[componentId];
+    if (!layer) return 0;
+    return (this.EXPLODE_Y[layer] || 0) * this.layerWindowEase(layer, progress);
+  },
+
   prepareExplodeLayers() {
     const m = window.vverModel;
     if (!m || !m.vessel || this.upperBlock) return;
     if (m.upper) {
-      // Новая модель (vver1200_reactor_v491.py): верхний блок — отдельный объект
       this.upperBlock = m.upper;
-      this.layerBaseX = {
-        vessel: m.vessel.position.x,
-        barrel: m.barrel ? m.barrel.position.x : 0,
-        shroud: m.shroud ? m.shroud.position.x : 0,
-        core: m.core ? m.core.position.x : 0,
-        bzt: m.bzt ? m.bzt.position.x : 0,
-        upper: m.upper.position.x
+      this.layerBaseY = {
+        vessel: m.vessel.position.y,
+        barrel: m.barrel ? m.barrel.position.y : 0,
+        shroud: m.shroud ? m.shroud.position.y : 0,
+        core: m.core ? m.core.position.y : 0,
+        bzt: m.bzt ? m.bzt.position.y : 0,
+        upper: m.upper.position.y
       };
       this.applyExploded(this.explodedProgress);
       return;
     }
-    const cutY = this.EXPLODE_CUT_Y;
-    const keepBelow = new THREE.Plane(new THREE.Vector3(0, -1, 0), cutY);
-    const keepAbove = new THREE.Plane(new THREE.Vector3(0, 1, 0), -cutY);
-    const clip = (mesh, plane) => {
-      const src = mesh.material;
-      const one = (mat) => {
-        const c = mat.clone();
-        c.clippingPlanes = [plane];
-        c.clipShadows = true;
-        c.side = THREE.DoubleSide; // видна внутренняя поверхность на срезе
-        return c;
-      };
-      mesh.material = Array.isArray(src) ? src.map(one) : one(src);
+    // Fallback для процедурной модели без отдельного RPV_Upper_Block
+    this.layerBaseY = {
+      vessel: m.vessel.position.y,
+      barrel: m.barrel ? m.barrel.position.y : 0,
+      shroud: m.shroud ? m.shroud.position.y : 0,
+      core: m.core ? m.core.position.y : 0,
+      bzt: m.bzt ? m.bzt.position.y : 0,
+      upper: 0
     };
-
-    const upper = m.vessel.clone(true);
-    upper.name = 'RPV_Upper_Block';
-    m.vessel.traverse((o) => {
-      if (!o.isMesh) return;
-      clip(o, keepBelow);
-      o.userData.clipMaxY = cutY;
-    });
-    const spec = VVER_SPECS.upper_block;
-    upper.traverse((o) => {
-      if (!o.isMesh) return;
-      clip(o, keepAbove);
-      o.userData.clipMinY = cutY;
-      o.userData.componentId = 'upper_block';
-      o.userData.tooltipInfo = {
-        title: spec.title, sub: spec.tag, desc: spec.desc, simple: spec.desc,
-        telemetry: () => `${spec.specs[0][0]}: ${spec.specs[0][1]}`
-      };
-      this.interactableMeshes.push(o);
-      this.interactiveMeshes.push(o);
-    });
-    m.vessel.parent.add(upper);
-    this.upperBlock = upper;
-    this.componentGroups.upper_block = [upper];
-    this.layerBaseX = {
-      vessel: m.vessel.position.x,
-      barrel: m.barrel ? m.barrel.position.x : 0,
-      shroud: m.shroud ? m.shroud.position.x : 0,
-      core: m.core ? m.core.position.x : 0,
-      bzt: m.bzt ? m.bzt.position.x : 0,
-      upper: upper.position.x
-    };
-    this.applyExploded(this.explodedProgress);
   },
 
-  // Отбрасывает попадания луча в отсечённую (невидимую) часть корпуса или верхнего блока
+  isObjectVisibleInTree(obj) {
+    for (let o = obj; o; o = o.parent) {
+      if (!o.visible) return false;
+    }
+    return true;
+  },
+
   filterClipHits(hits) {
     return hits.filter((h) => {
+      if (!this.isObjectVisibleInTree(h.object)) return false;
       const u = h.object.userData;
-      if (this.state.xray && u.xrayMaterial) return false;
+      if (this.state.xray && u.xrayMaterial && u.componentId === 'rpv') return false;
+      if (this.state.xray && u.xrayMaterial && u.componentId === 'upper_block') return false;
       if (u.clipMaxY !== undefined && h.point.y > u.clipMaxY + 0.02) return false;
       if (u.clipMinY !== undefined && h.point.y < u.clipMinY - 0.02) return false;
       return true;
@@ -3043,21 +3664,24 @@ const threeCtrl = {
     this.explodedTarget = val;
     this.state.exploded = val > 0.01;
 
+    if (val > 0.05) {
+      this.state.rpvFlow = false;
+    }
     if (immediate) {
       this.explodedProgress = val;
       this.applyExploded(val);
     }
 
-    // Камера: при начале разборки — общий план всех слоёв, при сборке — обратно к корпусу
-    if (!immediate && !this.state.equipmentMode) {
+    if (!immediate && this.state.viewKind === 'reactor') {
       if (wasAssembled && val >= 0.01) {
         if (window.innerWidth <= 768) {
           const sc = this.portraitDistanceScale();
-          this.state.camTargetLook.set(0, 9.2, 0);
-          this.state.camTargetPos.set(3.5, 14.5, 42.0 * sc);
+          this.state.camTargetLook.set(0, 22.3, 0);
+          this.state.camTargetPos.set(16.0, 25.0, 74.0 * sc);
         } else {
-          this.state.camTargetLook.set(2.2, 9.2, 0); // сдвиг вправо: справа сцену частично закрывает карточка узла
-          this.state.camTargetPos.set(5.5, 15.0, 40.0);
+          // Сдвиг look вправо (+X), чтобы вертикальный стек ППР не закрывался карточкой справа
+          this.state.camTargetLook.set(6.0, 22.3, 0);
+          this.state.camTargetPos.set(25.0, 26.0, 71.0);
         }
         this.state.camAnimating = true;
       } else if (!wasAssembled && val < 0.01) {
@@ -3065,14 +3689,9 @@ const threeCtrl = {
       }
     }
 
-    const range = document.getElementById('threeExplodeRange');
-    if (range && Number(range.value) !== Math.round(val * 100)) range.value = String(Math.round(val * 100));
-    const btn = document.getElementById('btnThreeExplode');
-    if (btn) {
-      btn.classList.toggle('active', val > 0.5);
-      btn.setAttribute('aria-pressed', val > 0.5 ? 'true' : 'false');
-      btn.textContent = val > 0.5 ? 'Собрать' : 'Разобрать';
-    }
+    this.syncRpvCutawayVisibility();
+    this.syncRpvFlowVisibility();
+    this.updateToolbarButtons();
     return this.explodedTarget;
   },
 
@@ -3087,28 +3706,28 @@ const threeCtrl = {
     if (!window.vverModel) return;
     const m = window.vverModel;
     const k = Math.max(0, Math.min(1, progress));
-    const base = this.layerBaseX || {};
-    const X = this.EXPLODE_X;
-    const place = (obj, layer) => { if (obj) obj.position.x = (base[layer] || 0) + X[layer] * k; };
+    const base = this.layerBaseY || {};
+    const Y = this.EXPLODE_Y;
+    const place = (obj, layer) => {
+      if (obj) obj.position.y = (base[layer] || 0) + (Y[layer] || 0) * this.layerWindowEase(layer, k);
+    };
     place(m.vessel, 'vessel');
     place(m.barrel, 'barrel');
     place(m.shroud, 'shroud');
     place(m.core, 'core');
-    // 163 ТВС поднимаются из выгородки вверх, иначе зону за выгородкой не видно
-    if (m.core) {
-      if (this.coreBaseY === undefined) this.coreBaseY = m.core.position.y;
-      m.core.position.y = this.coreBaseY + this.EXPLODE_CORE_LIFT * k;
-    }
     place(m.bzt, 'bzt');
     place(this.upperBlock, 'upper');
 
-    // Выноски едут вместе со своими слоями
+    if (this.rpvAxisGuides) this.rpvAxisGuides.visible = k > 0.05;
+    this.syncRpvCutawayVisibility();
+    this.syncRpvFlowVisibility();
+
     (this.pinElements || []).forEach((pin) => {
+      if (pin.mode !== 'reactor') return;
       const spec = VVER_SPECS[pin.id];
       if (!spec || !spec.labelPos) return;
       pin.baseWorldPos.copy(spec.labelPos);
-      pin.baseWorldPos.x += this.explodeOffsetFor(pin.id, k);
-      if (pin.id === 'core') pin.baseWorldPos.y += this.EXPLODE_CORE_LIFT * k;
+      pin.baseWorldPos.y += this.explodeLiftFor(pin.id, k);
     });
   },
 
@@ -3128,14 +3747,30 @@ const threeCtrl = {
 
     this.elapsed += simDt;
 
-    // Плавная интерполяция взрыв-схемы через lerp
+    // Плавная интерполяция поочерёдной вертикальной разборки ППР
     if (Math.abs(this.explodedProgress - this.explodedTarget) > 0.0005) {
-      const step = Math.min(1.0, dt * 5.5);
-      this.explodedProgress += (this.explodedTarget - this.explodedProgress) * step;
+      const dir = this.explodedTarget > this.explodedProgress ? 1 : -1;
+      const step = dt * 0.85;
+      if (Math.abs(this.explodedTarget - this.explodedProgress) <= step) {
+        this.explodedProgress = this.explodedTarget;
+      } else {
+        this.explodedProgress += dir * step;
+      }
       this.applyExploded(this.explodedProgress);
     } else if (this.explodedProgress !== this.explodedTarget) {
       this.explodedProgress = this.explodedTarget;
       this.applyExploded(this.explodedProgress);
+    }
+
+    // Живая анимация 3D-потоков теплоносителя в разрезе/рентгене (не зависит от sim.isPaused)
+    if (this.rpvFlowGroup && this.rpvFlowGroup.visible && this.rpvFlowPulses && this.rpvFlowPulses.length) {
+      const upVec = this._flowUpVec || (this._flowUpVec = new THREE.Vector3(0, 1, 0));
+      const nowSec = performance.now() * 0.001;
+      this.rpvFlowPulses.forEach((p) => {
+        const t = (nowSec * p.speed + p.phase) % 1.0;
+        p.mesh.position.copy(p.curve.getPointAt(t));
+        p.mesh.quaternion.setFromUnitVectors(upVec, p.curve.getTangentAt(t).normalize());
+      });
     }
 
     // Анимация и живая синхронизация режимов активной зоны
@@ -3196,7 +3831,8 @@ const threeCtrl = {
       const w = container ? container.clientWidth : 1000;
       const h = container ? container.clientHeight : 650;
 
-      const insideVisible = this.explodedProgress > 0.35 || this.state.xray;
+      const insideVisible = this.state.rpvCutaway || this.explodedProgress > 0.35 || this.state.xray;
+      const visiblePins = [];
       this.pinElements.forEach((pin) => {
         if (pin.mode !== kind) {
           pin.el.style.opacity = '0';
@@ -3220,11 +3856,28 @@ const threeCtrl = {
             x = Math.max(120, Math.min(w - 120, x));
             y = Math.max(92, Math.min(h - 46, y));
           }
-          pin.el.style.left = `${x}px`;
-          pin.el.style.top = `${y}px`;
-          pin.el.style.opacity = '1';
-          pin.el.style.pointerEvents = 'auto';
+          visiblePins.push({ el: pin.el, x, y });
         }
+      });
+
+      // Лёгкая 2D-разводка перекрывающихся плашек по вертикали
+      if (visiblePins.length > 1) {
+        visiblePins.sort((a, b) => a.y - b.y);
+        for (let i = 0; i < visiblePins.length; i++) {
+          const a = visiblePins[i];
+          for (let j = i + 1; j < visiblePins.length; j++) {
+            const b = visiblePins[j];
+            if (Math.abs(a.x - b.x) < 175 && b.y - a.y < 30) {
+              b.y = Math.min(h - 48, a.y + 30);
+            }
+          }
+        }
+      }
+      visiblePins.forEach((p) => {
+        p.el.style.left = `${p.x}px`;
+        p.el.style.top = `${p.y}px`;
+        p.el.style.opacity = '1';
+        p.el.style.pointerEvents = 'auto';
       });
     }
   },
@@ -3274,14 +3927,18 @@ const threeCtrl = {
     this.coreRccaSpidersInst = null;
     this.coreRccaRodsInst = null;
     this.coreSupportBase = null;
+    this.coreScaleRef = null;
+    this.coreBztEnvelope = null;
     this.coreSelectionRing = null;
     this.coreRccaMap = [];
     this.tvsModel = null;
     this.tvsFrontRods = null;
     this.tvsRccaCluster = null;
+    this.tvsScaleRef = null;
     this.fuelRodModel = null;
     this.rodPelletsSlide = null;
     this.rodSpringMesh = null;
+    this.rodScaleRef = null;
     this.rodExplodeProgress = 0.0;
     this.rodExplodeTarget = 0.0;
     this.equipmentModel = null;
@@ -3289,6 +3946,18 @@ const threeCtrl = {
     this.equipmentMaterials = {};
     this.detailMeshes = [];
     this.equipmentEnvironment = null;
+    this.rpvModel = null;
+    this.rpvWedgeParts = [];
+    this.rpvCutCapParts = [];
+    this.rpvScaleRef = null;
+    this.rpvFlowGroup = null;
+    this.rpvFlowPulses = [];
+    this.rpvAxisGuides = null;
+    this.layerBaseY = null;
+    this.upperBlock = null;
+    this.state.rpvCutaway = false;
+    this.state.rpvFlow = false;
+    this.state.rpvScaleRefVisible = true;
     this.state.viewKind = 'reactor';
     this.state.equipmentMode = false;
     this.state.detailId = null;

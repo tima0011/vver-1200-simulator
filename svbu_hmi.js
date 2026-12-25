@@ -102,6 +102,7 @@
   const ui = {
     initialized: false,
     dockTab: 'odu',          // 'odu' | 'alarms' | 'trends' | 'registry'
+    mobilePane: 'scheme',    // 'scheme' | 'odu' | 'alarms' | 'trends' | 'registry'
     zoneSelections: {
       cross: { n: null, card: null },
       turbine: { n: null, card: null },
@@ -115,16 +116,25 @@
     mountedSub: ''
   };
 
-  let shellEl, topStripEl, mimicHostEl, dockEl, tooltipEl;
-  let overviewStageEl, overviewCanvasEl, ovConnectorSvgEl;
+  let shellEl, topStripEl, mobileTabsEl, mimicHostEl, dockEl, tooltipEl;
+  let overviewStageEl, overviewCanvasEl, ovConnectorSvgEl, ovMobileZonesEl;
   let ovSlotCrossEl, ovSlotTurbineEl, ovSlotCoolingEl;
   let turbineZone = null;
   let coolingZone = null;
   let oduPaneEl, alarmsPaneEl, trendsPaneEl, registryPaneEl;
   let crossRegMountEl, turbineRegMountEl, coolingRegMountEl, overviewRegMountEl;
-  let tabBadgeEl, alarmBannerEl, alarmBannerTextEl;
+  let tabBadgeEl, mobileTabBadgeEl, alarmBannerEl, alarmBannerTextEl;
   let dockTabBtns = {};
+  let mobileTabBtns = {};
   let eventLogEl = null;
+
+  function isMobileSvbu() {
+    const w = window.innerWidth || 0;
+    const h = window.innerHeight || 0;
+    if (w > 960) return false;
+    if (h <= 500 && w >= 740) return false; // ландшафтный телефон: 2 колонки
+    return true;
+  }
 
   // ---------- Вспомогательные строители контролов (без inline-скриптов) ----------
   function makeCard(parent, title) {
@@ -621,6 +631,13 @@
       backBtn.type = 'button';
       backBtn.addEventListener('click', () => api?.clear?.());
       acts.appendChild(backBtn);
+      const showSchemeBtn = el('button', 'svbu-mini-link svbu-mobile-only-btn', '↗ На схеме');
+      showSchemeBtn.type = 'button';
+      showSchemeBtn.addEventListener('click', () => {
+        setMobilePane('scheme');
+        clickTone(620);
+      });
+      acts.appendChild(showSchemeBtn);
       head.appendChild(acts);
       oduPaneEl.appendChild(head);
 
@@ -883,7 +900,25 @@
     if (sub === 'overview') renderOverviewRegistry();
   }
 
-  function setDockTab(tab) {
+  function setMobilePane(pane) {
+    const allowed = ['scheme', 'odu', 'alarms', 'trends', 'registry'];
+    const next = allowed.includes(pane) ? pane : 'scheme';
+    ui.mobilePane = next;
+    if (shellEl) shellEl.dataset.mobilePane = next;
+    Object.entries(mobileTabBtns).forEach(([k, b]) => {
+      if (!b) return;
+      const isActive = k === next;
+      b.classList.toggle('active', isActive);
+      b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+    if (next !== 'scheme') {
+      setDockTab(next, { syncMobile: false });
+    } else {
+      requestAnimationFrame(() => fitOverviewCanvas());
+    }
+  }
+
+  function setDockTab(tab, opts = {}) {
     ui.dockTab = tab;
     Object.entries(dockTabBtns).forEach(([k, b]) => {
       if (b) b.classList.toggle('active', k === tab);
@@ -896,6 +931,44 @@
       requestAnimationFrame(() => window.sampleCharts(performance.now(), true));
     }
     if (tab === 'registry') renderRegistry();
+    if (opts.syncMobile !== false && isMobileSvbu()) {
+      setMobilePane(tab);
+    }
+  }
+
+  function buildMobileTabs() {
+    if (mobileTabsEl) mobileTabsEl.remove();
+    mobileTabsEl = el('div', 'svbu-mobile-tabs');
+    mobileTabsEl.setAttribute('role', 'tablist');
+    mobileTabsEl.setAttribute('aria-label', 'Разделы пульта БЩУ');
+    mobileTabBtns = {};
+    [
+      ['scheme', 'Схема', false],
+      ['odu', 'ОДУ', false],
+      ['alarms', 'Табло', true],
+      ['trends', 'Тренды', false],
+      ['registry', 'Реестр', false]
+    ].forEach(([id, label, withBadge]) => {
+      const b = el('button', 'svbu-mobile-tab' + (id === ui.mobilePane ? ' active' : ''), label);
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', id === ui.mobilePane ? 'true' : 'false');
+      if (withBadge) {
+        mobileTabBadgeEl = el('span', 'svbu-tab-badge');
+        mobileTabBadgeEl.hidden = true;
+        b.appendChild(mobileTabBadgeEl);
+      }
+      b.addEventListener('click', () => {
+        setMobilePane(id);
+        clickTone(610);
+      });
+      mobileTabsEl.appendChild(b);
+      mobileTabBtns[id] = b;
+    });
+    if (topStripEl && topStripEl.parentElement) {
+      topStripEl.insertAdjacentElement('afterend', mobileTabsEl);
+    }
+    if (shellEl) shellEl.dataset.mobilePane = ui.mobilePane;
   }
 
   // ---------- Верхняя полоса СВБУ (без подвкладок: кнопка «← В обзор» + локация) ----------
@@ -1048,8 +1121,12 @@
   function fitOverviewCanvas() {
     if (!mimicHostEl || !overviewCanvasEl || !window.SvbuMimics) return;
     const rect = mimicHostEl.getBoundingClientRect();
+    let mobileZonesH = 0;
+    if (ovMobileZonesEl && window.getComputedStyle(ovMobileZonesEl).display !== 'none') {
+      mobileZonesH = ovMobileZonesEl.offsetHeight || 0;
+    }
     const availW = Math.max(200, rect.width - 12);
-    const availH = Math.max(160, rect.height - 12);
+    const availH = Math.max(120, rect.height - mobileZonesH - 12);
     const ratio = window.SvbuMimics.OVERVIEW_W / window.SvbuMimics.OVERVIEW_H;
     let w = availW;
     let h = w / ratio;
@@ -1122,6 +1199,27 @@
     ovSlotTurbineEl = overviewCanvasEl.querySelector('#ovSlotTurbine');
     ovSlotCoolingEl = overviewCanvasEl.querySelector('#ovSlotCooling');
     overviewStageEl.appendChild(overviewCanvasEl);
+
+    // Мобильный быстрый вход в 3 цеха под схемой Overview (скрыт на десктопе)
+    ovMobileZonesEl = el('div', 'svbu-ov-mobile-zones');
+    [
+      ['cross', '1 · Реакторное отделение (ГО) · 30 поз.'],
+      ['turbine', '2 · Машинный зал (2-й контур) · 18 поз.'],
+      ['cooling', '3 · Градирня и 3-й контур · 11 поз.']
+    ].forEach(([zoneId, label]) => {
+      const zBtn = el('button', 'svbu-ov-mobile-btn');
+      zBtn.type = 'button';
+      zBtn.appendChild(el('span', '', label));
+      zBtn.appendChild(el('span', '', '→'));
+      zBtn.addEventListener('click', () => {
+        window.setSystemsSubMode?.(zoneId);
+        setMobilePane('scheme');
+        clickTone(640);
+      });
+      ovMobileZonesEl.appendChild(zBtn);
+    });
+    overviewStageEl.appendChild(ovMobileZonesEl);
+
     mimicHostEl.appendChild(overviewStageEl);
 
     turbineZone = window.SvbuMimics.createTurbineZone();
@@ -1175,10 +1273,22 @@
     ui.mountedSub = sub;
   }
 
-  // ---------- Пан и зум поверх overview / зон ----------
+  // ---------- Пан и зум поверх overview / зон (мышь + тач-жесты) ----------
   function bindMimicPanZoom() {
+    const uiSkipSel = '.ctn-status, .ctn-corner, .ctn-flyout, .ctn-close, .ctn-st-btn, .ctn-selchip-reset, .svbu-ov-mobile-zones';
+
+    // На мобильном кнопка «Параметры и связи» в нижней строке открывает вкладку ОДУ стойки
+    mimicHostEl.addEventListener('click', (e) => {
+      const moreBtn = e.target.closest('.ctn-st-more');
+      if (!moreBtn || !isMobileSvbu()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setMobilePane('odu');
+      clickTone(620);
+    }, true);
+
     mimicHostEl.addEventListener('mousedown', (e) => {
-      if (e.target.closest('.ctn-status, .ctn-corner, .ctn-flyout, .ctn-close, .ctn-st-btn, .ctn-selchip-reset')) return;
+      if (e.target.closest(uiSkipSel)) return;
       const cam = window.canvasCam;
       if (!cam) return;
       cam.dragging = true;
@@ -1210,6 +1320,158 @@
       window.zoomCanvasAtClientPoint(cam.zoom * factor, e.clientX, e.clientY);
       applyFrameTransform();
     }, { passive: false });
+
+    // Тач-жесты: 1 палец — панорама (не блокируя тап по узлам), 2 пальца — pinch-zoom, двойной тап — 1x ↔ 1.9x
+    const touchState = {
+      active: false,
+      mode: null,
+      startX: 0,
+      startY: 0,
+      panOriginX: 0,
+      panOriginY: 0,
+      pinchDist: 0,
+      pinchZoom: 1,
+      pinchMidX: 0,
+      pinchMidY: 0,
+      lastTapTime: 0,
+      lastTapX: 0,
+      lastTapY: 0,
+      moved: false
+    };
+    const touchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    const touchMid = (t1, t2) => ({ x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 });
+
+    mimicHostEl.addEventListener('touchstart', (e) => {
+      if (e.target.closest(uiSkipSel)) return;
+      const cam = window.canvasCam;
+      if (!cam) return;
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        touchState.active = true;
+        touchState.mode = 'pan';
+        touchState.moved = false;
+        cam.movedDuringDrag = false;
+        touchState.startX = t.clientX;
+        touchState.startY = t.clientY;
+        touchState.panOriginX = cam.x;
+        touchState.panOriginY = cam.y;
+      } else if (e.touches.length === 2) {
+        e.preventDefault();
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        const mid = touchMid(t1, t2);
+        touchState.active = true;
+        touchState.mode = 'pinch';
+        touchState.moved = true;
+        cam.movedDuringDrag = true;
+        touchState.pinchDist = Math.max(12, touchDist(t1, t2));
+        touchState.pinchZoom = cam.zoom;
+        touchState.pinchMidX = mid.x;
+        touchState.pinchMidY = mid.y;
+      }
+    }, { passive: false });
+
+    mimicHostEl.addEventListener('touchmove', (e) => {
+      if (!touchState.active) return;
+      const cam = window.canvasCam;
+      if (!cam) return;
+      if (e.touches.length === 1 && touchState.mode === 'pan') {
+        const t = e.touches[0];
+        const dx = t.clientX - touchState.startX;
+        const dy = t.clientY - touchState.startY;
+        if (!touchState.moved && Math.hypot(dx, dy) > 6) {
+          touchState.moved = true;
+          cam.movedDuringDrag = true;
+        }
+        if (touchState.moved) {
+          e.preventDefault();
+          cam.x = touchState.panOriginX + dx;
+          cam.y = touchState.panOriginY + dy;
+          applyFrameTransform();
+        }
+      } else if (e.touches.length === 2) {
+        e.preventDefault();
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        if (touchState.mode !== 'pinch') {
+          const initMid = touchMid(t1, t2);
+          touchState.mode = 'pinch';
+          touchState.moved = true;
+          cam.movedDuringDrag = true;
+          touchState.pinchDist = Math.max(12, touchDist(t1, t2));
+          touchState.pinchZoom = cam.zoom;
+          touchState.pinchMidX = initMid.x;
+          touchState.pinchMidY = initMid.y;
+          return;
+        }
+        const dist = Math.max(12, touchDist(t1, t2));
+        const mid = touchMid(t1, t2);
+        cam.x += mid.x - touchState.pinchMidX;
+        cam.y += mid.y - touchState.pinchMidY;
+        const factor = dist / touchState.pinchDist;
+        if (typeof window.zoomCanvasAtClientPoint === 'function') {
+          window.zoomCanvasAtClientPoint(touchState.pinchZoom * factor, mid.x, mid.y);
+        }
+        applyFrameTransform();
+        touchState.pinchDist = dist;
+        touchState.pinchZoom = cam.zoom;
+        touchState.pinchMidX = mid.x;
+        touchState.pinchMidY = mid.y;
+      }
+    }, { passive: false });
+
+    mimicHostEl.addEventListener('touchend', (e) => {
+      if (!touchState.active) return;
+      const cam = window.canvasCam;
+      if (e.touches.length === 1 && cam) {
+        const t = e.touches[0];
+        touchState.mode = 'pan';
+        touchState.startX = t.clientX;
+        touchState.startY = t.clientY;
+        touchState.panOriginX = cam.x;
+        touchState.panOriginY = cam.y;
+        return;
+      }
+      if (e.touches.length === 0) {
+        const wasMoved = touchState.moved;
+        touchState.active = false;
+        touchState.mode = null;
+        if (!wasMoved && cam && e.changedTouches && e.changedTouches.length === 1) {
+          const sub = S().systemsSubMode || 'overview';
+          const t = e.changedTouches[0];
+          const now = Date.now();
+          const dtTap = now - touchState.lastTapTime;
+          const dTap = Math.hypot(t.clientX - touchState.lastTapX, t.clientY - touchState.lastTapY);
+          if (sub !== 'overview' && dtTap > 40 && dtTap < 300 && dTap < 28) {
+            if (cam.zoom > 1.25) {
+              cam.x = 0;
+              cam.y = 0;
+              cam.zoom = 1.0;
+              const hud = document.getElementById('hudZoom');
+              const svbuHud = document.getElementById('svbuHudZoom');
+              if (hud) hud.textContent = '100%';
+              if (svbuHud) svbuHud.textContent = '100%';
+            } else if (typeof window.zoomCanvasAtClientPoint === 'function') {
+              window.zoomCanvasAtClientPoint(1.9, t.clientX, t.clientY);
+            }
+            applyFrameTransform();
+            touchState.lastTapTime = 0;
+          } else {
+            touchState.lastTapTime = now;
+            touchState.lastTapX = t.clientX;
+            touchState.lastTapY = t.clientY;
+          }
+        }
+        setTimeout(() => { if (cam) cam.movedDuringDrag = false; }, 60);
+      }
+    });
+
+    mimicHostEl.addEventListener('touchcancel', () => {
+      touchState.active = false;
+      touchState.mode = null;
+      const cam = window.canvasCam;
+      if (cam) cam.movedDuringDrag = false;
+    });
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
@@ -1354,13 +1616,18 @@
         alarmBannerTextEl.textContent = warnList.length > 1 ? `${warnList[0]} (+${total - 1})` : warnList[0];
       } else {
         alarmBannerEl.dataset.state = '';
-        alarmBannerTextEl.textContent = 'Сигнализация: НОРМА';
+        alarmBannerTextEl.textContent = isMobileSvbu() ? 'НОРМА' : 'Сигнализация: НОРМА';
       }
     }
     if (tabBadgeEl) {
       tabBadgeEl.hidden = total === 0;
       tabBadgeEl.textContent = String(total);
       tabBadgeEl.dataset.state = dangerList.length ? 'danger' : (warnList.length ? 'warn' : '');
+    }
+    if (mobileTabBadgeEl) {
+      mobileTabBadgeEl.hidden = total === 0;
+      mobileTabBadgeEl.textContent = String(total);
+      mobileTabBadgeEl.dataset.state = dangerList.length ? 'danger' : (warnList.length ? 'warn' : '');
     }
 
     mountZonePanels();
@@ -1377,6 +1644,9 @@
 
   function onActivate(sub) {
     if (!ui.initialized) return;
+    if (shellEl && !shellEl.dataset.mobilePane) {
+      shellEl.dataset.mobilePane = ui.mobilePane || 'scheme';
+    }
     onSubModeChange(sub);
     fitOverviewCanvas();
     if (ui.dockTab === 'trends' && typeof window.sampleCharts === 'function') {
@@ -1388,7 +1658,9 @@
     if (!ui.zoneSelections[zoneId]) return;
     ui.zoneSelections[zoneId].n = activeN;
     ui.zoneSelections[zoneId].card = cardData || null;
-    if (activeN != null && S().systemsSubMode === zoneId) setDockTab('odu');
+    if (activeN != null && S().systemsSubMode === zoneId) {
+      setDockTab('odu', { syncMobile: false });
+    }
     renderOdu();
   }
 
@@ -1405,9 +1677,15 @@
     if (!shellEl || !topStripEl || !mimicHostEl || !dockEl) return;
 
     buildTopStrip();
+    buildMobileTabs();
     buildMimicFrames();
     bindMimicPanZoom();
     buildDock();
+
+    window.addEventListener('resize', () => {
+      if (shellEl) shellEl.dataset.mobilePane = ui.mobilePane || 'scheme';
+      fitOverviewCanvas();
+    });
 
     const lastLogBtn = document.getElementById('svbuLastLog');
     if (lastLogBtn) {

@@ -881,6 +881,13 @@ html:has(#uniLightboxDialog[open]) {
   .uni-grid--world {
     grid-template-columns: minmax(0, 1fr);
   }
+  .uni-search-input {
+    font-size: 16px;
+    min-height: 42px;
+  }
+  .uni-filter-btn {
+    min-height: 36px;
+  }
 }
 
 @media (max-width: 640px) {

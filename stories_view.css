@@ -1074,6 +1074,7 @@
 
 /* По правилам viewport-aware-dropdowns не задаём inset: auto / margin: 0 вне @supports */
 .story-map-popover {
+  display: none;
   width: min(368px, 90vw);
   padding: 16px 18px;
   border: 1px solid var(--border-subtle, #A9BDC9);
@@ -1085,17 +1086,22 @@
   user-select: text;
 }
 
-.story-map-popover:is(:popover-open, .\:popover-open),
 .story-map-popover.is-open-fallback {
   display: flex;
   flex-direction: column;
   gap: 9px;
+  position: fixed;
+  top: auto;
+  right: 12px;
+  bottom: 16px;
+  left: 12px;
+  z-index: 260;
 }
 
-.story-map-popover.is-open-fallback {
-  position: fixed;
-  inset: auto 12px 16px 12px;
-  z-index: 60;
+.story-map-popover:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
 }
 
 @supports (position-area: block-end) {

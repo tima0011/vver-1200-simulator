@@ -1382,8 +1382,13 @@ const threeCtrl = {
       this.mobileInfoBtn.classList.toggle('hidden', !isHidden);
     }
     const help = document.getElementById('threeHelpBadge');
-    if (help && sim && sim.viewMode === '3d') {
-      help.style.display = (this.isCompactUi() && !isHidden) ? 'none' : 'block';
+    if (help) {
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+        help.textContent = '1 палец — вращение • 2 пальца — масштаб • нажатие — карточка';
+      }
+      if (sim && sim.viewMode === '3d') {
+        help.style.display = (this.isCompactUi() && !isHidden) ? 'none' : 'block';
+      }
     }
   },
 

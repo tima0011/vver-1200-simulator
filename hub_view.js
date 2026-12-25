@@ -938,6 +938,11 @@
 
     const nav = document.getElementById('hubTopNav');
     if (nav) {
+      nav.querySelectorAll('.hub-top-dropdown.is-open-fallback').forEach(dd => {
+        dd.classList.remove('is-open-fallback');
+        const tr = nav.querySelector(`.hub-top-trigger[aria-controls="${dd.id}"]`);
+        if (tr) tr.setAttribute('aria-expanded', 'false');
+      });
       nav.querySelectorAll('.hub-top-item').forEach(item => {
         const trigger = item.querySelector('.hub-top-trigger');
         let hasCurrent = false;
@@ -1060,27 +1065,92 @@
 
     if (nav && !nav.dataset.bound) {
       nav.dataset.bound = '1';
+      const firstDrop = nav.querySelector('.hub-top-dropdown[popover]');
+      const supportsPopover = Boolean(
+        firstDrop
+        && typeof firstDrop.showPopover === 'function'
+        && (!window.CSS || !CSS.supports || CSS.supports('selector(:popover-open)'))
+      );
       const supportsAnchor = Boolean(window.CSS && CSS.supports && CSS.supports('position-area', 'block-end'));
 
-      nav.querySelectorAll('.hub-top-dropdown[popover]').forEach(dropdown => {
-        const trigger = nav.querySelector(`.hub-top-trigger[aria-controls="${dropdown.id}"]`);
-        dropdown.addEventListener('toggle', event => {
-          const isOpen = event.newState === 'open';
-          if (trigger) trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-          if (isOpen && !supportsAnchor && trigger) {
-            const tr = trigger.getBoundingClientRect();
-            const dr = dropdown.getBoundingClientRect();
-            const top = Math.min(window.innerHeight - dr.height - 12, tr.bottom + 6);
-            const left = Math.max(12, Math.min(tr.left, window.innerWidth - dr.width - 12));
-            dropdown.style.top = `${Math.max(8, top)}px`;
-            dropdown.style.left = `${left}px`;
+      function positionHubDropdown(trigger, dropdown) {
+        if (!trigger || !dropdown) return;
+        const tr = trigger.getBoundingClientRect();
+        const dr = dropdown.getBoundingClientRect();
+        const vw = window.innerWidth || document.documentElement.clientWidth || 1366;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 768;
+        const dropW = dr.width || 248;
+        const dropH = dr.height || 180;
+        let top = tr.bottom + 6;
+        if (top + dropH > vh - 12 && tr.top - dropH - 6 >= 8) {
+          top = tr.top - dropH - 6;
+        }
+        top = Math.max(8, Math.min(top, vh - dropH - 12));
+        const left = Math.max(12, Math.min(tr.left, vw - dropW - 12));
+        dropdown.style.top = `${Math.round(top)}px`;
+        dropdown.style.left = `${Math.round(left)}px`;
+      }
+
+      function closeAllFallbackDropdowns(exceptEl = null, restoreFocusToTrigger = false) {
+        let focusTarget = null;
+        nav.querySelectorAll('.hub-top-dropdown.is-open-fallback').forEach(dd => {
+          if (dd === exceptEl) return;
+          dd.classList.remove('is-open-fallback');
+          const tr = nav.querySelector(`.hub-top-trigger[aria-controls="${dd.id}"]`);
+          if (tr) {
+            tr.setAttribute('aria-expanded', 'false');
+            if (restoreFocusToTrigger && !focusTarget) focusTarget = tr;
           }
         });
-      });
+        if (focusTarget) focusTarget.focus();
+      }
+
+      if (supportsPopover) {
+        nav.querySelectorAll('.hub-top-dropdown[popover]').forEach(dropdown => {
+          const trigger = nav.querySelector(`.hub-top-trigger[aria-controls="${dropdown.id}"]`);
+          dropdown.addEventListener('toggle', event => {
+            const isOpen = event.newState === 'open';
+            if (trigger) trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            if (isOpen && !supportsAnchor && trigger) {
+              positionHubDropdown(trigger, dropdown);
+            }
+          });
+        });
+      } else {
+        nav.querySelectorAll('.hub-top-trigger[aria-controls]').forEach(trigger => {
+          const dropdown = document.getElementById(trigger.getAttribute('aria-controls'));
+          if (!dropdown) return;
+          trigger.addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            const willOpen = !dropdown.classList.contains('is-open-fallback');
+            closeAllFallbackDropdowns(willOpen ? dropdown : null, false);
+            dropdown.classList.toggle('is-open-fallback', willOpen);
+            trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (willOpen) {
+              positionHubDropdown(trigger, dropdown);
+              if (window.sound && typeof window.sound.click === 'function') window.sound.click(620);
+            }
+          });
+        });
+        document.addEventListener('click', e => {
+          if (!nav.contains(e.target)) closeAllFallbackDropdowns(null, false);
+        });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') closeAllFallbackDropdowns(null, true);
+        });
+        window.addEventListener('resize', () => {
+          const openDd = nav.querySelector('.hub-top-dropdown.is-open-fallback');
+          if (!openDd) return;
+          const tr = nav.querySelector(`.hub-top-trigger[aria-controls="${openDd.id}"]`);
+          if (tr) positionHubDropdown(tr, openDd);
+        });
+      }
 
       nav.addEventListener('click', e => {
         const directTheoryBtn = e.target.closest('.hub-top-trigger[data-hub-theory]');
         if (directTheoryBtn) {
+          closeAllFallbackDropdowns(null, false);
           if (typeof window.openTheoryDrawer === 'function') {
             window.openTheoryDrawer(true, directTheoryBtn.dataset.hubTheory || undefined);
           }
@@ -1090,10 +1160,15 @@
         const linkEl = e.target.closest('.hub-drop-link');
         if (!linkEl) return;
         const parentPopover = linkEl.closest('.hub-top-dropdown[popover]');
-        if (parentPopover && typeof parentPopover.hidePopover === 'function') {
-          try {
-            if (parentPopover.matches(':popover-open')) parentPopover.hidePopover();
-          } catch (_err) {}
+        if (parentPopover) {
+          parentPopover.classList.remove('is-open-fallback');
+          const tr = nav.querySelector(`.hub-top-trigger[aria-controls="${parentPopover.id}"]`);
+          if (tr) tr.setAttribute('aria-expanded', 'false');
+          if (typeof parentPopover.hidePopover === 'function') {
+            try {
+              if (parentPopover.matches(':popover-open')) parentPopover.hidePopover();
+            } catch (_err) {}
+          }
         }
         const theoryBtn = e.target.closest('[data-hub-theory]');
         if (theoryBtn) {

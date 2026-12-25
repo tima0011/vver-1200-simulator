@@ -1618,12 +1618,41 @@
     };
     const vverPin = container.querySelector('#storyVver491Trigger');
     const vverPop = container.querySelector('#storyVver491Popover');
-    if (vverPin && vverPop && typeof vverPop.showPopover !== 'function') {
-      const toggleFallback = () => {
-        vverPop.classList.toggle('is-open-fallback');
+    const supportsNativePopover = Boolean(
+      vverPop
+      && typeof vverPop.showPopover === 'function'
+      && (!window.CSS || !CSS.supports || CSS.supports('selector(:popover-open)'))
+    );
+    if (vverPin && vverPop && !supportsNativePopover) {
+      const closeFallbackPop = (restoreFocus = false) => {
+        if (!vverPop.classList.contains('is-open-fallback')) return;
+        vverPop.classList.remove('is-open-fallback');
+        vverPin.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) vverPin.focus();
+      };
+      const toggleFallback = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const nextOpen = !vverPop.classList.contains('is-open-fallback');
+        vverPop.classList.toggle('is-open-fallback', nextOpen);
+        vverPin.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      };
+      const onDocClickPop = (e) => {
+        if (!vverPop.classList.contains('is-open-fallback')) return;
+        if (vverPop.contains(e.target) || vverPin.contains(e.target)) return;
+        closeFallbackPop(false);
+      };
+      const onDocKeyPop = (e) => {
+        if (e.key === 'Escape') closeFallbackPop(true);
       };
       vverPin.addEventListener('click', toggleFallback);
-      cleanups.push(() => vverPin.removeEventListener('click', toggleFallback));
+      document.addEventListener('click', onDocClickPop);
+      document.addEventListener('keydown', onDocKeyPop);
+      cleanups.push(() => {
+        vverPin.removeEventListener('click', toggleFallback);
+        document.removeEventListener('click', onDocClickPop);
+        document.removeEventListener('keydown', onDocKeyPop);
+      });
     }
     container.addEventListener('click', onPopoverAction, { capture: true });
     container.addEventListener('click', onZoomClick);

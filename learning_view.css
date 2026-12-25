@@ -1603,6 +1603,28 @@
   .lp-track-door {
     min-height: 230px;
   }
+  .lp-syllabus {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .lp-syllabus-list {
+    flex-direction: row;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .lp-syllabus-list::-webkit-scrollbar {
+    display: none;
+  }
+  .lp-syllabus-item {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 210px;
+    padding: 7px 9px;
+    gap: 8px;
+  }
   .lp-chapter-card {
     padding: 16px;
   }
@@ -1611,6 +1633,36 @@
   }
   .lp-student-facts {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .lp-track-door-body {
+    padding: 14px 16px 16px;
+  }
+  .lp-track-door-title {
+    font-size: 17.5px;
+  }
+  .lp-chapter-title {
+    font-size: 18px;
+  }
+  .lp-hero-tabs,
+  .lp-prac-tabs {
+    width: 100%;
+  }
+  .lp-hero-tab,
+  .lp-prac-tab {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .lp-kks-choice {
+    min-height: 44px;
+  }
+  .lp-kks-table-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+  .lp-dose-meta {
+    flex-wrap: wrap;
   }
 }
 

@@ -1210,7 +1210,12 @@
   border-color: var(--accent-primary, #1D547E);
 }
 
-.hub-fb-form :is(:user-invalid, .user-invalid-fallback) {
+.hub-fb-form :user-invalid {
+  border-color: #B91C1C;
+  background-color: #FEF2F2;
+}
+
+.hub-fb-form .user-invalid-fallback {
   border-color: #B91C1C;
   background-color: #FEF2F2;
 }
@@ -1226,7 +1231,11 @@
   color: #B91C1C;
 }
 
-.hub-fb-form :is(:user-invalid, .user-invalid-fallback) + .hub-field-error {
+.hub-fb-form :user-invalid + .hub-field-error {
+  display: flex;
+}
+
+.hub-fb-form .user-invalid-fallback + .hub-field-error {
   display: flex;
 }
 
@@ -1302,7 +1311,7 @@
   gap: 8px;
 }
 
-.visually-hidden:where(:not(:focus-within, :active)) {
+.visually-hidden {
   position: absolute !important;
   clip-path: inset(50%) !important;
   overflow: hidden !important;

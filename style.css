@@ -707,6 +707,52 @@ code,
   background: #F4F7FA;
 }
 
+@media (max-width: 768px) {
+  .core-mode-bar {
+    padding: 4px 8px;
+    gap: 4px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .core-mode-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .core-mode-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .core-mode-tab {
+    flex: 0 0 auto;
+    min-height: 30px;
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+  .core-3d-controls {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 4px;
+  }
+  .core-3d-controls::-webkit-scrollbar {
+    display: none;
+  }
+  .core-ctrl-group {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+  .core-ctrl-group .three-cam-btn {
+    flex: 0 0 auto;
+    min-height: 28px;
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+}
+
 .canvas-container:active {
   cursor: grabbing;
 }
@@ -1541,11 +1587,16 @@ body[data-view="systems"] #canvasContainer {
   user-select: text;
 }
 
-.theory-status-popover[popover] {
+.theory-status-popover {
+  display: none;
   position: fixed;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
   inset: auto;
   margin: 0;
-  z-index: 150;
+  z-index: 260;
   width: min(400px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);
   overflow-y: auto;
@@ -1559,12 +1610,13 @@ body[data-view="systems"] #canvasContainer {
   gap: 10px;
 }
 
-.theory-status-popover[popover]:not(:is(:popover-open, .\:popover-open)):not(.is-open-fallback) {
-  display: none;
+.theory-status-popover.is-open-fallback {
+  display: flex;
+  flex-direction: column;
+  z-index: 260;
 }
 
-.theory-status-popover[popover]:is(:popover-open, .\:popover-open),
-.theory-status-popover.is-open-fallback {
+.theory-status-popover:popover-open {
   display: flex;
   flex-direction: column;
 }
@@ -2349,10 +2401,15 @@ body[data-view="systems"] #canvasContainer {
   transform: rotate(180deg);
 }
 
-.hub-top-dropdown[popover] {
+.hub-top-dropdown {
+  display: none;
   position: absolute;
   position-area: block-end span-inline-end;
   position-try-fallbacks: flip-block, flip-inline;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
   inset: auto;
   height: auto;
   min-width: 248px;
@@ -2370,17 +2427,21 @@ body[data-view="systems"] #canvasContainer {
 }
 
 @supports not (position-area: block-end) {
-  .hub-top-dropdown[popover] {
+  .hub-top-dropdown {
     position: fixed;
     margin: 0;
   }
 }
 
-.hub-top-dropdown[popover]:not(:is(:popover-open, .\:popover-open)) {
-  display: none;
+.hub-top-dropdown.is-open-fallback {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  margin: 0;
+  z-index: 260;
 }
 
-.hub-top-dropdown[popover]:is(:popover-open, .\:popover-open) {
+.hub-top-dropdown:popover-open {
   display: flex;
   flex-direction: column;
 }
@@ -3419,6 +3480,15 @@ body[data-view="systems"] #canvasContainer {
 }
 
 @media (max-width: 480px) {
+  body:not([data-view="hub"]) .mode-tabs {
+    gap: 2px;
+    padding: 2px;
+  }
+  body:not([data-view="hub"]) .view-tab {
+    min-height: 30px;
+    padding: 4px 6.5px;
+    font-size: 9.8px;
+  }
   .atom-logo {
     width: 32px;
     height: 32px;
@@ -3435,6 +3505,12 @@ body[data-view="systems"] #canvasContainer {
   }
   .sim-controls-toggle-label {
     display: none;
+  }
+  .sim-controls-toggle::after {
+    content: '▾';
+    font-size: 10px;
+    opacity: 0.8;
+    margin-left: 2px;
   }
 }
 
@@ -3495,6 +3571,15 @@ body[data-view="systems"] #canvasContainer {
 }
 
 @media (max-width: 640px) {
+  .theory-status-popover {
+    left: 12px !important;
+    right: 12px !important;
+    width: auto;
+    max-width: none;
+  }
+  .theory-topbar {
+    gap: 6px 8px;
+  }
   .theory-status-chip {
     white-space: normal;
   }
@@ -3952,28 +4037,38 @@ body[data-view="systems"] #canvasContainer {
     right: 8px;
     gap: 4px;
     padding: 3px;
+    background: rgba(232, 239, 243, 0.94);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
   }
   .three-cam-btn {
-    min-height: 32px;
-    padding: 5px 8px;
+    min-height: 30px;
+    padding: 4px 8px;
     font-size: 11px;
     flex: 1 1 auto;
     text-align: center;
   }
   .three-explode {
     border-left: none;
+    border-top: 1px solid var(--border-inner, #C6D5DF);
     padding-left: 0;
+    padding-top: 4px;
     margin-left: 0;
     width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     gap: 4px;
   }
+  .three-explode::-webkit-scrollbar {
+    display: none;
+  }
+  .three-explode .three-cam-btn {
+    flex: 0 0 auto;
+  }
   .three-help-badge {
-    left: 8px;
-    right: 8px;
-    bottom: 54px;
-    font-size: 10px;
-    padding: 4px 8px;
-    text-align: center;
+    display: none !important;
   }
   .canvas-overlay-top {
     top: 4px;

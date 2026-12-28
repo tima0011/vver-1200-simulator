@@ -182,7 +182,7 @@
       n: 15, group: 'chem', name: 'Бак подачи химреагентов', code: 'Баки химреагентов, 2 × 15 м³',
       purpose: 'Хранит запас раствора химреагентов для дозирования в спринклерную воду, обеспечивая перевод радиоактивного молекулярного йода в нелетучие ионные соединения.',
       pin: [296, 584],
-      state: () => idle('Резерв')
+      state: () => idle('Резерв (подача при дозе ≥ 100 Гр/ч; ЗПА вне модели)')
     },
     {
       n: 16, group: 'chem', name: 'Насос подачи химреагентов', code: 'Дозирование реагентов, 4 канала',
@@ -200,7 +200,7 @@
       n: 18, group: 'passive', name: 'Пассивные рекомбинаторы водорода', code: 'ПАР, каталитические рекомбинаторы в объёме ВЗО',
       purpose: 'Пассивные автокаталитические рекомбинаторы: беспламенно окисляют водород кислородом воздуха на платино-палладиевом катализаторе без внешних источников питания, исключая детонацию.',
       pin: [468, 111], pin2: [588, 111],
-      state: () => (S().ulrCoolingActive || (isLoca() && S().saozWaterPct <= 0) ? active('Работа: рекомбинация водорода в ГО') : ok('Готовность'))
+      state: () => (S().ulrCoolingActive ? active('Работа: рекомбинация водорода в ГО') : ok('Готовность (ЗПА вне рамок учебной модели)'))
     },
     {
       n: 19, group: 'primary', name: 'Барботер', code: 'Бак-барботер КД',
@@ -218,7 +218,7 @@
       n: 21, group: 'chem', name: 'Бак аварийного запаса щёлочи', code: 'Бак запаса щёлочи, 15 м³, 42 % NaOH, KKS KBD10BB001',
       purpose: 'Запас 42 % раствора гидроксида натрия (NaOH): подаётся насосом (30 м³/ч) во всас спринклерных насосов и баки-приямки при мощности дозы в ГО 100 Гр/ч для поддержания щелочного pH и удержания йода.',
       pin: [190, 650],
-      state: () => idle('Резерв')
+      state: () => idle('Резерв (подача при дозе ≥ 100 Гр/ч; ЗПА вне модели)')
     },
     {
       n: 22, group: 'contain', name: 'Приямок защитной оболочки', code: 'Приямок ГО с фильтрующими кассетами',
@@ -1787,10 +1787,12 @@
     if (przHeaters) przHeaters.classList.toggle('on', (s.heatersPowerKW || 0) > 50);
     setValve('ctnIpu', !!s.ipuKdOpen);
     setValve('ctnSpotValve', !!s.spotActive);
-    setValve('ctnVSpray', !!s.sprayActive);
-    setValve('ctnVBzok', true);
+    const hasSprayFlow = !!s.sprayActive && s.acPower !== false && (s.loops || []).some(l => l.pumpOn && l.rpm > 300);
+    const sgLvl = (l1.sgLevelM != null ? l1.sgLevelM : 2.7);
+    setValve('ctnVSpray', hasSprayFlow);
+    setValve('ctnVBzok', !s.az1Tripped && sgLvl > 1.80 && sgLvl < 3.00);
     setValve('ctnVFeed', (s.feedwaterFlowPct || 0) > 1);
-    setFlow('przSpray', !!s.sprayActive, 80);
+    setFlow('przSpray', hasSprayFlow, 80);
     setFlow('ipu', !!s.ipuKdOpen, 100);
 
     // ГЕ-1

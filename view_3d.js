@@ -5658,7 +5658,7 @@ const threeCtrl = {
     const dt = Math.min(dtReal, 0.05);
 
     // Строгая проверка паузы симуляции (учет паузы window.sim.isPaused)
-    const isPaused = Boolean(window.sim && window.sim.isPaused) === true;
+    const isPaused = Boolean(window.sim && (window.sim.isPaused || window.sim.timeSpeed === 0));
     const timeSpeed = (window.sim && typeof window.sim.timeSpeed === 'number')
       ? Math.max(0, window.sim.timeSpeed)
       : 1.0;

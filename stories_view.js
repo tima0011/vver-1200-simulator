@@ -1235,7 +1235,7 @@
             <ol class="about-steps about-steps--3" role="list">
               <li class="about-step">
                 <span class="about-step-tag">Сейчас</span>
-                <p class="about-step-text">Отладка модели ВВЭР-1200 (В-491), базовый курс с нуля, открытый код и 13 автотестов физики.</p>
+                <p class="about-step-text">Отладка модели ВВЭР-1200 (В-491), базовый курс с нуля, открытый код и 14 автотестов физики.</p>
               </li>
               <li class="about-step">
                 <span class="about-step-tag">Ближайший шаг</span>

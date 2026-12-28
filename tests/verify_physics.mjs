@@ -426,6 +426,128 @@ runTest('T13', 'Регрессия 3 блокеров Волны 1 (обест.+
   return `обест.+8ч: P1=${b.sim.primaryPressureMPa.toFixed(2)} МПа, H_КД=${b.sim.pressurizerLevelM.toFixed(2)} м; мин.H_КД(АЗ-1)=${minKd.toFixed(2)} м; галочки ОК`;
 });
 
+// 14. Регрессия аудита надёжности (10 проверок)
+runTest('T14', 'Регрессия аудита (пауза, LOCA-скип, ЕЦ, стояночный бор, сухой контур)', () => {
+  // 1) Обесточивание на паузе сразу вызывает АЗ-1 и открывает СПОТ ПГ без stepPhysics
+  const { ctx: blk } = loadSimulationContext();
+  blk.resetPhysicsToNominal(blk.sim);
+  blk.startBlackout();
+  assert.equal(blk.sim.az1Tripped, true, 'startBlackout должен сразу взводить АЗ-1');
+  assert.equal(blk.sim.spotActive, true, 'startBlackout должен сразу открывать СПОТ ПГ');
+
+  // 2) Таймскип при активной LOCA заблокирован
+  const { ctx: lc } = loadSimulationContext();
+  lc.resetPhysicsToNominal(lc.sim);
+  lc.startLoca(lc.NUCLEAR_CONSTANTS.LOCA.BREAK_D_SCENARIO_M);
+  const tBefore = lc.sim.time;
+  const dBefore = lc.sim.operationalDays;
+  lc.applyTimeSkip('12m');
+  assert.equal(lc.sim.time, tBefore, 'Таймскип в LOCA не должен менять sim.time');
+  assert.equal(lc.sim.operationalDays, dBefore, 'Таймскип в LOCA не должен менять operationalDays');
+
+  // 3) Эффективные сутки кампании: 0 на АЗ-1 и ~15 при 50 % мощности за 1 мес
+  const { ctx: op } = loadSimulationContext();
+  op.resetPhysicsToNominal(op.sim);
+  op.triggerAZ1('Тест эфф. суток');
+  op.applyTimeSkip('1m');
+  assert.equal(op.sim.operationalDays, 0, 'На АЗ-1 operationalDays не должны расти');
+  op.resetPhysicsToNominal(op.sim);
+  op.sim.thermalPowerMW = 1600.0;
+  op.applyTimeSkip('1m');
+  assert.ok(Math.abs(op.sim.operationalDays - 15.0) < 0.1, `При 50 % за 30 сут ожидалось 15 эфф. сут, получено ${op.sim.operationalDays}`);
+
+  // 4) Распад Nост < 1,5 МВт и I/Xe -> ~0 через 12 мес после АЗ-1
+  const { ctx: dk } = loadSimulationContext();
+  dk.resetPhysicsToNominal(dk.sim);
+  dk.triggerAZ1('Тест распада 12 мес');
+  dk.applyTimeSkip('12m');
+  assert.ok(dk.sim.decayHeatMW >= 0.05 && dk.sim.decayHeatMW < 1.5, `Nост(12 мес) = ${dk.sim.decayHeatMW} МВт`);
+  assert.ok(dk.sim.iodine135 < 0.01, `I-135(12 мес) = ${dk.sim.iodine135}`);
+  assert.ok(dk.sim.xenon135 < 0.01, `Xe-135(12 мес) = ${dk.sim.xenon135}`);
+
+  // 5) Конец кампании + АЗ-1 + 1 мес: стояночный бор 16 г/кг и глубокая подкритичность
+  const { ctx: eoc } = loadSimulationContext();
+  eoc.resetPhysicsToNominal(eoc.sim);
+  eoc.sim.criticalBoronConc = 0.50;
+  eoc.sim.boronConc = 0.50;
+  eoc.syncPrimaryMassAndBoron(eoc.sim);
+  eoc.triggerAZ1('Тест стояночного бора КАК');
+  eoc.applyTimeSkip('1m');
+  assert.ok(eoc.sim.boronConc >= 16.0, `Стояночный бор = ${eoc.sim.boronConc} г/кг`);
+  assert.ok(eoc.sim.rhoTotal < -1000.0, `Подкритичность = ${eoc.sim.rhoTotal} pcm`);
+
+  // 6) Впрыск КД не работает при всех остановленных ГЦНА
+  const { ctx: spOn } = loadSimulationContext();
+  const { ctx: spOff } = loadSimulationContext();
+  for (const c of [spOn, spOff]) {
+    c.resetPhysicsToNominal(c.sim);
+    c.sim.primaryPressureMPa = 17.0;
+    c.sim.loops.forEach(lp => { lp.pumpOn = false; lp.rpm = 0; });
+  }
+  spOn.sim.sprayActive = true;
+  spOff.sim.sprayActive = false;
+  spOn.stepPhysics(0.02);
+  spOff.stepPhysics(0.02);
+  assert.ok(Math.abs(spOn.sim.primaryPressureMPa - spOff.sim.primaryPressureMPa) < 1e-9, 'Впрыск КД не должен снижать P1 без ГЦНА');
+
+  // 7) ЕЦ при ΔT = 0 °C < 1,0 %
+  const { ctx: nc } = loadSimulationContext();
+  nc.resetPhysicsToNominal(nc.sim);
+  nc.sim.loops.forEach(lp => { lp.pumpOn = false; lp.rpm = 0; lp.tHot = 290; lp.tCold = 290; });
+  nc.sim.coreInletTempC = 290;
+  nc.sim.coreOutletTempC = 290;
+  nc.sim.thermalPowerMW = 0;
+  nc.sim.decayHeatMW = 0;
+  nc.stepPhysics(0.02);
+  assert.ok(nc.sim.loops[0].flowPct < 1.0, `ЕЦ при ΔT = 0: ${nc.sim.loops[0].flowPct.toFixed(2)} %`);
+
+  // 8) Блокировка разбавления при группе №12 <= 20 % даже при отключённом АРМ
+  const { ctx: dil } = loadSimulationContext();
+  dil.resetPhysicsToNominal(dil.sim);
+  dil.sim.armEnabled = false;
+  dil.sim.group10Pos = 18.0;
+  dil.sim.boronMode = -1;
+  dil.stepPhysics(0.02);
+  assert.equal(dil.sim.boronMode, 0, 'Разбавление должно блокироваться при гр. №12 ≤ 20 % без АРМ');
+
+  // 9) Зажим массы 20 т при сухой зоне обнуляет breakFlowKgS и не греет ГО
+  const { ctx: dry } = loadSimulationContext();
+  dry.resetPhysicsToNominal(dry.sim);
+  dry.startLoca(dry.NUCLEAR_CONSTANTS.LOCA.BREAK_D_SCENARIO_M);
+  dry.sim.primarySaturated = true;
+  dry.sim.primaryMixMassKg = 20000;
+  dry.sim.primaryMassKg = 20000;
+  dry.sim.primaryMixEnergyKJ = 20000 * 1100;
+  dry.sim.primaryMixH = 1200;
+  dry.sim.primaryPressureMPa = 2.0;
+  dry.sim.geWaterM3 = 0;
+  dry.sim.eccsSignal = true;
+  dry.sim.eccsManualStart = false;
+  dry.sim.acPower = false;
+  dry.sim.spotActive = false;
+  const ct0 = dry.sim.containmentTempC;
+  dry.stepPhysics(0.02);
+  assert.equal(dry.sim.breakFlowKgS, 0, `На зажиме 20 т breakFlowKgS должен быть 0, получено ${dry.sim.breakFlowKgS}`);
+  assert.ok(dry.sim.containmentTempC <= ct0 + 1e-6, `ГО не должна греться при нулевом расходе: ${ct0} → ${dry.sim.containmentTempC}`);
+
+  // 10) Насыщенный ПГ на полу 0,80 МПа не греет 1-й контур
+  const { ctx: sg } = loadSimulationContext();
+  sg.resetPhysicsToNominal(sg.sim);
+  sg.sim.primarySaturated = true;
+  sg.sim.coreOutletTempC = 150.0;
+  sg.sim.coreInletTempC = 150.0;
+  sg.sim.steamHeaderPressMPa = 0.80;
+  sg.sim.steamTempC = sg.calcSaturationTempC(0.80);
+  sg.sim.primaryMixMassKg = 220000;
+  sg.sim.primaryMassKg = 220000;
+  sg.sim.primaryMixEnergyKJ = 220000 * 630;
+  sg.sim.primaryPressureMPa = sg.calcSaturationPressureMPa(150.0);
+  sg.stepPhysics(0.02);
+  assert.equal(sg.sim.sgHeatMW, 0, `ПГ на полу 0,80 МПа не должен греть 1К: sgHeatMW = ${sg.sim.sgHeatMW}`);
+
+  return `Nост(12м)=${dk.sim.decayHeatMW.toFixed(2)} МВт; бор=${eoc.sim.boronConc.toFixed(1)} г/кг; ЕЦ(ΔT=0)=${nc.sim.loops[0].flowPct.toFixed(1)} %; 10/10 OK`;
+});
+
 const failed = results.filter(r => !r.ok);
 console.log(`\nИТОГ: ${results.length - failed.length}/${results.length} тестов пройдено.`);
 if (failed.length > 0) {

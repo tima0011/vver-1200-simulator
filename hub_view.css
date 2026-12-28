@@ -479,6 +479,10 @@
   background: linear-gradient(180deg, rgba(8, 19, 31, 0.12) 0%, rgba(8, 19, 31, 0.56) 44%, rgba(8, 19, 31, 0.94) 100%);
 }
 
+.hub-door-side .hub-door-scrim {
+  background: linear-gradient(180deg, rgba(8, 19, 31, 0.16) 0%, rgba(8, 19, 31, 0.58) 42%, rgba(8, 19, 31, 0.94) 100%);
+}
+
 .hub-door-top {
   z-index: 2;
   padding: 14px 16px;

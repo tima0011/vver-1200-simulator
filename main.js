@@ -985,10 +985,21 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         const ver = (window.REACTOR_THEORY && window.REACTOR_THEORY.verification) || {};
         const meta = (window.REACTOR_THEORY && window.REACTOR_THEORY.meta) || {};
         const comp = ver.competencies || {};
+        const metrics = ver.metrics || [];
         const checks = ver.checks || [];
         const log = ver.changelog || [];
 
         const renderList = (arr) => (arr || []).map(item => `<li>${escapeHtml(item)}</li>`).join('');
+        const metricsHtml = metrics.length
+          ? `<div class="theory-ver-metrics" aria-label="Ключевые показатели верификации">
+              ${metrics.map(m => `
+                <div class="theory-ver-metric">
+                  <span class="theory-ver-metric-label">${escapeHtml(m.label)}</span>
+                  <span class="theory-ver-metric-val${m.tone === 'ok' ? ' is-ok' : ''}">${escapeHtml(m.value)}</span>
+                  <span class="theory-ver-metric-sub">${escapeHtml(m.sub || '')}</span>
+                </div>`).join('')}
+            </div>`
+          : '';
         const checksRows = checks.map(ch => `
           <tr>
             <td class="theory-param-sym">${escapeHtml(ch.name)}</td>
@@ -1016,6 +1027,8 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
             </div>
           </div>
 
+          ${metricsHtml}
+
           <section class="theory-source-group" aria-labelledby="theoryCompHead">
             <h3 class="theory-block-title" id="theoryCompHead">1. Разграничение компетенций (подход МАГАТЭ)</h3>
             <div class="theory-comp-grid">
@@ -1034,7 +1047,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
             <h3 class="theory-block-title" id="theoryChecksHead">2. Автотесты физики и методический ориентир V1000CT-1</h3>
             <p class="theory-ver-cmd">Воспроизведение в терминале: <code>${escapeHtml(ver.command || 'node tests/verify_physics.mjs')}</code></p>
             <div class="theory-table-card">
-              <table class="theory-params-table">
+              <table class="theory-params-table theory-ver-table">
                 <thead>
                   <tr>
                     <th class="theory-col-sym">Проверка</th>

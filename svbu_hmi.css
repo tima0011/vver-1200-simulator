@@ -1208,6 +1208,26 @@
   color: #475569;
 }
 
+.svbu-step-hint {
+  padding: 5px 8px;
+  border-radius: 5px;
+  border: 1px solid #C6D5DF;
+  background: #F4F8FB;
+  color: #16314A;
+}
+
+.svbu-step-hint[data-tone="warn"] {
+  background: #FFFBEB;
+  border-color: #F2CFA0;
+  color: #92400E;
+}
+
+.svbu-step-hint[data-tone="muted"] {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+  color: #475569;
+}
+
 .svbu-conn-list {
   margin: 0;
   padding-left: 16px;

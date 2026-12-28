@@ -344,13 +344,49 @@
             btn.textContent = `Пауза ${fx(cd, 1)} с`;
             btn.title = 'Межшаговая пауза (НП-082-07 п. 2.3.3.14)';
           } else {
+            const stepDeltaPct = Math.min(0.54, Math.max(0, 100 - (cur.group10Pos || 0)));
+            const stepPcm = stepDeltaPct * 9.5;
             btn.textContent = 'Шаг вверх (+0,54 %)';
-            btn.title = '1 дискретный шаг ШЭМ-3 (20 мм ≈ +5,1 pcm)';
+            btn.title = `1 шаг ШЭМ-3 (20 мм ≈ +${fx(stepPcm, 1)} pcm, пауза 2,5 с)`;
           }
         }
       }, list);
       addHoldBtn(holdRow, 'Вниз (−ρ)', -1, list);
-      arm.appendChild(el('p', 'svbu-note', 'Ручной ввод +ρ: 1 шаг ШЭМ-3 (20 мм ≈ 0,54 %), пауза 2,5 с (НП-082-07 п. 2.3.3.14). Ввод +ρ блокируется при не взведённых группах АЗ (п. 2.3.2.7).'));
+      const stepHint = el('p', 'svbu-note svbu-step-hint');
+      arm.appendChild(stepHint);
+      list.push(() => {
+        const cur = s();
+        const armed = (cur.groups1to9Pos || 0) >= 99.5;
+        const pos12 = cur.group10Pos || 0;
+        const stepDeltaPct = Math.min(0.54, Math.max(0, 100 - pos12));
+        const stepPcm = stepDeltaPct * 9.5;
+        let tone = 'info';
+        let text;
+        if (cur.az1Tripped) {
+          tone = 'warn';
+          text = 'АЗ-1 активна — пройдите шаги 1–3 восстановления ниже.';
+        } else if (!armed) {
+          tone = 'warn';
+          text = 'Ввод +ρ заблокирован: сначала взведите группы АЗ №1–11 до 100 % (п. 2.3.2.7).';
+        } else if (cur.armEnabled) {
+          tone = 'muted';
+          text = `Управляет АРМ (уставка ${Math.round(cur.armTargetMW || 0)} МВт). Для ручного шага отключите АРМ.`;
+        } else if (stepDeltaPct < 0.01) {
+          tone = 'warn';
+          text = 'Группа №12 на верхнем упоре (100 %) — дальше вводите +ρ разбавлением (СБР) или включите АРМ.';
+        } else if (pos12 >= 85) {
+          tone = 'info';
+          text = `1 шаг = +${fx(stepDeltaPct, 2)} % (+${fx(stepPcm, 1)} pcm), пауза 2,5 с. Группа №12 близка к верху — переходите на СБР или АРМ.`;
+        } else if ((cur.thermalPowerMW || 0) >= 160) {
+          tone = 'info';
+          text = `1 шаг = +${fx(stepDeltaPct, 2)} % (+${fx(stepPcm, 1)} pcm), пауза 2,5 с. На мощности > 5 % удобнее передать управление АРМ.`;
+        } else {
+          tone = 'info';
+          text = `1 шаг ШЭМ-3 = +${fx(stepDeltaPct, 2)} % (+${fx(stepPcm, 1)} pcm), пауза 2,5 с (п. 2.3.3.14). При росте N переходите на СБР или АРМ.`;
+        }
+        if (stepHint.dataset.tone !== tone) stepHint.dataset.tone = tone;
+        if (stepHint.textContent !== text) stepHint.textContent = text;
+      });
 
       // Пошаговая карточка восстановления после АЗ-1 (НП-082-07 п. 2.3.2.5, 2.3.3.15, 4.7)
       const recCard = el('section', 'svbu-card svbu-recovery-card');

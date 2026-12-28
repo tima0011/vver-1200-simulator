@@ -1766,6 +1766,28 @@
   outline: none;
 }
 
+.about-byline {
+  margin-top: 8px;
+  font-size: 1.08rem;
+  font-weight: 500;
+  color: var(--text-muted, #415568);
+  line-height: 1.45;
+}
+
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.about-link-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .about-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -1859,6 +1881,53 @@
   line-height: 1.46;
   color: var(--text-main, #08131F);
   text-wrap: pretty;
+}
+
+.about-steps--3 {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+
+.about-steps--3 .about-step {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.about-steps--3 .about-step-tag {
+  min-width: 124px;
+  flex-shrink: 0;
+}
+
+.about-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.about-inline-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--accent-primary, #1D547E);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.about-inline-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.about-inline-link:focus-visible {
+  outline: 2px solid var(--accent-primary, #1D547E);
+  outline-offset: 3px;
+  border-radius: 3px;
 }
 
 .about-footer-nav {
@@ -2291,6 +2360,13 @@
   }
   .about-title {
     font-size: 1.9rem;
+  }
+  .about-steps--3 .about-step {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .about-steps--3 .about-step-tag {
+    min-width: 0;
   }
   .story-lead {
     font-size: 1.04rem;

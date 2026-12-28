@@ -1063,6 +1063,69 @@
   color: #FFFFFF;
 }
 
+/* Пошаговая карточка восстановления после АЗ-1 (НП-082-07) */
+.svbu-recovery-card {
+  border-color: #F2CFA0;
+  background: #FFFDF8;
+}
+
+.svbu-recovery-card[hidden] {
+  display: none !important;
+}
+
+.svbu-rec-reason {
+  margin: 0;
+  color: #7C2D12;
+  font-weight: 600;
+}
+
+.svbu-rec-conds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.svbu-cond-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.svbu-cond-pill.is-ok {
+  background: #EAF6EE;
+  border-color: #B4DFC2;
+  color: #14532D;
+}
+
+.svbu-cond-pill.is-bad {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #991B1B;
+}
+
+.svbu-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.svbu-step-btn {
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 11px;
+}
+
+.svbu-step-btn.is-done {
+  background: #EAF6EE;
+  border-color: #B4DFC2;
+  color: #14532D;
+  opacity: 1;
+}
+
 .svbu-slider {
   display: flex;
   flex-direction: column;

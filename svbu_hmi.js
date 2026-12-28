@@ -83,7 +83,7 @@
     { label: 'Давление 1-го контура', target: { sub: 'cross', n: 4 }, check: (s) => stateFor(s.primaryPressureMPa, (v) => v > 16.8 || v < 15.4, (v) => v > 17.6 || v < 14.0) },
     { label: 'Запас до кипения', target: { sub: 'cross', n: 1 }, check: (s) => stateFor(s.subcoolingMarginC, (v) => v < 12, (v) => v < 7) },
     { label: 'DNBR', target: { sub: 'cross', n: 1 }, check: () => stateFor(minDnbr(), (v) => v < 1.5, (v) => v < 1.3) },
-    { label: 'Уровень КД', target: { sub: 'cross', n: 4 }, check: (s) => stateFor(s.pressurizerLevelM, (v) => v < 6.5 || v > 10, (v) => v < 4) },
+    { label: 'Уровень КД', target: { sub: 'cross', n: 4 }, check: (s) => stateFor(s.pressurizerLevelM, (v) => v < 4.6 || v > 10.0, (v) => v < 3.5) },
     { label: 'Уровень ПГ', target: { sub: 'cross', n: 2 }, check: (s) => stateFor(Math.min(...(s.loops || [{ sgLevelM: 2.7 }]).map((l) => l.sgLevelM)), (v) => v < 2.4, (v) => v <= 1.8) },
     { label: 'Давление пара', target: { sub: 'turbine', n: 1 }, check: (s) => stateFor(s.steamHeaderPressMPa, (v) => v > 7.3 || v < 6.0, (v) => v > 8.2 || v < 4.5) },
     { label: 'ГЦНА отключён', target: { sub: 'cross', n: 3 }, check: (s) => ((s.loops || []).some((l) => !l.pumpOn) ? 'danger' : '') },
@@ -286,13 +286,17 @@
       const arm = makeCard(parent, 'Регулятор мощности АРМ и группа №12');
       addToggle(arm, 'АРМ', () => s().armEnabled, (on) => {
         if (s().az1Tripped) return;
+        if (on && (s().groups1to9Pos || 0) < 99.5) {
+          notify('БЛОКИРОВКА (НП-082-07 п. 2.3.2.7): сначала взведите группы АЗ №1–11 на верхние концевики.', 'warn');
+          return;
+        }
         s().armEnabled = on;
         s().rodCommand = 0;
         notify(on ? 'АРМ включён: мощность поддерживается рабочей группой №12.' : 'АРМ отключён: группа №12 под ручным управлением.', on ? 'ok' : 'warn');
       }, {
         id: 'btnARM',
         update: (btn) => {
-          btn.disabled = s().az1Tripped;
+          btn.disabled = s().az1Tripped || ((s().groups1to9Pos || 0) < 99.5 && !s().armEnabled);
           btn.textContent = s().armEnabled ? 'АРМ: ВКЛЮЧЁН' : 'АРМ: ОТКЛЮЧЁН';
         }
       }, list);
@@ -319,8 +323,94 @@
       ], list);
       const holdRow = el('div', 'svbu-row');
       arm.appendChild(holdRow);
-      addHoldBtn(holdRow, 'Вверх (+ρ)', 1, list);
+      addButton(holdRow, 'Шаг вверх (+0,54 %)', () => {
+        if (typeof window.requestRodStepUp === 'function') window.requestRodStepUp();
+      }, {
+        id: 'btnRodStepUp',
+        className: 'svbu-btn-step',
+        update: (btn) => {
+          const cur = s();
+          const armed = (cur.groups1to9Pos || 0) >= 99.5;
+          const moving = cur.rodStepTargetPct !== null && typeof cur.rodStepTargetPct === 'number';
+          const cd = cur.rodStepCooldownS || 0;
+          btn.disabled = Boolean(cur.armEnabled || cur.az1Tripped || !armed || moving || cd > 0 || (cur.group10Pos || 0) >= 100);
+          if (!armed && !cur.az1Tripped) {
+            btn.textContent = 'Шаг +ρ (блок. АЗ)';
+            btn.title = 'Взведите группы АЗ №1–11 (НП-082-07 п. 2.3.2.7)';
+          } else if (moving) {
+            btn.textContent = 'Ход шага…';
+            btn.title = 'Выполняется дискретный шаг ШЭМ-3 (20 мм)';
+          } else if (cd > 0) {
+            btn.textContent = `Пауза ${fx(cd, 1)} с`;
+            btn.title = 'Межшаговая пауза (НП-082-07 п. 2.3.3.14)';
+          } else {
+            btn.textContent = 'Шаг вверх (+0,54 %)';
+            btn.title = '1 дискретный шаг ШЭМ-3 (20 мм ≈ +5,1 pcm)';
+          }
+        }
+      }, list);
       addHoldBtn(holdRow, 'Вниз (−ρ)', -1, list);
+      arm.appendChild(el('p', 'svbu-note', 'Ручной ввод +ρ: 1 шаг ШЭМ-3 (20 мм ≈ 0,54 %), пауза 2,5 с (НП-082-07 п. 2.3.3.14). Ввод +ρ блокируется при не взведённых группах АЗ (п. 2.3.2.7).'));
+
+      // Пошаговая карточка восстановления после АЗ-1 (НП-082-07 п. 2.3.2.5, 2.3.3.15, 4.7)
+      const recCard = el('section', 'svbu-card svbu-recovery-card');
+      recCard.appendChild(el('h4', 'svbu-card-title', 'Восстановление после АЗ-1 (НП-082-07)'));
+      const recReason = el('p', 'svbu-note svbu-rec-reason');
+      recCard.appendChild(recReason);
+      const recConds = el('div', 'svbu-rec-conds');
+      recCard.appendChild(recConds);
+      const recSteps = el('div', 'svbu-step-list');
+      recCard.appendChild(recSteps);
+
+      addButton(recSteps, '1. Причина устранена (п. 4.7)', () => {
+        if (typeof window.confirmAz1CauseCleared === 'function') window.confirmAz1CauseCleared();
+      }, {
+        className: 'svbu-step-btn',
+        update: (btn) => {
+          const st = typeof window.getAz1RecoveryStatus === 'function' ? window.getAz1RecoveryStatus(s()) : null;
+          if (!st) return;
+          btn.disabled = !st.canConfirmCause || st.causeCleared;
+          btn.classList.toggle('is-done', st.causeCleared);
+          btn.textContent = st.causeCleared ? '1. ✓ Причина устранена' : '1. Причина устранена (п. 4.7)';
+        }
+      }, list);
+      addButton(recSteps, '2. Диагностика СБ и подкритичности (п. 2.3.2.5)', () => {
+        if (typeof window.runAz1SafetyDiagnostic === 'function') window.runAz1SafetyDiagnostic();
+      }, {
+        className: 'svbu-step-btn',
+        update: (btn) => {
+          const st = typeof window.getAz1RecoveryStatus === 'function' ? window.getAz1RecoveryStatus(s()) : null;
+          if (!st) return;
+          btn.disabled = !st.canRunDiag || st.safetyChecked;
+          btn.classList.toggle('is-done', st.safetyChecked);
+          btn.textContent = st.safetyChecked ? '2. ✓ Диагностика СБ выполнена' : '2. Диагностика СБ и подкрит. (п. 2.3.2.5)';
+        }
+      }, list);
+      addButton(recSteps, '3. Снять блокировку АЗ-1', () => {
+        if (typeof window.unlatchAz1 === 'function') window.unlatchAz1();
+      }, {
+        className: 'svbu-step-btn',
+        update: (btn) => {
+          const st = typeof window.getAz1RecoveryStatus === 'function' ? window.getAz1RecoveryStatus(s()) : null;
+          if (!st) return;
+          btn.disabled = !st.canUnlatch;
+          btn.classList.toggle('is-done', !st.tripped);
+          btn.textContent = !st.tripped ? '3. ✓ Защёлка снята — взведите АЗ №1–11' : '3. Снять блокировку АЗ-1';
+        }
+      }, list);
+      parent.appendChild(recCard);
+      list.push(() => {
+        const cur = s();
+        const showRec = Boolean(cur.az1Tripped || (cur.groups1to9Pos || 0) < 99.5);
+        recCard.hidden = !showRec;
+        if (!showRec) return;
+        const st = typeof window.getAz1RecoveryStatus === 'function' ? window.getAz1RecoveryStatus(cur) : null;
+        if (!st) return;
+        recReason.textContent = st.tripped ? `Причина АЗ-1: ${st.reason}` : 'АЗ-1 снята. Выведите группы АЗ №1–11 на 100 % перед любым вводом +ρ (п. 2.3.3.15).';
+        const pill = (ok, txt) => `<span class="svbu-cond-pill ${ok ? 'is-ok' : 'is-bad'}">${ok ? '✓' : '✕'} ${txt}</span>`;
+        const nextHtml = `${pill(st.noLeak, 'Нет течи')}${pill(st.hasPower, 'СН есть')}${pill(st.pOk, 'P₁<17,5')}${pill(st.subcoolOk, 'ΔT>8°')}`;
+        if (recConds.innerHTML !== nextHtml) recConds.innerHTML = nextHtml;
+      });
 
       const azCard = makeCard(parent, 'Группы АЗ №1–11 и борное регулирование');
       addBar(azCard, 'Группы АЗ №1–11', () => ({
@@ -339,6 +429,10 @@
       addReadout(borReads, 'H₃BO₃ (KBA)', () => `${fx(s().boronConc, 3)} г/кг`, list);
       addReadout(borReads, 'Xe-135 (отн.)', () => fx(s().xenon135, 2), list);
       addSegmented(azCard, [[1, 'Концентрат (−ρ)'], [0, 'Стоп'], [-1, 'Дистиллят (+ρ)']], () => s().boronMode, (m) => {
+        if (m === -1 && (s().az1Tripped || (s().groups1to9Pos || 0) < 99.5)) {
+          notify('БЛОКИРОВКА (НП-082-07 п. 2.3.2.7): ввод дистиллята запрещён до снятия АЗ-1 и взведения групп АЗ №1–11.', 'warn');
+          return;
+        }
         s().boronMode = m;
         notify(m === 1 ? 'Ввод концентрата борной кислоты.' : (m === -1 ? 'Ввод дистиллята.' : 'Водообмен остановлен.'));
       }, list);
@@ -388,9 +482,9 @@
       addBar(c, 'Уровень в КД', () => ({
         text: `${fx(s().pressurizerLevelM, 2)} м`,
         pct: ((s().pressurizerLevelM || 0) / KD_MAX_M) * 100,
-        state: stateFor(s().pressurizerLevelM, (v) => v < 6.5 || v > 10.0, (v) => v < 4.0)
+        state: stateFor(s().pressurizerLevelM, (v) => v < 4.6 || v > 10.0, (v) => v < 3.5)
       }), [
-        { pct: (4.0 / KD_MAX_M) * 100, limit: true, title: 'Нижний предел 4,0 м' },
+        { pct: (3.5 / KD_MAX_M) * 100, limit: true, title: 'Нижний предел 3,5 м (◇)' },
         { pct: (8.17 / KD_MAX_M) * 100, title: 'Номинал 8,17 ± 0,15 м ([Р9])' },
         { pct: (10.0 / KD_MAX_M) * 100, limit: true, title: 'Верхний предел 10,0 м' }
       ], list);
@@ -453,7 +547,8 @@
       const r = el('div', 'svbu-reads');
       c.appendChild(r);
       addReadout(r, 'Мощность Nэ', () => `${Math.round(s().electricalPowerMW || 0)} МВт`, list);
-      addReadout(r, 'Частота сети', () => `${fx((s().turbineRpm || 0) / 60, 2)} Гц`, list);
+      addReadout(r, 'Обороты ротора', () => `${Math.round(s().turbineRpm || 0)} об/мин`, list);
+      addReadout(r, 'Частота сети ОРУ', () => (s().acPower === false ? { text: 'Обесточено', state: 'danger' } : `${fx(s().gridFreqHz ?? 50, 2)} Гц`), list);
       addSlider(c, {
         label: 'Открытие РК турбины',
         min: 0, max: 100, step: 1,
@@ -554,7 +649,8 @@
       const r = el('div', 'svbu-reads');
       c.appendChild(r);
       addReadout(r, 'Выдача Nэ', () => `${Math.round(s().electricalPowerMW || 0)} МВт`, list);
-      addReadout(r, 'Частота / шины ОРУ', () => (s().acPower === false ? { text: 'Обесточено', state: 'danger' } : `${fx((s().turbineRpm || 3000) / 60, 2)} Гц`), list);
+      addReadout(r, 'Частота сети ОРУ', () => (s().acPower === false ? { text: 'Обесточено', state: 'danger' } : `${fx(s().gridFreqHz ?? 50, 2)} Гц`), list);
+      addReadout(r, 'Выключатель ТГ', () => (s().generatorConnected ? { text: 'Включён (синхр.)', state: '' } : { text: 'Отключён', state: 'warn' }), list);
       return;
     }
 
@@ -1092,11 +1188,23 @@
       S().az1CoverOpen = false;
       refresh(true);
     });
-    const recBtn = el('button', 'svbu-az-recover', 'Номинал');
+    const recBtn = el('button', 'svbu-az-recover', 'Восст. АЗ-1');
     recBtn.type = 'button';
     recBtn.hidden = true;
+    recBtn.title = 'Открыть пошаговую процедуру восстановления после АЗ-1 (НП-082-07)';
     recBtn.addEventListener('click', () => {
-      document.getElementById('btnResetNominal')?.click();
+      setDockTab('odu');
+      if (typeof window.setSystemsSubMode === 'function' && (S().systemsSubMode || 'overview') !== 'overview') {
+        window.setSystemsSubMode('cross');
+        window.containmentView?.select?.(1);
+      } else {
+        ui.lastOduKey = '';
+        renderOdu();
+      }
+      requestAnimationFrame(() => {
+        const card = oduPaneEl?.querySelector('.svbu-recovery-card');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
       refresh(true);
     });
     azCluster.append(coverBtn, azBtn, recBtn);

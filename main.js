@@ -1,5 +1,5 @@
 // ============================================================================
-// ReactorLab // Цифровой двойник ВВЭР-1200 (проект В-491, ЛАЭС-2)
+// ReactorLab // Учебный симулятор базовых принципов ВВЭР-1200 (проект В-491, ЛАЭС-2)
 // main.js — Главный диспетчер UI, обработчики событий, звук, телеметрия и mainLoop
 // ============================================================================
 
@@ -245,7 +245,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       chartHistory.rodG10.push(72.4);
       chartHistory.xenon.push(1.0);
       chartHistory.turbValve.push(100);
-      chartHistory.gridFreq.push(50.0);
+      chartHistory.gridFreq.push(3000);
       chartHistory.p1.push(16.2);
       chartHistory.p2.push(7.0);
       chartHistory.subcool.push(19.46);
@@ -262,14 +262,15 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         if (arr.length > chartHistory.maxPoints) arr.shift();
       };
 
-      const freqHz = sim.turbineRpm / 60.0;
+      const turbRpmVal = typeof sim.turbineRpm === 'number' ? sim.turbineRpm : 3000.0;
+      const freqHz = sim.acPower === false ? 0.0 : (typeof sim.gridFreqHz === 'number' ? sim.gridFreqHz : 50.0);
       pushCap(chartHistory.powerTh, sim.thermalPowerMW);
       pushCap(chartHistory.powerEl, sim.electricalPowerMW);
       pushCap(chartHistory.armSet, sim.armTargetMW);
       pushCap(chartHistory.rodG10, sim.group10Pos);
       pushCap(chartHistory.xenon, sim.xenon135);
       pushCap(chartHistory.turbValve, sim.turbineValvePct);
-      pushCap(chartHistory.gridFreq, freqHz);
+      pushCap(chartHistory.gridFreq, turbRpmVal);
       pushCap(chartHistory.p1, sim.primaryPressureMPa);
       pushCap(chartHistory.p2, sim.steamHeaderPressMPa);
       pushCap(chartHistory.subcool, sim.subcoolingMarginC);
@@ -287,7 +288,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       drawMultiChart('chartNeutronics', [
         { data: chartHistory.powerEl, name: 'Nэ', unit: 'МВт', dec: 0, minSpan: 100, color: '#16A34A', width: 1.9 },
         { data: chartHistory.turbValve, name: 'РК турбины', unit: '%', dec: 0, minSpan: 10, color: '#64748B', width: 1.5 },
-        { data: chartHistory.gridFreq, name: 'f', unit: 'Гц', dec: 2, minSpan: 0.5, color: '#0284C7', width: 1.4 }
+        { data: chartHistory.gridFreq, name: 'n ротора', unit: 'об/мин', dec: 0, minSpan: 100, color: '#0284C7', width: 1.4 }
       ]);
 
       drawMultiChart('chartPressure', [
@@ -906,7 +907,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
 
     // --- РАЗДЕЛ «ТЕОРИЯ И ИСТОЧНИКИ» (ReactorLab // theory_data.js) ---
     let currentTheoryTab = 'kinetics';
-    const THEORY_TAB_KEYS = ['kinetics', 'feedbacks', 'poisoning', 'thermohydraulics', 'safety', 'sources'];
+    const THEORY_TAB_KEYS = ['kinetics', 'feedbacks', 'poisoning', 'thermohydraulics', 'safety', 'verification', 'sources'];
 
     function escapeHtml(str) {
       if (!str) return '';
@@ -979,6 +980,83 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     function renderTheorySection(tabKey) {
       const contentEl = document.getElementById('theoryDrawerContent');
       if (!contentEl) return;
+
+      if (tabKey === 'verification') {
+        const ver = (window.REACTOR_THEORY && window.REACTOR_THEORY.verification) || {};
+        const meta = (window.REACTOR_THEORY && window.REACTOR_THEORY.meta) || {};
+        const comp = ver.competencies || {};
+        const checks = ver.checks || [];
+        const log = ver.changelog || [];
+
+        const renderList = (arr) => (arr || []).map(item => `<li>${escapeHtml(item)}</li>`).join('');
+        const checksRows = checks.map(ch => `
+          <tr>
+            <td class="theory-param-sym">${escapeHtml(ch.name)}</td>
+            <td class="theory-param-val"><span class="theory-param-val-inner"><span class="theory-param-val-text">${escapeHtml(ch.result)}</span><span class="theory-status-chip theory-status-chip--inline ${getStatusToneClass(ch.status || '✔')}">${escapeHtml(ch.status || '✔')}</span></span></td>
+            <td class="theory-param-desc">${escapeHtml(ch.detail)}</td>
+          </tr>`).join('');
+        const logItems = log.map(entry => `
+          <article class="theory-card theory-ver-log-card">
+            <div class="theory-eq-head">
+              <div class="theory-card-header">Версия ${escapeHtml(entry.version)} · ${escapeHtml(entry.date)}</div>
+              <span class="theory-status-chip is-model">${escapeHtml(entry.tag || 'Обновление')}</span>
+            </div>
+            <ul class="theory-ver-list">${renderList(entry.items)}</ul>
+          </article>`).join('');
+
+        contentEl.innerHTML = `
+          <div class="theory-section-lead">
+            <div class="theory-lead-text">
+              <h2 class="theory-lead-title">Верификация, открытый код и границы компетенций</h2>
+              <p class="theory-lead-desc">${escapeHtml(ver.summary || '')}</p>
+            </div>
+            <div class="theory-legend" aria-label="Статус версии">
+              <span class="theory-status-chip is-confirmed">v${escapeHtml(meta.version || '6.1.0')}</span>
+              ${meta.repoUrl ? `<a class="theory-repo-link" href="${escapeHtml(meta.repoUrl)}" target="_blank" rel="noopener noreferrer">Открытый код (GitHub) ↗</a>` : ''}
+            </div>
+          </div>
+
+          <section class="theory-source-group" aria-labelledby="theoryCompHead">
+            <h3 class="theory-block-title" id="theoryCompHead">1. Разграничение компетенций (подход МАГАТЭ)</h3>
+            <div class="theory-comp-grid">
+              <article class="theory-card theory-comp-card is-sim">
+                <div class="theory-card-header">${escapeHtml(comp.simulatorTitle || 'Достижимо в веб-симуляторе базовых принципов')}</div>
+                <ul class="theory-ver-list">${renderList(comp.simulatorItems)}</ul>
+              </article>
+              <article class="theory-card theory-comp-card is-lab">
+                <div class="theory-card-header">${escapeHtml(comp.labTitle || 'Требует реальной лаборатории / расчётных кодов')}</div>
+                <ul class="theory-ver-list">${renderList(comp.labItems)}</ul>
+              </article>
+            </div>
+          </section>
+
+          <section class="theory-source-group" aria-labelledby="theoryChecksHead">
+            <h3 class="theory-block-title" id="theoryChecksHead">2. Автотесты физики и методический ориентир V1000CT-1</h3>
+            <p class="theory-ver-cmd">Воспроизведение в терминале: <code>${escapeHtml(ver.command || 'node tests/verify_physics.mjs')}</code></p>
+            <div class="theory-table-card">
+              <table class="theory-params-table">
+                <thead>
+                  <tr>
+                    <th class="theory-col-sym">Проверка</th>
+                    <th class="theory-col-val">Результат</th>
+                    <th class="theory-col-desc">Критерий и примечание</th>
+                  </tr>
+                </thead>
+                <tbody>${checksRows}</tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="theory-source-group" aria-labelledby="theoryChangelogHead">
+            <h3 class="theory-block-title" id="theoryChangelogHead">3. Журнал изменений</h3>
+            <div class="theory-eq-list">${logItems}</div>
+          </section>
+        `;
+        if (theoryDrawerEl) theoryDrawerEl.scrollTop = 0;
+        contentEl.scrollTop = 0;
+        renderMathInTheory();
+        return;
+      }
 
       if (tabKey === 'sources') {
         const primary = (window.REACTOR_THEORY && window.REACTOR_THEORY.primarySources) || [];
@@ -1763,6 +1841,9 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
           resetPhysicsToNominal(sim);
         }
         sim.az1Tripped = false;
+        sim.az1Reason = '';
+        sim.az1CauseCleared = false;
+        sim.az1SafetyChecked = false;
         sim.group10Pos = 72.4;
         sim.groups1to9Pos = 100.0;
         sim.thermalPowerMW = 3200.0;
@@ -1771,6 +1852,9 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         sim.armTargetMW = 3200.0;
         sim.armEnabled = true;
         sim.withdrawing1to9 = false;
+        sim.rodCommand = 0;
+        sim.rodStepTargetPct = null;
+        sim.rodStepCooldownS = 0;
         sim.primaryPressureMPa = 16.20;
         sim.coreInletTempC = 298.6;
         sim.coreOutletTempC = 329.7;
@@ -1779,6 +1863,9 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         sim.boronConc = 6.20;
         sim.subcoolingMarginC = 18.66;
         sim.steamHeaderPressMPa = 7.00;
+        sim.turbineRpm = 3000;
+        sim.gridFreqHz = 50.0;
+        sim.generatorConnected = true;
         if (Array.isArray(sim.loops)) {
           sim.loops.forEach(l => {
             l.pumpOn = true;
@@ -1790,6 +1877,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
             l.sgPressMPa = 7.00;
           });
         }
+        if (typeof syncPrimaryMassAndBoron === 'function') syncPrimaryMassAndBoron(sim);
         addLog('ОПЕРАТИВНОЕ ВОССТАНОВЛЕНИЕ: Сброс АЗ-1, возврат реактора в стационарный номинал 100% (3200 МВт, Гр.12 = 72.4%, Гр.1-11 = 100%).', 'ok');
         sound.click(650);
         renderCanvas(0.016);
@@ -1952,7 +2040,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     // --- 8. ОБНОВЛЕНИЕ ТЕЛЕМЕТРИИ DOM И ИНТЕРФЕЙСА БЩУ ---
     function updateDOMTelemetry() {
       const pctNom = (sim.thermalPowerMW / 3200.0) * 100.0;
-      const freqHz = sim.turbineRpm / 60.0;
+      const freqHz = sim.acPower === false ? 0.0 : (typeof sim.gridFreqHz === 'number' ? sim.gridFreqHz : 50.0);
 
       const kpiThermal = document.getElementById('kpiThermal');
       if (kpiThermal) kpiThermal.textContent = `${sim.thermalPowerMW.toFixed(1)} МВт (${pctNom.toFixed(1)}%)`;
@@ -2111,6 +2199,9 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
     function applyScenario(scenarioKey) {
       // Сброс общих флагов и картограммы выгорания
       sim.az1Tripped = false;
+      sim.az1Reason = '';
+      sim.az1CauseCleared = false;
+      sim.az1SafetyChecked = false;
       sim.withdrawing1to9 = false;
       sim.boronMode = 0;
       sim.sprayActive = false;
@@ -2128,6 +2219,13 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       sim.heatersMode = 'AUTO';
       sim.heatersPowerKW = 900;
       sim.rodCommand = 0;
+      sim.rodStepTargetPct = null;
+      sim.rodStepCooldownS = 0;
+      sim.gridFreqHz = 50.0;
+      sim.generatorConnected = true;
+      sim.turbineRpm = 3000;
+      sim.decayGroups = null;
+      sim.delayedPrecursors = null;
       if (typeof resetSafetyState === 'function') resetSafetyState(sim);
       if (typeof initCoreCartogram === 'function') {
         initCoreCartogram();
@@ -2175,7 +2273,6 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         sim.groups1to9Pos = 100.0;
         sim.armEnabled = true;
         sim.armTargetMW = 1600.0; // Подъем до 50% мощности
-        sim.boronConc = 9.29; // Критичность при пусковых температурах и низком ксеноне
         sim.iodine135 = 0.08;
         sim.xenon135 = 0.08;
         sim.fuelTempC = 315.0;
@@ -2188,6 +2285,13 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         sim.turbineValvePct = 3;
         sim.electricalPowerMW = 36.0;
         sim.boronMode = -1; // Ввод дистиллята; при опускании группы №12 до 20 % сработает блокировка СБР
+        const sc2Sub = Math.max(0, calcSaturationTempC(sim.primaryPressureMPa) - sim.coreOutletTempC);
+        const sc2OtherRho = (sim.group10Pos - 72.4) * NUCLEAR_CONSTANTS.FEEDBACKS.ROD_WORTH_G10
+          - (sim.fuelTempC - 680.0) * Math.abs(NUCLEAR_CONSTANTS.FEEDBACKS.ALPHA_DOPPLER)
+          - (sim.xenon135 - 1.0) * NUCLEAR_CONSTANTS.FEEDBACKS.XENON_WORTH_FACTOR;
+        sim.boronConc = typeof solveCriticalBoron === 'function'
+          ? solveCriticalBoron(sim.criticalBoronConc, 0.5 * (sim.coreInletTempC + sim.coreOutletTempC), sc2Sub, sc2OtherRho)
+          : 8.65;
         sim.loops.forEach(l => {
           l.pumpOn = true; l.rpm = 1000; l.flowPct = 100; l.tHot = 288.0; l.tCold = 286.0; l.sgLevelM = 2.65; l.sgPressMPa = 6.75;
         });
@@ -2201,7 +2305,6 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         sim.groups1to9Pos = 100.0;
         sim.armEnabled = true;
         sim.armTargetMW = 960.0; // 30% Nном
-        sim.boronConc = 6.17; // Компенсирует избыток ксенона на 30% мощности
         sim.iodine135 = 1.25; // Высокий запас I-135 после сброса нагрузки со 100% до 30%
         sim.xenon135 = 1.48;  // Растущий пик Ксенона-135 (йодная яма)
         sim.fuelTempC = 435.0;
@@ -2214,11 +2317,20 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         sim.turbineValvePct = 32;
         sim.electricalPowerMW = 360.0;
         sim.boronMode = -1;
+        const sc3Sub = Math.max(0, calcSaturationTempC(sim.primaryPressureMPa) - sim.coreOutletTempC);
+        const sc3OtherRho = (sim.group10Pos - 72.4) * NUCLEAR_CONSTANTS.FEEDBACKS.ROD_WORTH_G10
+          - (sim.fuelTempC - 680.0) * Math.abs(NUCLEAR_CONSTANTS.FEEDBACKS.ALPHA_DOPPLER)
+          - (sim.xenon135 - 1.0) * NUCLEAR_CONSTANTS.FEEDBACKS.XENON_WORTH_FACTOR;
+        sim.boronConc = typeof solveCriticalBoron === 'function'
+          ? solveCriticalBoron(sim.criticalBoronConc, 0.5 * (sim.coreInletTempC + sim.coreOutletTempC), sc3Sub, sc3OtherRho)
+          : 5.95;
         sim.loops.forEach(l => {
           l.pumpOn = true; l.rpm = 1000; l.flowPct = 100; l.tHot = 301.5; l.tCold = 291.0; l.sgLevelM = 2.70; l.sgPressMPa = 6.90;
         });
         addLog('СЦЕНАРИЙ 3: Ксеноновый переходный процесс (разгрузка со 100% до 30% Nном). Удерживайте критичность разбавлением борной кислоты!', 'warn');
       }
+
+      if (typeof syncPrimaryMassAndBoron === 'function') syncPrimaryMassAndBoron(sim);
 
       if (scenarioKey === 'blackout') {
         addLog('СЦЕНАРИЙ 4: Полное обесточивание с номинальной мощности. Наблюдайте: АЗ-1, выбег ГЦНА и естественная циркуляция, открытие СПОТ ПГ, работа ИПУ ПГ.', 'warn');

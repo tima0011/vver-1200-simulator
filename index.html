@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>ReactorLab — Атомная инженерия и живые цифровые двойники</title>
+  <title>ReactorLab — Атомная инженерия и учебные симуляторы установок</title>
   <link rel="icon" type="image/png" href="img/reactorlab_avatar.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,21 +12,21 @@
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
-  <script src="theory_data.js"></script>
-  <script src="physics_engine.js"></script>
-  <script src="view_3d.js"></script>
-  <script src="views_2d.js"></script>
-  <script src="core_cartogram.js"></script>
+  <script src="theory_data.js?v=6.1.2"></script>
+  <script src="physics_engine.js?v=6.1.1"></script>
+  <script src="view_3d.js?v=6.1.0"></script>
+  <script src="views_2d.js?v=6.1.0"></script>
+  <script src="core_cartogram.js?v=6.1.0"></script>
   <script src="vendor/three/three.min.js"></script>
   <script src="vendor/three/GLTFLoader.js"></script>
   <script src="vendor/three/DRACOLoader.js"></script>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="svbu_hmi.css">
+    <link rel="stylesheet" href="style.css?v=6.1.2">
+    <link rel="stylesheet" href="svbu_hmi.css?v=6.1.0">
     <link rel="stylesheet" href="containment_view.css">
-    <link rel="stylesheet" href="hub_view.css">
-    <link rel="stylesheet" href="stories_view.css">
+    <link rel="stylesheet" href="hub_view.css?v=6.1.2">
+    <link rel="stylesheet" href="stories_view.css?v=6.1.3">
     <link rel="stylesheet" href="universities_view.css">
-    <link rel="stylesheet" href="learning_view.css">
+    <link rel="stylesheet" href="learning_view.css?v=6.1.2">
 </head>
 
 <body>
@@ -83,8 +83,8 @@
                 Обучение <span class="hub-caret" aria-hidden="true">▾</span>
               </button>
               <ul id="hubMenuLearn" class="hub-top-dropdown" popover="auto">
-                <li><a class="hub-drop-link" href="#hub/learn/starter">С нуля: атом и АЭС <span class="hub-drop-hint">6 глав базы и 3D-модели</span></a></li>
-                <li><a class="hub-drop-link" href="#hub/learn/student">Практикум ВВЭР-1200 <span class="hub-drop-hint">6 тем на модели В-491</span></a></li>
+                <li><a class="hub-drop-link" href="#hub/learn/starter">С нуля: атом и АЭС <span class="hub-drop-hint">курс с живыми моделями</span></a></li>
+                <li><span class="hub-drop-soon">Практикум ВВЭР-1200 · в разработке</span></li>
                 <li><a class="hub-drop-link" href="#hub/trainer-kks">Кейсы и коды KKS <span class="hub-drop-hint">самопроверка по В-491</span></a></li>
                 <li class="hub-drop-sep" role="separator" aria-hidden="true"></li>
                 <li><a class="hub-drop-link" href="#hub/universities">Профильные вузы <span class="hub-drop-hint">Казахстан и мировой топ-20</span></a></li>
@@ -95,10 +95,10 @@
                 Установки <span class="hub-caret" aria-hidden="true">▾</span>
               </button>
               <ul id="hubMenuModules" class="hub-top-dropdown" popover="auto">
-                <li><a class="hub-drop-link" href="#systems">Энергоблок ВВЭР-1200 <span class="hub-drop-hint">Живой цифровой двойник</span></a></li>
+                <li><a class="hub-drop-link" href="#systems">Энергоблок ВВЭР-1200 <span class="hub-drop-hint">Учебный симулятор базовых принципов</span></a></li>
                 <li><a class="hub-drop-link" href="#reactor">О реакторе ВВЭР-1200 <span class="hub-drop-hint">Паспорт и характеристики</span></a></li>
-                <li><span class="hub-drop-soon">БН-800 / БН-1200 · в разработке</span></li>
-                <li><span class="hub-drop-soon">Токамак КТМ · в разработке</span></li>
+                <li><span class="hub-drop-soon">ВВР-К (ИЯФ РК) · в разработке</span></li>
+                <li><span class="hub-drop-soon">Критический стенд ИЯФ РК · в разработке</span></li>
               </ul>
             </li>
             <li class="hub-top-item">
@@ -263,17 +263,17 @@
         </div>
         <div class="mobile-nav-group">
           <div class="mobile-nav-group-title">Обучение</div>
-          <a class="mobile-nav-link" href="#hub/learn/starter">С нуля: атом и АЭС <small>6 глав базы и 3D-модели</small></a>
-          <a class="mobile-nav-link" href="#hub/learn/student">Практикум ВВЭР-1200 <small>6 тем на модели В-491</small></a>
+          <a class="mobile-nav-link" href="#hub/learn/starter">С нуля: атом и АЭС <small>курс с живыми моделями</small></a>
+          <div class="mobile-nav-soon">Практикум ВВЭР-1200 · в разработке</div>
           <a class="mobile-nav-link" href="#hub/trainer-kks">Кейсы и коды KKS <small>самопроверка по В-491</small></a>
           <a class="mobile-nav-link" href="#hub/universities">Профильные вузы</a>
         </div>
         <div class="mobile-nav-group">
           <div class="mobile-nav-group-title">Установки</div>
-          <a class="mobile-nav-link" href="#systems">Энергоблок ВВЭР-1200 <small>Живой цифровой двойник</small></a>
+          <a class="mobile-nav-link" href="#systems">Энергоблок ВВЭР-1200 <small>Учебный симулятор базовых принципов</small></a>
           <a class="mobile-nav-link" href="#reactor">О реакторе ВВЭР-1200 <small>Паспорт и характеристики</small></a>
-          <div class="mobile-nav-soon">БН-800 / БН-1200 · в разработке</div>
-          <div class="mobile-nav-soon">Токамак КТМ · в разработке</div>
+          <div class="mobile-nav-soon">ВВР-К (ИЯФ РК) · в разработке</div>
+          <div class="mobile-nav-soon">Критический стенд ИЯФ РК · в разработке</div>
         </div>
         <div class="mobile-nav-footer">
           <a class="mobile-nav-link" href="#hub">Главная страница</a>
@@ -335,6 +335,7 @@
             </div>
             <div class="core-ctrl-group core-ctrl-common">
               <button class="three-cam-btn active" id="btnCore3DScaleRef" type="button" aria-pressed="true" title="Показать или скрыть реальный эталон масштаба 1:1">Масштаб: 1,75 м</button>
+              <button class="three-cam-btn active" id="btnCore3DLabels" type="button" aria-pressed="true" title="Скрыть или показать выносные подписи и карточку для чистого осмотра 3D-модели">Подписи</button>
               <button class="three-cam-btn" id="btnCore3DAutoRotate" type="button" aria-pressed="false" title="Плавное автовращение сцены">Автовращение</button>
             </div>
           </div>
@@ -394,14 +395,20 @@
 
           <div id="threeToolbar" class="three-toolbar">
             <button class="three-cam-btn" id="btnThreeOverview" type="button">Вся установка</button>
-            <button class="three-cam-btn active" id="btnThreeReactor" type="button">Корпус реактора</button>
+            <select class="three-node-select active" id="threeNodeSelect" aria-label="Выбор узла реакторной установки" title="Выбрать узел 1-го контура для детального 3D-осмотра">
+              <option value="" disabled hidden>Узел РУ ▾</option>
+              <option value="reactor" selected>Реактор В-491</option>
+              <option value="sg">ПГВ-1000МКП</option>
+              <option value="rcp">ГЦНА-1391</option>
+              <option value="pzr">КД (79 м³)</option>
+            </select>
             <button class="three-cam-btn active" id="btnThreeAutoRotate" type="button">Автовращение</button>
-            <div class="three-explode" id="threeExplodeGroup" title="Режимы осмотра реактора В-491: ступенчатый разрез, вертикальная разборка (порядок ППР), чистый рентген, потоки теплоносителя и мерная рейка">
-              <button class="three-cam-btn" id="btnThreeCutaway" type="button" aria-pressed="false" title="Ступенчатый CAD-разрез корпуса, шахты ВКУ, выгородки и активной зоны">Разрез</button>
-              <button class="three-cam-btn" id="btnThreeExplode" type="button" aria-pressed="false" title="Поочерёдная вертикальная разборка по оси (порядок ППР)">Разобрать</button>
-              <button class="three-cam-btn" id="btnThreeXRay" type="button" aria-pressed="false" title="Прозрачные корпус и верхний блок без лишних линий на крепеже">Рентген</button>
-              <button class="three-cam-btn" id="btnThreeFlow" type="button" aria-pressed="false" title="Тракт теплоносителя: вход 298,6 °C → активная зона → выход 329,7 °C">Потоки</button>
-              <button class="three-cam-btn active" id="btnThreeScaleRef" type="button" aria-pressed="true" title="Показать или скрыть мерные рейки: высота 0–19,41 м (рост 1,75 м) и ширина Ø 4,645 / 5,260 м">Масштаб: 1,75 м</button>
+            <button class="three-cam-btn active" id="btnThreeLabels" type="button" aria-pressed="true" title="Скрыть или показать выносные подписи узлов и карточку описания для чистого осмотра 3D-модели">Подписи</button>
+            <div class="three-explode" id="threeExplodeGroup" title="Режимы осмотра узла: разрез, послойная разборка, потоки и мерные рейки">
+              <button class="three-cam-btn" id="btnThreeCutaway" type="button" aria-pressed="false" title="Параметрический CAD-разрез корпуса и внутренних устройств">Разрез</button>
+              <button class="three-cam-btn" id="btnThreeExplode" type="button" aria-pressed="false" title="Поочерёдная вертикальная разборка узла по слоям">Разобрать</button>
+              <button class="three-cam-btn" id="btnThreeFlow" type="button" aria-pressed="false" title="Схема движения сред внутри узла">Потоки</button>
+              <button class="three-cam-btn active" id="btnThreeScaleRef" type="button" aria-pressed="true" title="Показать или скрыть мерные рейки масштаба 1:1 с отметкой роста 1,75 м">Масштаб: 1,75 м</button>
             </div>
           </div>
 
@@ -481,7 +488,7 @@
               <div id="theoryStatusPopover" class="theory-status-popover" popover="auto" role="region" aria-label="Статус учебной модели">
                 <div class="theory-status-pop-head">
                   <span class="theory-status-pop-kicker">Статус и границы применимости</span>
-                  <strong class="theory-status-pop-title">Учебная модель РУ В-491 (ВВЭР-1200)</strong>
+                  <strong class="theory-status-pop-title">Учебный симулятор базовых принципов РУ В-491 (ВВЭР-1200)</strong>
                 </div>
                 <p class="theory-status-pop-text">
                   Симулятор находится в развитии и предназначен для обучения и визуализации переходных режимов. Расчёты опираются на открытые проектные данные и учебник НИЯУ МИФИ (2025) с инженерными упрощениями: точечная кинетика нейтронов, усреднённая теплогидравлика, а часть коэффициентов и уставок задана как модельные оценки (<code>◇</code>).
@@ -514,6 +521,7 @@
               <button type="button" class="theory-tab" data-theory-tab="poisoning" role="tab" aria-selected="false">Отравление Xe</button>
               <button type="button" class="theory-tab" data-theory-tab="thermohydraulics" role="tab" aria-selected="false">Теплогидравлика</button>
               <button type="button" class="theory-tab" data-theory-tab="safety" role="tab" aria-selected="false">Аварии и защиты</button>
+              <button type="button" id="tabTheoryVerification" class="theory-tab" data-theory-tab="verification" role="tab" aria-selected="false">Верификация</button>
               <button type="button" id="tabTheorySources" class="theory-tab" data-theory-tab="sources" role="tab" aria-selected="false">Источники</button>
             </div>
           </div>
@@ -525,20 +533,21 @@
     </main>
   </div>
 
-  <script src="main.js"></script>
+  <script src="main.js?v=6.1.0"></script>
   <script src="containment_view.js"></script>
-  <script src="svbu_mimics.js"></script>
-  <script src="svbu_hmi.js"></script>
-  <script src="stories_view.js"></script>
-  <script src="intro_basics.js"></script>
-  <script src="intro_rooms.js"></script>
-  <script src="directions_rooms.js"></script>
+  <script src="svbu_mimics.js?v=6.1.0"></script>
+  <script src="svbu_hmi.js?v=6.1.1"></script>
+  <script src="stories_view.js?v=6.1.3"></script>
+  <script src="intro_basics.js?v=6.1.0"></script>
+  <script src="intro_rooms.js?v=6.1.0"></script>
+  <script src="directions_rooms.js?v=6.1.0"></script>
   <script src="direction_fusion.js"></script>
   <script src="direction_accelerator.js"></script>
   <script src="direction_medicine.js"></script>
   <script src="universities_view.js"></script>
+  <script src="starter_ch1.js"></script>
   <script src="learning_view.js"></script>
-  <script src="hub_view.js"></script>
+  <script src="hub_view.js?v=6.1.2"></script>
   <script src="reactor_passport.js"></script>
 </body>
 

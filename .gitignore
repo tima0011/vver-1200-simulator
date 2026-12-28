@@ -9,6 +9,7 @@ Thumbs.db
 
 # Конфиги локальных инструментов и утилит запуска
 .claude/
+.agents/
 start_site.bat
 
 # Исходники и тяжёлые/сторонние 3D-материалы
@@ -23,6 +24,7 @@ docs/sources/
 docs/screenshots/
 docs/archive/
 PROJECT_MAP.md
+docs/map/
 
 # Временные бэкапы и скриншоты в корне
 /*.png

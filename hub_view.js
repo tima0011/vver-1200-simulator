@@ -3,7 +3,7 @@
 // Архитектурный формат «коридора картин и дверей»:
 //   - полноэкранный Hero с плавным переливом в фон;
 //   - Зал 1: О чём платформа + двери «Простыми словами» и «Почему атом»;
-//   - Зал 2: Установки и цифровые двойники (В-491 флагман + БН / КТМ);
+//   - Зал 2: Установки и учебные симуляторы (В-491 флагман + ВВР-К / Критстенд ИЯФ РК);
 //   - Зал 3: Направления ядерных технологий (4 портретные двери с фото);
 //   - Зал 4: Дверь Истории (атома / сайта / автора) + Вузы и Базис.
 // Навигация вынесена в выпадающие popover-меню верхней шапки (#hubTopNav).
@@ -162,10 +162,10 @@
               <span class="hub-hero-eyebrow">Инженерная образовательная платформа</span>
               <h1 class="hub-hero-title" id="hubHeroTitle" tabindex="-1">ReactorLab</h1>
               <p class="hub-hero-lead">
-                От понятных основ мирного атома до живых цифровых двойников ядерных установок.
+                От понятных основ мирного атома до учебных симуляторов ядерных установок.
               </p>
               <div class="hub-hero-actions">
-                <button type="button" class="hub-btn hub-btn-hero-primary" data-hub-subpage="learn">Открыть обучение →</button>
+                <button type="button" class="hub-btn hub-btn-hero-primary" data-hub-subpage="learn/starter">Открыть обучение →</button>
                 <button type="button" class="hub-btn hub-btn-hero-ghost" data-hub-scroll="hub-free-zone">Свободный обзор ↓</button>
               </div>
             </div>
@@ -223,11 +223,11 @@
             </div>
           </section>
 
-          <!-- 02 · ЖИВЫЕ ЦИФРОВЫЕ ДВОЙНИКИ -->
+          <!-- 02 · УЧЕБНЫЕ СИМУЛЯТОРЫ УСТАНОВОК -->
           <section class="hub-hall" id="hub-modules" aria-labelledby="hallModulesTitle">
             <div class="hub-hall-head">
               <span class="hub-hall-kicker">02 · Практика и моделирование</span>
-              <h2 class="hub-hall-title" id="hallModulesTitle">Живые цифровые двойники</h2>
+              <h2 class="hub-hall-title" id="hallModulesTitle">Учебные симуляторы установок</h2>
             </div>
             <div class="hub-hall-modules">
               <article class="hub-door-flagship">
@@ -249,26 +249,26 @@
 
               <div class="hub-modules-side">
                 <article class="hub-door-side">
-                  <img class="hub-door-bg" src="img/bn800.jpg" alt="Реактор на быстрых нейтронах БН-800" decoding="async">
+                  <img class="hub-door-bg" src="img/vvr_k.jpg" style="object-position: center 32%;" alt="Исследовательский реактор ВВР-К в Институте ядерной физики РК" decoding="async">
                   <div class="hub-door-scrim" aria-hidden="true"></div>
                   <div class="hub-door-top">
                     <span class="hub-badge">В разработке</span>
                   </div>
                   <div class="hub-side-body">
-                    <h3 class="hub-side-title">Быстрый реактор БН-800 / БН-1200</h3>
-                    <p class="hub-side-desc">Натриевый реактор на быстрых нейтронах для замыкания топливного цикла.</p>
+                    <h3 class="hub-side-title">Исследовательский реактор ВВР-К</h3>
+                    <p class="hub-side-desc">Бассейновый реактор ИЯФ РК (6 МВт, Алматы) для нейтронных исследований и наработки изотопов.</p>
                   </div>
                 </article>
 
                 <article class="hub-door-side">
-                  <img class="hub-door-bg" src="img/ktm.jpg" alt="Токамак КТМ" decoding="async">
+                  <img class="hub-door-bg" src="img/inp_critical_stand.jpg" style="object-position: center 58%;" alt="Критический стенд в Институте ядерной физики РК" decoding="async">
                   <div class="hub-door-scrim" aria-hidden="true"></div>
                   <div class="hub-door-top">
                     <span class="hub-badge">В разработке</span>
                   </div>
                   <div class="hub-side-body">
-                    <h3 class="hub-side-title">Токамак КТМ</h3>
-                    <p class="hub-side-desc">Материаловедческий токамак для испытания первой стенки термоядерных установок.</p>
+                    <h3 class="hub-side-title">Критический стенд ИЯФ РК</h3>
+                    <p class="hub-side-desc">Физический реактор нулевой мощности в ИЯФ РК — база для проверки нейтронной физики и верификации моделей.</p>
                   </div>
                 </article>
               </div>
@@ -412,9 +412,10 @@
     '#hub/site-history': 'Об авторе — ReactorLab',
     '#hub/about': 'Об авторе — ReactorLab',
     '#hub/universities': 'Профильные вузы',
-    '#hub/learn': 'Обучение ReactorLab',
-    '#hub/learn/starter': 'Обучение — С нуля: атом и АЭС',
-    '#hub/learn/student': 'Обучение — Практикум ВВЭР-1200 (В-491)',
+    '#hub/learn': 'Курс с нуля: атом и АЭС',
+    '#hub/learn/starter': 'Курс с нуля: атом и АЭС',
+    '#hub/learn/starter/ch1': 'Курс с нуля — Глава 01: Что такое ядерная энергия?',
+    '#hub/learn/student': 'Практикум ВВЭР-1200 (в разработке)',
     '#hub/trainer-kks': 'Практикум В-491: кейсы и коды KKS',
     '#systems': 'Симулятор — Системы',
     '#controls': 'Симулятор — Управление',
@@ -930,10 +931,9 @@
 
   function syncHubTopNav() {
     const curHash = (window.location.hash || '#hub').trim().toLowerCase();
-    const activeLearnTrack = window.REACTOR_LEARNING && typeof window.REACTOR_LEARNING.getTrack === 'function'
-      ? window.REACTOR_LEARNING.getTrack()
-      : 'starter';
-    const navHash = curHash === '#hub/learn' ? `#hub/learn/${activeLearnTrack}` : curHash;
+    const navHash = (curHash === '#hub/learn' || curHash.startsWith('#hub/learn/starter/'))
+      ? '#hub/learn/starter'
+      : curHash;
     const isTheoryHash = curHash === '#theory' || curHash.startsWith('#theory/');
 
     const nav = document.getElementById('hubTopNav');

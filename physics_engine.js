@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * ReactorLab // Физико-математическое ядро ВВЭР-1200 (physics_engine.js)
- * Цифровой двойник реакторной установки В-491 (ЛАЭС-2) Поколения III+
+ * Учебный симулятор базовых принципов реакторной установки В-491 (ЛАЭС-2) Поколения III+
  * ============================================================================
  * Модуль объединяет:
  *  - Фундаментальные константы ядерной физики (6 групп запаздывающих нейтронов, ксенон);
@@ -45,7 +45,10 @@ const NUCLEAR_CONSTANTS = {
   // Температурные и мощностные коэффициенты реактивности
   FEEDBACKS: {
     ALPHA_DOPPLER: -2.8,         // α_D = -2.8 pcm/°C (температурный коэффициент топлива)
-    ALPHA_MODERATOR: -34.0,      // α_mod = -34.0 pcm/°C (температурный коэффициент теплоносителя)
+    ALPHA_MODERATOR: -34.0,      // α_mod = -34.0 pcm/°C (номинальная производная при 314,15 °C и 6,20 г/кг)
+    MODERATOR_RHO_COEFF: 15.0,   // ∂ρ/∂ρ_w при C_B = 6,20 г/кг (pcm/(кг/м³)), оценка модели (◇)
+    MODERATOR_BORON_SLOPE: 0.045,// ослабление эффекта плотности с ростом C_B (1/(г/кг)), оценка модели (◇)
+    MODERATOR_RHO_MIN: 3.5,      // нижний предел плотностного коэффициента (pcm/(кг/м³)), ◇
     ALPHA_BORON: -1400.0,        // α_B ≈ -8 pcm/ppm B (1 г/кг H3BO3 = 175 ppm B); оценка модели
     // Имена G10/G19 и sim.group10Pos/groups1to9Pos исторические: это группа №12 и группы №1–11. На экран не выводить.
     // Эффективность принята линейной по ходу (реальная интегральная кривая S-образная), оценка модели (◇).
@@ -101,9 +104,13 @@ const NUCLEAR_CONSTANTS = {
   LOCA: {
     LOOPS_VOLUME_M3: 290.0,      // теплоноситель 1-го контура без КД, [ARIS] табл. 3
     RHO_NOMINAL: 705.0,          // кг/м³ при 16,2 МПа и 314 °C (IAPWS-IF97)
+    KD_WATER_RHO_NOM: 600.0,     // плотность насыщенной воды в КД при 16,2 МПа (◇)
     KD_AREA_M2: 55.0 / 8.17,     // сечение КД из объёма воды 55 м³ при уровне 8,17 м (◇)
     KD_STEAM_M3_NOMINAL: 79.0 - 55.0,
     KD_EMPTY_M: 0.5,             // уровень, ниже которого паровая подушка КД потеряна (◇)
+    KBA_MAX_MAKEUP_KG_S: 45.0,   // макс. подпитка KBA (2–3 насоса при глубокой просадке уровня КД после АЗ-1), ◇
+    KBA_MAX_LETDOWN_KG_S: 18.0,  // макс. продувка KBA (◇)
+    SBR_EXCHANGE_KG_S: 11.11,    // расход водообмена СБР (≈ 40 т/ч), ◇
     PRIMARY_VOLUME_M3: 290.0 + 79.0,  // контур вместе с КД — объём насыщенной смеси
     UA_SG_MW_PER_K: 127.0,       // UA четырёх ПГ на номинале: 3200 МВт / среднелогарифм. напор 25,2 К
     BREAK_D_DEFAULT_M: 0.10,     // течь, задаваемая кнопкой на БЩУ, — Ду 100 (◇)
@@ -139,11 +146,27 @@ const NUCLEAR_CONSTANTS = {
     SPOT_START_C: 60.0
   },
 
-  // Водообмен СВО при вводе бора / дистиллята: 40 т/ч на ~290 т теплоносителя
+  // Водообмен СВО при вводе бора / дистиллята: 40 т/ч на ~237 т теплоносителя
   ROD_SPEED_PCT_PER_S: 0.54,     // Привод ШЭМ-3: 20 мм/с при высоте зоны 373 см
+  ROD_STEP_PCT: 0.54,            // 1 дискретный шаг ШЭМ-3 (20 мм из 3730 мм), НП-082-07 п. 2.3.3.14
+  ROD_STEP_PAUSE_S: 2.5,         // межшаговая пауза при ручном вводе +ρ (с), ◇
   BORON_EXCHANGE_PER_S: 3.8e-5,
   BORON_CONCENTRATE_G_KG: 40.0   // баки JDH 2 × 150 м³, 40 г/кг (Поваров и др. 2025, с. 172–173)
 };
+
+// Таблица плотности недогретой воды 1-го контура при 16,2 МПа (IAPWS-IF97, кг/м³)
+const PRIMARY_DENSITY_TABLE = [
+  [60.0, 990.0],
+  [100.0, 965.0],
+  [150.0, 926.0],
+  [195.0, 881.0],
+  [240.0, 828.0],
+  [280.0, 772.0],
+  [298.6, 733.0],
+  [314.15, 705.0],
+  [330.0, 665.0],
+  [345.0, 608.0]
+];
 
 // ============================================================================
 // 2. ГЛОБАЛЬНЫЙ ОБЪЕКТ СОСТОЯНИЯ СИМУЛЯТОРА (sim)
@@ -173,7 +196,12 @@ var sim = {
   armTargetMW: 3200.0,        // Уставка АРМ (МВт)
   az1Tripped: false,          // Сигнал аварийной защиты АЗ-1
   az1CoverOpen: false,        // Откинута ли крышка кнопки АЗ-1
-  rodCommand: 0,              // Ручное управление группой №12: +1 вверх, -1 вниз
+  az1Reason: '',              // Причина последнего срабатывания АЗ-1
+  az1CauseCleared: false,     // Подтверждение устранения причины (НП-082-07 п. 4.7)
+  az1SafetyChecked: false,    // Диагностика готовности СБ и подкритичности (п. 2.3.2.5)
+  rodCommand: 0,              // Ручное управление группой №12: -1 вниз (непр.), +1 преобразуется в шаг
+  rodStepTargetPct: null,     // Целевое положение текущего дискретного шага вверх (%)
+  rodStepCooldownS: 0,        // Остаток межшаговой паузы после шага вверх (с)
 
   // Борное регулирование (СБР), Ксенон-135 и выгорание кампании
   boronConc: 6.20,            // г/кг H3BO3 (при 6.20 г/кг и Гр12=72.4% реактор критичен)
@@ -220,7 +248,9 @@ var sim = {
   steamTempC: 285.83,         // Температура насыщенного пара (°C)
   feedwaterFlowPct: 100.0,    // Производительность ПЭН (%)
   turbineValvePct: 100.0,     // Открытие РК турбины (%)
-  turbineRpm: 3000,           // Обороты ротора (3000 об/мин = 50 Гц)
+  turbineRpm: 3000,           // Обороты ротора К-1200-6,8/50 (об/мин)
+  gridFreqHz: 50.0,           // Частота внешней энергосистемы ОРУ (Гц)
+  generatorConnected: true,   // Положение выключателя турбогенератора ТЗВ-1200-2
   electricalPowerMW: 1200.0,  // Электрическая мощность ТЗВ-1200-2 (МВт)
   bruKOpen: false,            // БРУ-К (сброс пара в конденсатор)
   bruAOpen: false,            // БРУ-А (сброс пара в атмосферу)
@@ -336,6 +366,152 @@ function waterEnthalpyKJkg(tC) { return 4.18 * tC + 0.0011 * tC * tC; }
 function latentHeatKJkg(tC) { return 2257.0 * Math.pow(Math.max(0, (374.0 - Math.min(373.0, tC))) / 274.0, 0.38); }
 
 /**
+ * Плотность недогретой воды 1-го контура при 16,2 МПа по таблице IAPWS-IF97 (кг/м³)
+ */
+function calcSubcooledDensityKgM3(tC) {
+  const T = Math.max(PRIMARY_DENSITY_TABLE[0][0], Math.min(PRIMARY_DENSITY_TABLE[PRIMARY_DENSITY_TABLE.length - 1][0], tC));
+  for (let i = 0; i < PRIMARY_DENSITY_TABLE.length - 1; i++) {
+    const a = PRIMARY_DENSITY_TABLE[i];
+    const b = PRIMARY_DENSITY_TABLE[i + 1];
+    if (T <= b[0]) {
+      const k = (T - a[0]) / (b[0] - a[0]);
+      return a[1] + (b[1] - a[1]) * k;
+    }
+  }
+  return PRIMARY_DENSITY_TABLE[PRIMARY_DENSITY_TABLE.length - 1][1];
+}
+
+/**
+ * Программная уставка уровня в КД системы подпитки-продувки KBA (м)
+ */
+function calcTargetKdLevelM(avgTempC) {
+  return Math.max(4.8, Math.min(8.6, 8.17 + (avgTempC - 314.15) * 0.024));
+}
+
+/**
+ * Реактивность теплоносителя (замедлителя) с учётом зависимости от плотности и концентрации бора (◇)
+ */
+function calcModeratorReactivityPcm(avgTempC, boronConc, subcoolingMarginC) {
+  const F = NUCLEAR_CONSTANTS.FEEDBACKS;
+  const L = NUCLEAR_CONSTANTS.LOCA;
+  const kRho = Math.max(F.MODERATOR_RHO_MIN, F.MODERATOR_RHO_COEFF * (1.0 - F.MODERATOR_BORON_SLOPE * (boronConc - 6.20)));
+  const rhoNow = calcSubcooledDensityKgM3(avgTempC);
+  const voidPenalty = subcoolingMarginC < 2.0 ? (2.0 - subcoolingMarginC) * 45.0 : 0;
+  return kRho * (rhoNow - L.RHO_NOMINAL) - voidPenalty;
+}
+
+/**
+ * Синхронизация массы воды 1К и массы растворённого бора из текущих T, H_КД и C_B
+ */
+function syncPrimaryMassAndBoron(target = sim) {
+  const L = NUCLEAR_CONSTANTS.LOCA;
+  const avgTemp = 0.5 * (target.coreInletTempC + target.coreOutletTempC);
+  const loopsWaterKg = L.LOOPS_VOLUME_M3 * calcSubcooledDensityKgM3(avgTemp);
+  const kdWaterKg = Math.max(0, target.pressurizerLevelM) * L.KD_AREA_M2 * L.KD_WATER_RHO_NOM;
+  target.primaryMassKg = loopsWaterKg + kdWaterKg;
+  target.primaryMassT = target.primaryMassKg / 1000.0;
+  target.primaryBoronMassG = target.primaryMassKg * target.boronConc;
+  target._boronSynced = target.boronConc;
+  target._massSynced = target.primaryMassKg;
+}
+
+/**
+ * Численное решение критической концентрации бора с учётом зависимости α_m(C_B, T)
+ */
+function solveCriticalBoron(refBoron, avgCoolant, subcoolingMarginC, nonBoronOtherRho) {
+  const alphaB = Math.abs(NUCLEAR_CONSTANTS.FEEDBACKS.ALPHA_BORON);
+  let c = refBoron;
+  for (let i = 0; i < 6; i++) {
+    const rhoMod = calcModeratorReactivityPcm(avgCoolant, c, subcoolingMarginC);
+    c = Math.max(0.50, Math.min(16.0, refBoron + (nonBoronOtherRho + rhoMod) / alphaB));
+  }
+  return Number(c.toFixed(2));
+}
+
+/**
+ * Запрос одного дискретного шага вверх рабочей группы №12 (НП-082-07 п. 2.3.3.14, 2.3.2.7)
+ */
+function requestRodStepUp(target = sim) {
+  if (target.az1Tripped || target.armEnabled) return false;
+  if (target.groups1to9Pos < 99.5) {
+    safeLog('БЛОКИРОВКА (НП-082-07 п. 2.3.2.7 / 2.3.3.15): ввод положительной реактивности запрещён при не взведённых группах АЗ №1–11.', 'warn');
+    return false;
+  }
+  if (target.rodStepTargetPct !== null || target.rodStepCooldownS > 0 || target.group10Pos >= 100.0) {
+    return false;
+  }
+  target.rodStepTargetPct = Math.min(100.0, target.group10Pos + NUCLEAR_CONSTANTS.ROD_STEP_PCT);
+  return true;
+}
+
+/**
+ * Диагностика условий пошагового восстановления после АЗ-1 (НП-082-07 п. 2.3.2.5, 2.3.3.15, 4.7)
+ */
+function getAz1RecoveryStatus(target = sim) {
+  const noLeak = !target.primaryLeakActive;
+  const hasPower = target.acPower !== false;
+  const pOk = target.primaryPressureMPa < 17.5;
+  const subcoolOk = target.subcoolingMarginC > 8.0;
+  const subcritical = target.neutronFlux < 0.01 && target.rhoTotal < -100;
+  const conditionsOk = noLeak && hasPower && pOk && subcoolOk;
+  return {
+    tripped: Boolean(target.az1Tripped),
+    reason: target.az1Reason || 'Не указана',
+    noLeak,
+    hasPower,
+    pOk,
+    subcoolOk,
+    subcritical,
+    conditionsOk,
+    causeCleared: Boolean(target.az1CauseCleared),
+    safetyChecked: Boolean(target.az1SafetyChecked),
+    canConfirmCause: Boolean(target.az1Tripped && conditionsOk),
+    canRunDiag: Boolean(target.az1Tripped && target.az1CauseCleared && conditionsOk),
+    canUnlatch: Boolean(target.az1Tripped && target.az1CauseCleared && target.az1SafetyChecked && conditionsOk),
+    rodsArmed: target.groups1to9Pos >= 99.5
+  };
+}
+
+function confirmAz1CauseCleared(target = sim) {
+  const st = getAz1RecoveryStatus(target);
+  if (!st.canConfirmCause) {
+    safeLog('НП-082-07 п. 4.7: нельзя подтвердить устранение причины АЗ-1 — сохраняются ненормальные условия (течь, потеря с.н., P₁ или ΔTнас).', 'warn');
+    return false;
+  }
+  target.az1CauseCleared = true;
+  safeLog('НП-082-07 п. 4.7: причина срабатывания АЗ-1 подтверждена устранённой. Выполните диагностику систем безопасности и подкритичности.', 'info');
+  return true;
+}
+
+function runAz1SafetyDiagnostic(target = sim) {
+  const st = getAz1RecoveryStatus(target);
+  if (!st.canRunDiag) {
+    safeLog('НП-082-07 п. 2.3.2.5: диагностика готовности СБ доступна только после устранения причины АЗ-1 и стабилизации параметров.', 'warn');
+    return false;
+  }
+  target.az1SafetyChecked = true;
+  safeLog(`НП-082-07 п. 2.3.2.5: диагностика СБ завершена (САОЗ/СПОТ готовы, ГЕ-1 = ${ru(target.saozWaterPct, 0)} %, ρ = ${ru(target.rhoTotal, 0)} pcm). Можно снять защёлку АЗ-1.`, 'ok');
+  return true;
+}
+
+function unlatchAz1(target = sim) {
+  const st = getAz1RecoveryStatus(target);
+  if (!st.canUnlatch) {
+    safeLog('НП-082-07 п. 2.3.2.5 / 2.3.3.15: снятие сигнала АЗ-1 запрещено до завершения проверки причины и диагностики СБ.', 'warn');
+    return false;
+  }
+  target.az1Tripped = false;
+  // Сохраняем галочки шагов 1–2 (az1CauseCleared / az1SafetyChecked) до взведения групп АЗ №1–11 на 100 %
+  target.armEnabled = false;
+  target.boronMode = 0;
+  target.rodCommand = 0;
+  target.rodStepTargetPct = null;
+  target.rodStepCooldownS = 0;
+  safeLog('Сигнал АЗ-1 снят. Реактор остаётся подкритичным: взведите группы АЗ №1–11 на 100 % перед любым вводом +ρ (НП-082-07 п. 2.3.3.15).', 'ok');
+  return true;
+}
+
+/**
  * Сброс состояния систем безопасности, течи и гермооболочки к исходному (номинал)
  */
 function resetSafetyState(target = sim) {
@@ -345,7 +521,19 @@ function resetSafetyState(target = sim) {
   target.breakDiameterM = 0;
   target.breakFlowKgS = 0;
   target.primarySaturated = false;
-  target.primaryMassT = L.LOOPS_VOLUME_M3 * L.RHO_NOMINAL / 1000.0;
+  target.kbaNetFlowKgS = 0;
+  target.gridFreqHz = 50.0;
+  target.generatorConnected = true;
+  target.rodStepTargetPct = null;
+  target.rodStepCooldownS = 0;
+  target.az1Reason = '';
+  target.az1CauseCleared = false;
+  target.az1SafetyChecked = false;
+  target.primaryMassKg = L.LOOPS_VOLUME_M3 * L.RHO_NOMINAL + 55.0 * L.KD_WATER_RHO_NOM;
+  target.primaryMassT = target.primaryMassKg / 1000.0;
+  target.primaryBoronMassG = target.primaryMassKg * (typeof target.boronConc === 'number' ? target.boronConc : 6.20);
+  target._boronSynced = typeof target.boronConc === 'number' ? target.boronConc : 6.20;
+  target._massSynced = target.primaryMassKg;
   target.primaryInventoryPct = 100.0;
   target.primaryQuality = 0;
   target.primaryLiquidFrac = 1;
@@ -426,9 +614,15 @@ function safeLog(message, type = 'info') {
 function triggerAZ1(reason) {
   if (sim.az1Tripped) return;
   sim.az1Tripped = true;
+  sim.az1Reason = reason || 'Срабатывание защиты';
+  sim.az1CauseCleared = false;
+  sim.az1SafetyChecked = false;
   sim.armEnabled = false;
   sim.withdrawing1to9 = false;
+  sim.rodCommand = 0;
+  sim.rodStepTargetPct = null;
   sim.turbineValvePct = 0.0; // Защита закрывает стопорные клапаны турбины
+  sim.generatorConnected = false; // Отключение генераторного выключателя от сети
 
   const btnARM = typeof document !== 'undefined' ? document.getElementById('btnARM') : null;
   if (btnARM) {
@@ -500,7 +694,15 @@ function resetPhysicsToNominal(targetSim = sim) {
   targetSim.feedwaterFlowPct = 100.0;
   targetSim.turbineValvePct = 100.0;
   targetSim.turbineRpm = 3000;
+  targetSim.gridFreqHz = 50.0;
+  targetSim.generatorConnected = true;
   targetSim.electricalPowerMW = 1200.0;
+  targetSim.rodCommand = 0;
+  targetSim.rodStepTargetPct = null;
+  targetSim.rodStepCooldownS = 0;
+  targetSim.az1Reason = '';
+  targetSim.az1CauseCleared = false;
+  targetSim.az1SafetyChecked = false;
 
   targetSim.loops.forEach(l => {
     l.pumpOn = true;
@@ -511,6 +713,7 @@ function resetPhysicsToNominal(targetSim = sim) {
     l.sgLevelM = NUCLEAR_CONSTANTS.STEAM_GEN.LEVEL_NOMINAL_M;
     l.sgPressMPa = 7.00;
   });
+  syncPrimaryMassAndBoron(targetSim);
 }
 
 // ============================================================================
@@ -534,11 +737,14 @@ function stepPhysics(dtReal) {
     sim.time += dt;
     sim.operationalDays = (typeof sim.operationalDays === 'number' ? sim.operationalDays : 0.0) + dt / 86400.0;
 
-    // 1. ДВИЖЕНИЕ ОР СУЗ (ШЭМ-3)
+    // 1. ДВИЖЕНИЕ ОР СУЗ (ШЭМ-3) И БЛОКИРОВКИ НП-082-07
+    sim.rodStepCooldownS = Math.max(0, (sim.rodStepCooldownS || 0) - dt);
     if (sim.az1Tripped) {
       // Гравитационный сброс всех групп ОР СУЗ в активную зону за ~3.5 секунды
       sim.group10Pos = Math.max(0, sim.group10Pos - 28.0 * dt);
       sim.groups1to9Pos = Math.max(0, sim.groups1to9Pos - 28.0 * dt);
+      sim.rodStepTargetPct = null;
+      sim.rodCommand = 0;
       sim.scramElapsedSeconds = (typeof sim.scramElapsedSeconds === 'number' ? sim.scramElapsedSeconds : 0.0) + dt;
     } else {
       sim.scramElapsedSeconds = 0.0;
@@ -546,19 +752,59 @@ function stepPhysics(dtReal) {
         sim.groups1to9Pos = Math.min(100, sim.groups1to9Pos + NUCLEAR_CONSTANTS.ROD_SPEED_PCT_PER_S * dt);
         if (sim.groups1to9Pos >= 100) {
           sim.withdrawing1to9 = false;
+          sim.az1CauseCleared = false;
+          sim.az1SafetyChecked = false;
           safeLog('Группы ОР СУЗ №1–11 выведены на верхний концевик (100%).', 'ok');
         }
       }
+
+      const azArmed = sim.groups1to9Pos >= 99.5;
+      // НП-082-07 п. 2.3.2.7 / 2.3.3.15: при не взведённых группах АЗ ввод +ρ запрещён
+      if (!azArmed) {
+        if (sim.armEnabled) {
+          sim.armEnabled = false;
+          safeLog('БЛОКИРОВКА (НП-082-07 п. 2.3.2.7): АРМ отключён до взведения групп АЗ №1–11 на верхние концевики.', 'warn');
+        }
+        sim.rodStepTargetPct = null;
+        if (sim.rodCommand > 0) {
+          sim.rodCommand = 0;
+          safeLog('БЛОКИРОВКА (НП-082-07 п. 2.3.2.7): подъём группы №12 запрещён при не взведённых группах АЗ.', 'warn');
+        }
+        if (sim.boronMode === -1) {
+          sim.boronMode = 0;
+          safeLog('БЛОКИРОВКА (НП-082-07 п. 2.3.2.7): ввод дистиллята запрещён при не взведённых группах АЗ №1–11.', 'warn');
+        }
+      }
+
       // Работа АРМ (Автоматический регулятор мощности)
-      if (sim.armEnabled && sim.groups1to9Pos > 85) {
+      if (sim.armEnabled && azArmed) {
+        sim.rodStepTargetPct = null;
         const powerErrMW = sim.armTargetMW - sim.thermalPowerMW;
         const rateErr = -sim.rhoTotal * 2.2;
         const rodSpeed = NUCLEAR_CONSTANTS.ROD_SPEED_PCT_PER_S;
         const rodVel = Math.max(-rodSpeed, Math.min(rodSpeed, (powerErrMW * 0.008 + rateErr * 0.015)));
         sim.group10Pos = Math.max(5, Math.min(100, sim.group10Pos + rodVel * dt));
-      } else if (sim.rodCommand) {
-        sim.group10Pos = Math.max(0, Math.min(100, sim.group10Pos + sim.rodCommand * NUCLEAR_CONSTANTS.ROD_SPEED_PCT_PER_S * dt));
+      } else {
+        // НП-082-07 п. 2.3.3.14: ручной ввод +ρ — только дискретными шагами с межшаговой паузой; вниз (-ρ) свободно
+        if (sim.rodCommand > 0) {
+          sim.rodCommand = 0;
+          requestRodStepUp(sim);
+        }
+        if (sim.rodCommand < 0) {
+          sim.rodStepTargetPct = null;
+          sim.group10Pos = Math.max(0, sim.group10Pos - NUCLEAR_CONSTANTS.ROD_SPEED_PCT_PER_S * dt);
+        } else if (azArmed && sim.rodStepTargetPct !== null) {
+          const nextPos = sim.group10Pos + NUCLEAR_CONSTANTS.ROD_SPEED_PCT_PER_S * dt;
+          if (nextPos >= sim.rodStepTargetPct) {
+            sim.group10Pos = Math.min(100.0, sim.rodStepTargetPct);
+            sim.rodStepTargetPct = null;
+            sim.rodStepCooldownS = NUCLEAR_CONSTANTS.ROD_STEP_PAUSE_S;
+          } else {
+            sim.group10Pos = nextPos;
+          }
+        }
       }
+
       // Турбина следует за уставкой АРМ: регулирующие клапаны набирают / сбрасывают нагрузку 3 %/мин (◇)
       if (sim.armEnabled && sim.acPower !== false) {
         const valveTarget = Math.max(0, Math.min(104, sim.armTargetMW / 3200.0 * 100.0));
@@ -575,19 +821,7 @@ function stepPhysics(dtReal) {
         : 'БЛОКИРОВКА СБР: рабочая группа №12 опустилась до 20 % — ввод дистиллята прекращён, АРМ не может компенсировать дальнейшее разбавление.', 'warn');
     }
 
-    // 2. СИСТЕМА БОРНОГО РЕГУЛИРОВАНИЯ (СБР) И САОЗ
-    // Водообмен: dC/dt = (G/M)·(C_вх − C)
-    if (sim.boronMode === 1) {
-      sim.boronConc += NUCLEAR_CONSTANTS.BORON_EXCHANGE_PER_S * (NUCLEAR_CONSTANTS.BORON_CONCENTRATE_G_KG - sim.boronConc) * dt;
-    } else if (sim.boronMode === -1) {
-      sim.boronConc = Math.max(0.0, sim.boronConc - NUCLEAR_CONSTANTS.BORON_EXCHANGE_PER_S * sim.boronConc * dt);
-    }
-
-    // Если активны гидроемкости САОЗ, они подают борированную воду (не менее 16 г/кг — Поваров и др. 2025, с. 177)
-    if (sim.saozActive && sim.saozWaterPct > 0) {
-      sim.saozWaterPct = Math.max(0, sim.saozWaterPct - 1.2 * dt);
-      sim.boronConc = Math.min(16.0, sim.boronConc + (16.0 - sim.boronConc) * 0.06 * dt);
-    }
+    // 2. СБР и САОЗ перенесены в единый баланс массы воды и бора (раздел 7.4) во избежание двойного учёта.
 
     // 3. ДИНАМИКА КСЕНОНА-135 (ЙОДНАЯ ЯМА)
     // Концентрации отнесены к равновесию на 100%: при Φ = 1 I = 1 и Xe = 1
@@ -617,12 +851,9 @@ function stepPhysics(dtReal) {
     // В номинале T_fuel = 680 °C -> rhoDoppler = 0 pcm
     sim.rhoDoppler = -(sim.fuelTempC - 680.0) * Math.abs(NUCLEAR_CONSTANTS.FEEDBACKS.ALPHA_DOPPLER);
 
-    // Температурный коэффициент теплоносителя (модератора): СТРОГО ОТРИЦАТЕЛЬНЫЙ (-34.0 pcm/°C)
-    // В номинале T_avg = 314.15 °C -> rhoModerator = 0 pcm
+    // Температурный коэффициент теплоносителя с учётом зависимости от плотности воды и концентрации бора (◇)
     const avgCoolantTempC = 0.5 * (sim.coreInletTempC + sim.coreOutletTempC);
-    // Учет паросодержания при вскипании (void penalty < 0)
-    const voidPenalty = sim.subcoolingMarginC < 2.0 ? (2.0 - sim.subcoolingMarginC) * 45.0 : 0;
-    sim.rhoModerator = -(avgCoolantTempC - 314.15) * Math.abs(NUCLEAR_CONSTANTS.FEEDBACKS.ALPHA_MODERATOR) - voidPenalty;
+    sim.rhoModerator = calcModeratorReactivityPcm(avgCoolantTempC, sim.boronConc, sim.subcoolingMarginC);
 
     // Отравление Ксеноном-135 (в номинале Xe = 1.0 -> 0 pcm отн. номинального запаса)
     sim.rhoXenon = -(sim.xenon135 - 1.0) * NUCLEAR_CONSTANTS.FEEDBACKS.XENON_WORTH_FACTOR;
@@ -803,9 +1034,16 @@ function stepPhysics(dtReal) {
     const L = NUCLEAR_CONSTANTS.LOCA;
     const CT = NUCLEAR_CONSTANTS.CONTAINMENT;
     if (typeof sim.primaryMassT !== 'number') resetSafetyState(sim);
+    if (typeof sim.primaryMassKg !== 'number' || !isFinite(sim.primaryMassKg) || typeof sim.primaryBoronMassG !== 'number') {
+      syncPrimaryMassAndBoron(sim);
+    } else if (typeof sim._boronSynced === 'number' && Math.abs(sim.boronConc - sim._boronSynced) > 1e-6) {
+      // Если внешний код изменил sim.boronConc напрямую — синхронизируем массу растворённого бора
+      sim.primaryBoronMassG = sim.primaryMassKg * sim.boronConc;
+      sim._boronSynced = sim.boronConc;
+    }
     const avgTemp = 0.5 * (sim.coreInletTempC + sim.coreOutletTempC);
     const p1 = sim.primaryPressureMPa;
-    const massNomT = L.LOOPS_VOLUME_M3 * L.RHO_NOMINAL / 1000.0;
+    const nomTotalMassKg = L.LOOPS_VOLUME_M3 * L.RHO_NOMINAL + 55.0 * L.KD_WATER_RHO_NOM;
 
     // 7.1 Расход через разрыв: G = Cd·A·√(2ρΔP), в режиме насыщения — с поправкой на запирание двухфазного потока
     let breakKgS = 0;
@@ -854,21 +1092,39 @@ function stepPhysics(dtReal) {
     const injectKgS = pumpedKgS + geKgS;
     sim.saozActive = injectKgS > 0.5;
 
-    // 7.4 Бор: смешение подаваемого раствора 16 г/кг с теплоносителем
-    if (injectKgS > 0) {
-      const massKg = Math.max(20000, sim.primaryMassT * 1000.0);
-      sim.boronConc += injectKgS * (L.ECCS_BORON_G_KG - sim.boronConc) / massKg * dt;
-    }
-
-    // 7.5 Уровень в КД и запас теплоносителя
+    // 7.4 & 7.5 Единый баланс массы теплоносителя и массы бора (СБР + KBA + САОЗ − течь) и уровень в КД
     const outVolM3s = breakKgS / L.RHO_NOMINAL;
     const inVolM3s = injectKgS / 1000.0;
-    const thermalExpansionLevel = 8.17 + (avgTemp - 314.15) * 0.095;
+    let kbaNetKgS = 0;
     if (!sim.primarySaturated) {
-      sim.pressurizerLevelM += ((thermalExpansionLevel - sim.pressurizerLevelM) * 0.3 * (sim.primaryLeakActive ? 0 : 1)
-        - (outVolM3s - inVolM3s) / L.KD_AREA_M2) * dt;
-      sim.pressurizerLevelM = Math.max(0, Math.min(11.2, sim.pressurizerLevelM));
-      sim.primaryInventoryPct = (massNomT + sim.pressurizerLevelM * L.KD_AREA_M2 * 0.6) / (massNomT + 33.0) * 100.0;
+      if (sim.acPower !== false && !sim.primaryLeakActive && !sim.eccsSignal) {
+        const targetKdM = calcTargetKdLevelM(avgTemp);
+        const rawKba = (targetKdM - sim.pressurizerLevelM) * 45.0;
+        kbaNetKgS = Math.max(-L.KBA_MAX_LETDOWN_KG_S, Math.min(L.KBA_MAX_MAKEUP_KG_S, rawKba));
+      }
+      sim.kbaNetFlowKgS = kbaNetKgS;
+
+      const sbrKgS = (sim.acPower !== false && sim.boronMode !== 0) ? L.SBR_EXCHANGE_KG_S : 0;
+      const sbrDeltaBoronGPerS = sim.boronMode === 1
+        ? sbrKgS * (NUCLEAR_CONSTANTS.BORON_CONCENTRATE_G_KG - sim.boronConc)
+        : (sim.boronMode === -1 ? -sbrKgS * sim.boronConc : 0);
+
+      const dMkg = (injectKgS + kbaNetKgS - breakKgS) * dt;
+      const dMBg = (injectKgS * L.ECCS_BORON_G_KG + kbaNetKgS * sim.boronConc + sbrDeltaBoronGPerS - breakKgS * sim.boronConc) * dt;
+      sim.primaryMassKg = Math.max(20000.0, sim.primaryMassKg + dMkg);
+      sim.primaryBoronMassG = Math.max(0.0, sim.primaryBoronMassG + dMBg);
+      sim.boronConc = sim.primaryBoronMassG / sim.primaryMassKg;
+      sim.primaryMassT = sim.primaryMassKg / 1000.0;
+      sim._boronSynced = sim.boronConc;
+      sim._massSynced = sim.primaryMassKg;
+
+      // Уровень КД определяется фактической массой воды за вычетом теплоносителя петель (с учётом ρ(T))
+      const loopsWaterKg = L.LOOPS_VOLUME_M3 * calcSubcooledDensityKgM3(avgTemp);
+      const kdWaterKg = Math.max(0.0, sim.primaryMassKg - loopsWaterKg);
+      sim.pressurizerLevelM = Math.max(0.0, Math.min(11.2, (kdWaterKg / L.KD_WATER_RHO_NOM) / L.KD_AREA_M2));
+      sim.primaryInventoryPct = (sim.primaryMassKg / nomTotalMassKg) * 100.0;
+    } else {
+      sim.kbaNetFlowKgS = 0;
     }
 
     // 7.6 ТЭНы КД (без питания не работают)
@@ -897,8 +1153,9 @@ function stepPhysics(dtReal) {
       const heaterPressEffect = ((sim.heatersPowerKW - 900) / 1800) * 0.045;
       const sprayPressEffect = sim.sprayActive ? -0.14 : 0;
       const ipuPressEffect = sim.ipuKdOpen ? -0.35 : 0;
-      const tempPressEffect = (avgTemp - 314.15) * 0.018;
-      const targetP1 = 16.20 + tempPressEffect;
+      const targetP1 = (sim.heatersMode === 'AUTO' && sim.acPower !== false && avgTemp < 260.0)
+        ? Math.max(14.5, Math.min(16.2, 16.20 + (avgTemp - 314.15) * 0.012))
+        : (16.20 + (avgTemp - 314.15) * 0.006);
       if (!sim.primaryLeakActive) {
         sim.primaryPressureMPa += ((targetP1 - sim.primaryPressureMPa) * 0.12 + heaterPressEffect + sprayPressEffect + ipuPressEffect) * dt;
       } else {
@@ -912,9 +1169,8 @@ function stepPhysics(dtReal) {
       if (sim.primaryPressureMPa <= pSatOut + 0.02 || sim.pressurizerLevelM <= L.KD_EMPTY_M) {
         sim.primarySaturated = true;
         sim.primaryPressureMPa = Math.max(sim.primaryPressureMPa, pSatOut);
-        // Масса: контур + оставшаяся вода КД; энергия — смесь при T_нас(P1) с этой массой в объёме 369 м³
-        const kdWaterKg = sim.pressurizerLevelM * L.KD_AREA_M2 * 600.0;
-        sim.primaryMixMassKg = massNomT * 1000.0 + kdWaterKg;
+        // Непрерывная масса при переходе в насыщенный режим (контур + остаток воды КД)
+        sim.primaryMixMassKg = sim.primaryMassKg;
         // Энергия — по фактической средней температуре теплоносителя (недогретая вода), а не по давлению КД
         const ps = satProps(Math.min(345, avgTemp));
         sim.primaryMixEnergyKJ = sim.primaryMixMassKg * ps.uf;
@@ -924,33 +1180,42 @@ function stepPhysics(dtReal) {
           : `Теплоноситель 1-го контура достиг насыщения при ${ru(sim.primaryPressureMPa, 2)} МПа: давление далее следует за температурой.`, 'danger');
       }
     } else {
-      // Насыщенный 1-й контур (контур + КД, V = 369 м³): уравнения сохранения массы и энергии смеси
+      // Насыщенный 1-й контур (контур + КД, V = 369 м³): уравнения сохранения массы, энергии и бора смеси
       //   dM/dt = G_САОЗ − G_разрыв,  dU/dt = N − Q_ПГ + G_САОЗ·h_САОЗ − G_разрыв·h_смеси
       // T и паросодержание x находятся из v = V/M и u = U/M по таблице насыщения; P1 = P_нас(T)
       const tGe = waterEnthalpyKJkg(L.GE_WATER_T_C);
       const tEccs = waterEnthalpyKJkg(L.ECCS_WATER_T_C);
       const hMix = sim.primaryMixH || waterEnthalpyKJkg(sim.coreOutletTempC);
       const dMkg = (injectKgS - breakKgS) * dt;
+      const dMBg = (injectKgS * L.ECCS_BORON_G_KG - breakKgS * sim.boronConc) * dt;
       const dUkJ = ((sim.thermalPowerMW - (sim.sgHeatMW || 0)) * 1000.0
         + pumpedKgS * tEccs + geKgS * tGe - breakKgS * hMix) * dt;
       sim.primaryMixMassKg = Math.max(20000, sim.primaryMixMassKg + dMkg);
       sim.primaryMixEnergyKJ += dUkJ;
+      sim.primaryBoronMassG = Math.max(0.0, sim.primaryBoronMassG + dMBg);
       // Контур полностью заполнен водой: больше воды не вмещается, подача САОЗ уравновешивается течью
       const uNow = sim.primaryMixEnergyKJ / sim.primaryMixMassKg;
       const vfNow = satProps(Math.min(345, sim.coreOutletTempC)).vf;
       const massFullKg = L.PRIMARY_VOLUME_M3 / vfNow;
       if (sim.primaryMixMassKg > massFullKg) {
+        const excessKg = sim.primaryMixMassKg - massFullKg;
+        const cNow = sim.primaryBoronMassG / sim.primaryMixMassKg;
+        sim.primaryBoronMassG = Math.max(0.0, sim.primaryBoronMassG - excessKg * cNow);
         sim.primaryMixMassKg = massFullKg;
         sim.primaryMixEnergyKJ = uNow * massFullKg;
       }
+      sim.primaryMassKg = sim.primaryMixMassKg;
+      sim.primaryMassT = sim.primaryMassKg / 1000.0;
+      sim.boronConc = sim.primaryBoronMassG / sim.primaryMassKg;
+      sim._boronSynced = sim.boronConc;
+      sim._massSynced = sim.primaryMassKg;
       const st = solveSaturatedMixture(L.PRIMARY_VOLUME_M3 / sim.primaryMixMassKg, sim.primaryMixEnergyKJ / sim.primaryMixMassKg);
       sim.primaryQuality = st.x;
       sim.primaryMixH = st.props.hf + st.x * (st.props.hg - st.props.hf);
       sim.primaryMixRho = sim.primaryMixMassKg / L.PRIMARY_VOLUME_M3;
       // Объёмная доля воды в контуре — «коллапсированный» уровень, по нему видно осушение зоны
       sim.primaryLiquidFrac = Math.min(1, (1 - st.x) * st.props.vf * sim.primaryMixMassKg / L.PRIMARY_VOLUME_M3);
-      sim.primaryInventoryPct = sim.primaryMixMassKg / ((massNomT + 33.0) * 1000.0) * 100.0;
-      sim.primaryMassT = sim.primaryMixMassKg / 1000.0;
+      sim.primaryInventoryPct = (sim.primaryMixMassKg / nomTotalMassKg) * 100.0;
       sim.pressurizerLevelM = Math.max(0, Math.min(11.2, (sim.primaryLiquidFrac - 0.80) / 0.20 * 8.17));
       const tSat = st.T;
       sim.coreOutletTempC = tSat;
@@ -1005,10 +1270,25 @@ function stepPhysics(dtReal) {
       }
     }
 
-    // 9. ЭЛЕКТРИЧЕСКАЯ МОЩНОСТЬ ТУРБОГЕНЕРАТОРА ТЗВ-1200-2
+    // 9. ЭЛЕКТРИЧЕСКАЯ МОЩНОСТЬ ТУРБОГЕНЕРАТОРА ТЗВ-1200-2, ЧАСТОТА СЕТИ И ВЫБЕГ РОТОРА
     const targetElecMW = Math.max(0, (turbineSteamDemandMW / 3200.0) * 1200.0 * Math.min(1.0, sim.thermalPowerMW / Math.max(100, turbineSteamDemandMW)));
     sim.electricalPowerMW += (targetElecMW - sim.electricalPowerMW) * Math.min(1, 2.0 * dt);
-    sim.turbineRpm = sim.turbineValvePct > 2 ? 3000 : Math.max(0, sim.turbineRpm - 180 * dt);
+    // Внешняя энергосистема ОРУ не следует за остановом одного блока
+    sim.gridFreqHz = sim.acPower === false ? 0.0 : 50.0;
+    if (sim.az1Tripped || sim.acPower === false || sim.turbineValvePct < 1.5) {
+      sim.generatorConnected = false;
+    } else if (!sim.generatorConnected && sim.turbineValvePct >= 5.0 && sim.turbineRpm >= 2985.0) {
+      sim.generatorConnected = true;
+    }
+    if (sim.generatorConnected) {
+      sim.turbineRpm = 3000.0;
+    } else if (sim.turbineValvePct >= 2.0 && !sim.az1Tripped) {
+      sim.turbineRpm += (3000.0 - sim.turbineRpm) * Math.min(1.0, 0.05 * dt);
+    } else {
+      // Реалистичный свободный выбег массивного ротора К-1200-6,8/50 (десятки минут)
+      const r = sim.turbineRpm / 3000.0;
+      sim.turbineRpm = Math.max(0.0, sim.turbineRpm - (0.8 + 1.8 * r * r) * dt);
+    }
   }
 
   // 10. ОБНОВЛЕНИЕ ПАРАМЕТРОВ 163 ТВС ДЛЯ КАРТОГРАММЫ
@@ -1095,6 +1375,7 @@ function applyTimeSkip(skipKey) {
     }
 
     // Расчет кривой остаточного тепловыделения (многогрупповая экспонента + формула Вэя-Вигнера)
+    // Не перезаписываем затухшие группы стартовыми долями FRACTIONS, чтобы быстрые группы не «оживали»
     const decay = NUCLEAR_CONSTANTS.DECAY_HEAT;
     if (!sim.decayGroups) {
       sim.decayGroups = decay.FRACTIONS.map(f => f * sim.decayHeatMW);
@@ -1106,26 +1387,66 @@ function applyTimeSkip(skipKey) {
     const tCool = Math.max(10.0, sim.scramElapsedSeconds);
     const tOp = 365.0 * 86400.0;
     const wayWignerMW = 3200.0 * 0.066 * (Math.pow(tCool, -0.2) - Math.pow(tCool + tOp, -0.2));
-    sim.decayHeatMW = Math.max(1.5, Math.max(groupSumMW, wayWignerMW));
-    sim.decayGroups = decay.FRACTIONS.map(f => f * sim.decayHeatMW);
+    const targetDecayMW = Math.max(1.5, Math.max(groupSumMW, wayWignerMW));
+    if (groupSumMW > 1e-6) {
+      const kScale = targetDecayMW / groupSumMW;
+      sim.decayGroups = sim.decayGroups.map(v => v * kScale);
+    } else {
+      sim.decayGroups = [0, 0, 0, 0, 0, targetDecayMW];
+    }
+    sim.decayHeatMW = targetDecayMW;
     sim.decaySynced = sim.decayHeatMW;
     sim.thermalPowerMW = sim.decayHeatMW;
     sim.electricalPowerMW = 0.0;
     sim.turbineValvePct = 0.0;
+    sim.generatorConnected = false;
     sim.turbineRpm = 0;
 
     // Расхолаживание теплоносителя 1-го и 2-го контуров
     const coolFrac = Math.min(1.0, sim.decayHeatMW / 215.0);
-    sim.steamHeaderPressMPa = Number(Math.max(0.8, 0.8 + 6.0 * coolFrac).toFixed(2));
-    sim.steamTempC = calcSaturationTempC(sim.steamHeaderPressMPa);
-    sim.coreInletTempC = Number((sim.steamTempC + 2.5 * coolFrac).toFixed(1));
-    sim.coreOutletTempC = Number((sim.coreInletTempC + Math.max(1.2, 24.0 * coolFrac)).toFixed(1));
-    sim.fuelTempC = Number((0.5 * (sim.coreInletTempC + sim.coreOutletTempC) + 38.0 * coolFrac).toFixed(1));
-    sim.loops.forEach((lp, idx) => {
-      lp.tCold = sim.coreInletTempC;
-      lp.tHot = sim.coreOutletTempC;
-      lp.sgPressMPa = sim.steamHeaderPressMPa + (idx * 0.01 - 0.015);
-    });
+    if (sim.acPower === false && !sim.primaryLeakActive) {
+      // При полном обесточивании (под СПОТ ПГ, без подпитки KBA) держим режим горячего расхолаживания
+      sim.steamHeaderPressMPa = 5.60;
+      sim.steamTempC = calcSaturationTempC(5.60);
+      sim.coreInletTempC = Number((sim.steamTempC + 0.5).toFixed(1));
+      sim.coreOutletTempC = Number((sim.coreInletTempC + Math.max(1.5, 18.0 * coolFrac)).toFixed(1));
+      sim.fuelTempC = Number((0.5 * (sim.coreInletTempC + sim.coreOutletTempC) + 30.0 * coolFrac).toFixed(1));
+      sim.loops.forEach((lp, idx) => {
+        lp.tCold = sim.coreInletTempC;
+        lp.tHot = sim.coreOutletTempC;
+        lp.sgPressMPa = sim.steamHeaderPressMPa + (idx * 0.01 - 0.015);
+      });
+      const avgT = 0.5 * (sim.coreInletTempC + sim.coreOutletTempC);
+      if (typeof sim.primaryMassKg !== 'number' || !isFinite(sim.primaryMassKg)) {
+        syncPrimaryMassAndBoron(sim);
+      }
+      const loopsWaterKg = NUCLEAR_CONSTANTS.LOCA.LOOPS_VOLUME_M3 * calcSubcooledDensityKgM3(avgT);
+      const kdWaterKg = Math.max(0.0, sim.primaryMassKg - loopsWaterKg);
+      sim.pressurizerLevelM = Number(Math.max(0.0, Math.min(11.2, (kdWaterKg / NUCLEAR_CONSTANTS.LOCA.KD_WATER_RHO_NOM) / NUCLEAR_CONSTANTS.LOCA.KD_AREA_M2)).toFixed(2));
+      sim.primaryPressureMPa = Number(Math.max(calcSaturationPressureMPa(sim.coreOutletTempC) + 4.0, Math.min(sim.primaryPressureMPa, 14.0)).toFixed(2));
+      sim.primarySaturated = false;
+    } else {
+      sim.steamHeaderPressMPa = Number(Math.max(0.8, 0.8 + 6.0 * coolFrac).toFixed(2));
+      sim.steamTempC = calcSaturationTempC(sim.steamHeaderPressMPa);
+      sim.coreInletTempC = Number((sim.steamTempC + 2.5 * coolFrac).toFixed(1));
+      sim.coreOutletTempC = Number((sim.coreInletTempC + Math.max(1.2, 24.0 * coolFrac)).toFixed(1));
+      sim.fuelTempC = Number((0.5 * (sim.coreInletTempC + sim.coreOutletTempC) + 38.0 * coolFrac).toFixed(1));
+      sim.loops.forEach((lp, idx) => {
+        lp.tCold = sim.coreInletTempC;
+        lp.tHot = sim.coreOutletTempC;
+        lp.sgPressMPa = sim.steamHeaderPressMPa + (idx * 0.01 - 0.015);
+      });
+      // Согласование уровня КД, массы 1К и давления с работой штатной подпитки-продувки KBA
+      if (!sim.primaryLeakActive && sim.acPower !== false) {
+        const avgT = 0.5 * (sim.coreInletTempC + sim.coreOutletTempC);
+        sim.pressurizerLevelM = Number(calcTargetKdLevelM(avgT).toFixed(2));
+        sim.primaryPressureMPa = Number(Math.max(14.5, Math.min(16.2, 16.20 + (avgT - 314.15) * 0.012)).toFixed(2));
+        sim.primarySaturated = false;
+        sim.eccsSignal = false;
+        sim.saozActive = false;
+        syncPrimaryMassAndBoron(sim);
+      }
+    }
     const tSatP1 = calcSaturationTempC(sim.primaryPressureMPa);
     sim.subcoolingMarginC = Math.max(0, tSatP1 - sim.coreOutletTempC);
 
@@ -1162,14 +1483,11 @@ function applyTimeSkip(skipKey) {
       // Автоматическая борная компенсация СБР для удержания критичности в йодной яме
       const avgCoolant = 0.5 * (sim.coreInletTempC + sim.coreOutletTempC);
       const rhoDop = -(sim.fuelTempC - 680.0) * Math.abs(NUCLEAR_CONSTANTS.FEEDBACKS.ALPHA_DOPPLER);
-      const rhoMod = -(avgCoolant - 314.15) * Math.abs(NUCLEAR_CONSTANTS.FEEDBACKS.ALPHA_MODERATOR);
       const rhoXe = -(sim.xenon135 - 1.0) * NUCLEAR_CONSTANTS.FEEDBACKS.XENON_WORTH_FACTOR;
       const rhoRods = (sim.group10Pos - 72.4) * NUCLEAR_CONSTANTS.FEEDBACKS.ROD_WORTH_G10 +
                       (sim.groups1to9Pos - 100.0) * NUCLEAR_CONSTANTS.FEEDBACKS.ROD_WORTH_G19;
-      const nonBoronRho = rhoDop + rhoMod + rhoXe + rhoRods;
-      const alphaB = Math.abs(NUCLEAR_CONSTANTS.FEEDBACKS.ALPHA_BORON);
-      const newBoron = sim.criticalBoronConc + nonBoronRho / alphaB;
-      sim.boronConc = Number(Math.max(0.50, Math.min(12.0, newBoron)).toFixed(2));
+      sim.boronConc = solveCriticalBoron(sim.criticalBoronConc, avgCoolant, sim.subcoolingMarginC, rhoDop + rhoXe + rhoRods);
+      syncPrimaryMassAndBoron(sim);
 
       safeLog(`ТАЙМСКИП [${cfg.label}]: Шаг +8 ч выполнен (наработка ${sim.operationalDays.toFixed(1)} сут). Йод-135 = ${sim.iodine135.toFixed(2)}, Ксенон-135 = ${sim.xenon135.toFixed(2)} отн. ед. (ρ_Xe = ${Math.round(rhoXe)} pcm), C(H₃BO₃) = ${sim.boronConc.toFixed(2)} г/кг.`, 'info');
     } else {
@@ -1195,13 +1513,11 @@ function applyTimeSkip(skipKey) {
       // Установка текущей концентрации бора СБР с учетом температурных/ксеноновых поправок относительно criticalBoronConc
       const avgCoolant = 0.5 * (sim.coreInletTempC + sim.coreOutletTempC);
       const rhoDop = -(sim.fuelTempC - 680.0) * Math.abs(NUCLEAR_CONSTANTS.FEEDBACKS.ALPHA_DOPPLER);
-      const rhoMod = -(avgCoolant - 314.15) * Math.abs(NUCLEAR_CONSTANTS.FEEDBACKS.ALPHA_MODERATOR);
       const rhoXe = -(sim.xenon135 - 1.0) * NUCLEAR_CONSTANTS.FEEDBACKS.XENON_WORTH_FACTOR;
       const rhoRods = (sim.group10Pos - 72.4) * NUCLEAR_CONSTANTS.FEEDBACKS.ROD_WORTH_G10 +
                       (sim.groups1to9Pos - 100.0) * NUCLEAR_CONSTANTS.FEEDBACKS.ROD_WORTH_G19;
-      const nonBoronRho = rhoDop + rhoMod + rhoXe + rhoRods;
-      const alphaB = Math.abs(NUCLEAR_CONSTANTS.FEEDBACKS.ALPHA_BORON);
-      sim.boronConc = Number(Math.max(0.50, Math.min(12.0, sim.criticalBoronConc + nonBoronRho / alphaB)).toFixed(2));
+      sim.boronConc = solveCriticalBoron(sim.criticalBoronConc, avgCoolant, sim.subcoolingMarginC, rhoDop + rhoXe + rhoRods);
+      syncPrimaryMassAndBoron(sim);
 
       // 4. Асимптотическое выравнивание (уплощение) радиального поля Kq за счет более быстрого выгорания центральных ТВС
       if (assemblies && assemblies.length > 0) {
@@ -1263,8 +1579,7 @@ function applyTimeSkip(skipKey) {
   sim.rhoBoron = -(sim.boronConc - sim.criticalBoronConc) * Math.abs(NUCLEAR_CONSTANTS.FEEDBACKS.ALPHA_BORON);
   sim.rhoDoppler = -(sim.fuelTempC - 680.0) * Math.abs(NUCLEAR_CONSTANTS.FEEDBACKS.ALPHA_DOPPLER);
   const avgCoolantTempC = 0.5 * (sim.coreInletTempC + sim.coreOutletTempC);
-  const voidPenalty = sim.subcoolingMarginC < 2.0 ? (2.0 - sim.subcoolingMarginC) * 45.0 : 0;
-  sim.rhoModerator = -(avgCoolantTempC - 314.15) * Math.abs(NUCLEAR_CONSTANTS.FEEDBACKS.ALPHA_MODERATOR) - voidPenalty;
+  sim.rhoModerator = calcModeratorReactivityPcm(avgCoolantTempC, sim.boronConc, sim.subcoolingMarginC);
   sim.rhoXenon = -(sim.xenon135 - 1.0) * NUCLEAR_CONSTANTS.FEEDBACKS.XENON_WORTH_FACTOR;
   sim.rhoTotal = sim.rhoRods + sim.rhoBoron + sim.rhoDoppler + sim.rhoModerator + sim.rhoXenon;
 
@@ -1294,6 +1609,16 @@ if (typeof window !== 'undefined') {
   window.applyTimeSkip = applyTimeSkip;
   window.calcSaturationTempC = calcSaturationTempC;
   window.calcSaturationPressureMPa = calcSaturationPressureMPa;
+  window.calcSubcooledDensityKgM3 = calcSubcooledDensityKgM3;
+  window.calcTargetKdLevelM = calcTargetKdLevelM;
+  window.calcModeratorReactivityPcm = calcModeratorReactivityPcm;
+  window.syncPrimaryMassAndBoron = syncPrimaryMassAndBoron;
+  window.solveCriticalBoron = solveCriticalBoron;
+  window.requestRodStepUp = requestRodStepUp;
+  window.getAz1RecoveryStatus = getAz1RecoveryStatus;
+  window.confirmAz1CauseCleared = confirmAz1CauseCleared;
+  window.runAz1SafetyDiagnostic = runAz1SafetyDiagnostic;
+  window.unlatchAz1 = unlatchAz1;
   window.resetSafetyState = resetSafetyState;
   window.startBlackout = startBlackout;
   window.startLoca = startLoca;

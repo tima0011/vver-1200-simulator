@@ -376,13 +376,13 @@
           text = 'Группа №12 на верхнем упоре (100 %) — дальше вводите +ρ разбавлением (СБР) или включите АРМ.';
         } else if (pos12 >= 85) {
           tone = 'info';
-          text = `1 шаг = +${fx(stepDeltaPct, 2)} % (+${fx(stepPcm, 1)} pcm), пауза 2,5 с. Группа №12 близка к верху — переходите на СБР или АРМ.`;
+          text = `1\u00A0шаг = +${fx(stepDeltaPct, 2)}\u00A0% (+${fx(stepPcm, 1)}\u00A0pcm), пауза 2,5\u00A0с. Группа №\u00A012 близка к верху — переходите на СБР или АРМ.`;
         } else if ((cur.thermalPowerMW || 0) >= 160) {
           tone = 'info';
-          text = `1 шаг = +${fx(stepDeltaPct, 2)} % (+${fx(stepPcm, 1)} pcm), пауза 2,5 с. На мощности > 5 % удобнее передать управление АРМ.`;
+          text = `1\u00A0шаг = +${fx(stepDeltaPct, 2)}\u00A0% (+${fx(stepPcm, 1)}\u00A0pcm), пауза 2,5\u00A0с. На мощности >\u00A05\u00A0% удобнее передать управление АРМ.`;
         } else {
           tone = 'info';
-          text = `1 шаг ШЭМ-3 = +${fx(stepDeltaPct, 2)} % (+${fx(stepPcm, 1)} pcm), пауза 2,5 с (п. 2.3.3.14). При росте N переходите на СБР или АРМ.`;
+          text = `1\u00A0шаг ШЭМ-3 = +${fx(stepDeltaPct, 2)}\u00A0% (+${fx(stepPcm, 1)}\u00A0pcm), пауза 2,5\u00A0с (п.\u00A02.3.3.14). При росте N переходите на СБР или АРМ.`;
         }
         if (stepHint.dataset.tone !== tone) stepHint.dataset.tone = tone;
         if (stepHint.textContent !== text) stepHint.textContent = text;

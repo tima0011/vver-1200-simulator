@@ -608,6 +608,7 @@ function startLoca(dM) {
  * Безопасная отправка сообщения в журнал БЩУ (если UI инициализирован)
  */
 function safeLog(message, type = 'info') {
+  if (typeof window !== 'undefined' && window.__reactorlabSilentTest) return;
   if (typeof addLog === 'function') {
     addLog(message, type);
   } else if (typeof window !== 'undefined' && typeof window.addLog === 'function') {

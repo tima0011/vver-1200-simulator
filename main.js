@@ -907,6 +907,8 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
 
     // --- РАЗДЕЛ «ТЕОРИЯ И ИСТОЧНИКИ» (ReactorLab // theory_data.js) ---
     let currentTheoryTab = 'kinetics';
+    let lastBrowserVerification = null;
+    let expandedVerificationIds = new Set();
     const THEORY_TAB_KEYS = ['kinetics', 'feedbacks', 'poisoning', 'thermohydraulics', 'safety', 'verification', 'sources'];
 
     function escapeHtml(str) {
@@ -917,6 +919,57 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function formatRuNum(val, decimals = 2) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return '—';
+      const fixed = n.toFixed(decimals);
+      const neg = fixed.startsWith('-');
+      const absStr = neg ? fixed.slice(1) : fixed;
+      const parts = absStr.split('.');
+      let intPart = parts[0];
+      if (intPart.length >= 5) {
+        intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+      }
+      const res = parts.length > 1 ? `${intPart},${parts[1]}` : intPart;
+      return neg && !/^0(?:,0+)?$/.test(res) ? `\u2212${res}` : res;
+    }
+
+    function formatRuSigned(val, decimals = 0) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return '—';
+      const s = formatRuNum(n, decimals);
+      return n > 0 && !s.startsWith('\u2212') && !/^0(?:,0+)?$/.test(s) ? `+${s}` : s;
+    }
+
+    function formatMathSubscripts(escapedHtml) {
+      if (!escapedHtml) return '';
+      const map = {
+        'T_нас': 'T<sub>нас</sub>',
+        'Q_ПГ': 'Q<sub>ПГ</sub>',
+        'Q_ост': 'Q<sub>ост</sub>',
+        'P_1': 'P<sub>1</sub>',
+        'P₁': 'P<sub>1</sub>',
+        'α_m': 'α<sub>m</sub>',
+        'C_B': 'C<sub>B</sub>',
+        'G_течи': 'G<sub>течи</sub>',
+        'G_САОЗ': 'G<sub>САОЗ</sub>',
+        'G_ГЕ': 'G<sub>ГЕ</sub>',
+        'h_САОЗ': 'h<sub>САОЗ</sub>',
+        'h_ГЕ': 'h<sub>ГЕ</sub>',
+        'h_см': 'h<sub>см</sub>',
+        'T_хол': 'T<sub>хол</sub>',
+        'T_вых': 'T<sub>вых</sub>',
+        'N_т': 'N<sub>т</sub>',
+        'ΔM_факт': 'ΔM<sub>факт</sub>',
+        'ΔB_факт': 'ΔB<sub>факт</sub>',
+        'ΔU_факт': 'ΔU<sub>факт</sub>'
+      };
+      return String(escapedHtml).replace(
+        /ΔM_факт|ΔB_факт|ΔU_факт|G_САОЗ|G_течи|h_САОЗ|T_нас|T_хол|T_вых|Q_ПГ|Q_ост|G_ГЕ|h_ГЕ|h_см|P_1|P₁|α_m|C_B|N_т/g,
+        (m) => map[m] || m
+      );
     }
 
     function isTheoryHash(hashStr) {
@@ -963,18 +1016,414 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
       return (list || []).map(src => {
         const tone = getStatusToneClass(src.status);
         const statusText = src.status ? `${src.status} ${src.badge || ''}`.trim() : (src.badge || '');
+        const linkHtml = src.url
+          ? `<a class="theory-source-url" href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">Открыть ресурс ↗</a>`
+          : '';
         return `
           <article class="theory-card theory-source-card">
             <div class="theory-source-top">
               <span class="theory-source-code">${escapeHtml(src.code || 'Источник')}</span>
               ${statusText ? `<span class="theory-status-chip ${tone}">${escapeHtml(statusText)}</span>` : ''}
             </div>
-            <p class="theory-source-citation">${escapeHtml(src.citation || src.organization || src.title || '')}</p>
+            <p class="theory-source-citation">${escapeHtml(src.citation || src.organization || src.title || '')}${linkHtml ? ` ${linkHtml}` : ''}</p>
             <div class="theory-source-app">
               <strong>${escapeHtml(appLabel)}:</strong> ${escapeHtml(src.application || src.note || '')}
             </div>
           </article>`;
       }).join('');
+    }
+
+    function runBrowserVerificationChecks() {
+      const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      const s = window.sim;
+      const NC = window.NUCLEAR_CONSTANTS;
+      const resultsById = {};
+      if (!s || !NC || typeof window.stepPhysics !== 'function' || typeof window.resetPhysicsToNominal !== 'function') {
+        return { elapsedMs: 0, passedCount: 0, totalChecks: 11, benchmarkOk: false, resultsById, error: 'Физический движок не загружен.' };
+      }
+
+      const simSnap = JSON.parse(JSON.stringify(s));
+      const assembliesSnap = Array.isArray(window.coreAssemblies) ? JSON.parse(JSON.stringify(window.coreAssemblies)) : null;
+      const prevSilent = window.__reactorlabSilentTest;
+      const prevRefresh = window.refreshControlsPanel;
+      const advance = (sec, dt = 0.05) => {
+        const steps = Math.round(sec / dt);
+        for (let i = 0; i < steps; i++) window.stepPhysics(dt);
+      };
+      const record = (id, ok, measured, trace, note) => {
+        resultsById[id] = {
+          ok: Boolean(ok),
+          measured,
+          trace: Array.isArray(trace) ? trace : [],
+          note: note || ''
+        };
+      };
+
+      window.__reactorlabSilentTest = true;
+      window.refreshControlsPanel = null;
+      try {
+        // 1. IAPWS-IF97 и номинал (30 с)
+        try {
+          window.resetPhysicsToNominal(s);
+          const ts2 = window.calcSaturationTempC(7.0);
+          const ts1 = window.calcSaturationTempC(16.2);
+          advance(30, 0.05);
+          const driftP = Math.abs(s.primaryPressureMPa - 16.2) / 16.2 * 100;
+          const driftQ = Math.abs((s.sgHeatMW || 0) - 3200.0) / 3200.0 * 100;
+          const ok = Math.abs(ts2 - 285.83) < 0.05 && Math.abs(ts1 - 348.36) < 0.05 && driftP <= 1.0 && driftQ <= 1.0;
+          record(
+            'iapws_nominal',
+            ok,
+            `T_нас: ${formatRuNum(ts2, 2)} / ${formatRuNum(ts1, 2)}\u00A0°C; дрейф P_1 ${formatRuNum(driftP, 2)}\u00A0%, Q_ПГ ${formatRuNum(driftQ, 2)}\u00A0%`,
+            [
+              `calcSaturationTempC(7,0 МПа) = ${formatRuNum(ts2, 2)}\u00A0°C (эталон 285,83\u00A0°C); calcSaturationTempC(16,2 МПа) = ${formatRuNum(ts1, 2)}\u00A0°C (эталон 348,36\u00A0°C).`,
+              `Через 600 шагов (30\u00A0с): P_1 = ${formatRuNum(s.primaryPressureMPa, 2)}\u00A0МПа (дрейф ${formatRuNum(driftP, 2)}\u00A0%), Q_ПГ = ${formatRuNum(s.sgHeatMW || 0, 1)}\u00A0МВт (дрейф ${formatRuNum(driftQ, 2)}\u00A0%), допуск ≤\u00A01,00\u00A0%.`
+            ]
+          );
+        } catch (e) { record('iapws_nominal', false, 'Ошибка', [String(e.message || e)], e.message); }
+
+        // 2. Остаточное тепловыделение vs Вэй–Вигнер (10 с .. 72 ч)
+        try {
+          const d = NC.DECAY_HEAT;
+          const tOp = 365 * 86400;
+          const pts = [
+            [10, '10\u00A0с'],
+            [60, '1\u00A0мин'],
+            [600, '10\u00A0мин'],
+            [3600, '1\u00A0ч'],
+            [28800, '8\u00A0ч'],
+            [86400, '24\u00A0ч'],
+            [259200, '72\u00A0ч']
+          ];
+          let maxErr = 0;
+          let maxLabel = '';
+          let maxExpMW = 0;
+          let maxWwMW = 0;
+          for (const [t, label] of pts) {
+            const expMW = d.FRACTIONS.reduce((acc, f, i) => acc + f * d.NOMINAL_MW * Math.exp(-d.LAMBDAS[i] * t), 0);
+            const wwMW = 3200 * 0.066 * (Math.pow(t, -0.2) - Math.pow(t + tOp, -0.2));
+            const err = Math.abs(expMW - wwMW) / wwMW * 100;
+            if (err > maxErr) {
+              maxErr = err;
+              maxLabel = label;
+              maxExpMW = expMW;
+              maxWwMW = wwMW;
+            }
+          }
+          record(
+            'way_wigner',
+            maxErr <= 8.0,
+            `макс. откл. ${formatRuNum(maxErr, 2)}\u00A0%`,
+            [
+              'Проверены 7 точек от 10\u00A0с до 72\u00A0ч после года работы на 3200\u00A0МВт.',
+              `Наибольшее расхождение в точке ${maxLabel}: модель ${formatRuNum(maxExpMW, 2)}\u00A0МВт vs Вэй–Вигнер ${formatRuNum(maxWwMW, 2)}\u00A0МВт (${formatRuNum(maxErr, 2)}\u00A0%, допуск ≤\u00A08,00\u00A0%).`
+            ]
+          );
+        } catch (e) { record('way_wigner', false, 'Ошибка', [String(e.message || e)], e.message); }
+
+        // 3. Йодная яма (Xe-135) после АЗ-1
+        try {
+          const x = NC.XENON_CONSTANTS;
+          const wI = x.YIELD_IODINE / (x.YIELD_IODINE + x.YIELD_XENON);
+          let iRel = 1.0;
+          let xeRel = 1.0;
+          let maxXe = 1.0;
+          let maxT = 0;
+          const dt = 20;
+          for (let t = dt; t <= 24 * 3600; t += dt) {
+            const dI = -x.LAMBDA_IODINE * iRel;
+            const dXe = x.LAMBDA_XENON * ((1 + x.BURNUP_RATIO) * wI * iRel - xeRel);
+            iRel += dI * dt;
+            xeRel += dXe * dt;
+            if (xeRel > maxXe) { maxXe = xeRel; maxT = t; }
+          }
+          const rhoRel = -(maxXe - 1.0) * x.NOMINAL_POISONING_PCM;
+          const rhoFull = -maxXe * x.NOMINAL_POISONING_PCM;
+          const ok = Math.abs(rhoRel - (-1570)) < 45 && Math.abs(rhoFull - (-4420)) < 65;
+          record(
+            'iodine_pit',
+            ok,
+            `${formatRuNum(Math.round(rhoRel), 0)} / ${formatRuNum(Math.round(rhoFull), 0)}\u00A0pcm (${formatRuNum(maxT / 3600, 1)}\u00A0ч)`,
+            [
+              `Максимум относительной концентрации Xe-135: x = ${formatRuNum(maxXe, 3)} через ${formatRuNum(maxT / 3600, 2)}\u00A0ч после АЗ-1.`,
+              `Провал реактивности от номинала: ${formatRuNum(Math.round(rhoRel), 0)}\u00A0pcm (ориентир \u22121570 ± 45\u00A0pcm); полное отравление: ${formatRuNum(Math.round(rhoFull), 0)}\u00A0pcm (ориентир \u22124420 ± 65\u00A0pcm).`
+            ]
+          );
+        } catch (e) { record('iodine_pit', false, 'Ошибка', [String(e.message || e)], e.message); }
+
+        // 4. Расхолаживание после АЗ-1 (+8 ч + 30 с)
+        try {
+          window.resetPhysicsToNominal(s);
+          window.triggerAZ1('Проверка');
+          advance(5, 0.05);
+          window.applyTimeSkip('8h');
+          advance(30, 0.05);
+          const ok = s.pressurizerLevelM >= 4.6 && s.primaryPressureMPa >= 13.5 && s.primaryPressureMPa <= 16.5 && !s.saozActive && !s.eccsSignal;
+          record(
+            'az1_cooldown',
+            ok,
+            `КД ${formatRuNum(s.pressurizerLevelM, 2)}\u00A0м; P_1 ${formatRuNum(s.primaryPressureMPa, 2)}\u00A0МПа`,
+            [
+              `После АЗ-1 + 5\u00A0с + переход +8\u00A0ч + 30\u00A0с: T_вых = ${formatRuNum(s.coreOutletTempC, 1)}\u00A0°C, уровень КД = ${formatRuNum(s.pressurizerLevelM, 2)}\u00A0м (норма ≥\u00A04,60\u00A0м).`,
+              `Давление P_1 = ${formatRuNum(s.primaryPressureMPa, 2)}\u00A0МПа (норма 13,5–16,5\u00A0МПа); сигнал САОЗ = ${s.eccsSignal || s.saozActive ? 'сработал' : 'нет'}.`
+            ]
+          );
+        } catch (e) { record('az1_cooldown', false, 'Ошибка', [String(e.message || e)], e.message); }
+
+        // 5 & 6. Баланс массы, бора и внутренней энергии (течь Ду 200, 30 → 50 с)
+        try {
+          const L = NC.LOCA;
+          window.resetPhysicsToNominal(s);
+          window.startLoca(L.BREAK_D_SCENARIO_M);
+          advance(30, 0.05);
+          const m0 = s.primaryMixMassKg;
+          const b0 = s.primaryBoronMassG;
+          const u0 = s.primaryMixEnergyKJ;
+          const hEccs = 4.18 * L.ECCS_WATER_T_C + 0.0011 * L.ECCS_WATER_T_C * L.ECCS_WATER_T_C;
+          const hGe = 4.18 * L.GE_WATER_T_C + 0.0011 * L.GE_WATER_T_C * L.GE_WATER_T_C;
+          let rhsM = 0; let rhsB = 0; let rhsU = 0;
+          const dt = 0.01;
+          for (let i = 0; i < 2000; i++) {
+            const hMix0 = s.primaryMixH;
+            const cPrev = s.boronConc;
+            window.stepPhysics(dt);
+            const pumped = (s.hpFlowKgS || 0) + (s.lpFlowKgS || 0);
+            const ge = s.geFlowKgS || 0;
+            const brk = s.breakFlowKgS || 0;
+            rhsM += (pumped + ge - brk) * dt;
+            rhsB += ((pumped + ge) * L.ECCS_BORON_G_KG - brk * cPrev) * dt;
+            rhsU += ((s.thermalPowerMW - (s.sgHeatMW || 0)) * 1000 + pumped * hEccs + ge * hGe - brk * hMix0) * dt;
+          }
+          const dM = s.primaryMixMassKg - m0;
+          const dB = s.primaryBoronMassG - b0;
+          const errM = Math.abs(dM - rhsM);
+          const errB = Math.abs(dB - rhsB);
+          const dU = s.primaryMixEnergyKJ - u0;
+          const errU = Math.abs(dU - rhsU);
+          const errUPct = Math.abs(dU) > 1 ? (errU / Math.abs(dU)) * 100 : 0;
+          record(
+            'loca_mass_boron',
+            s.primarySaturated && errM < 1.0 && errB < 10.0,
+            `ΔM ${formatRuNum(errM, 2)}\u00A0кг; ΔB ${formatRuNum(errB, 2)}\u00A0г`,
+            [
+              `За 20\u00A0с течи Ду\u00A0200 (2000 шагов по 0,01\u00A0с): ΔM_факт = ${formatRuNum(dM, 2)}\u00A0кг vs интеграл расходов ${formatRuNum(rhsM, 2)}\u00A0кг (невязка ${formatRuNum(errM, 2)}\u00A0кг, допуск <\u00A01,00\u00A0кг).`,
+              `Баланс борной кислоты: ΔB_факт = ${formatRuNum(dB, 1)}\u00A0г vs интеграл ${formatRuNum(rhsB, 1)}\u00A0г (невязка ${formatRuNum(errB, 2)}\u00A0г, допуск <\u00A010,00\u00A0г).`
+            ]
+          );
+          record(
+            'loca_energy',
+            s.primarySaturated && errUPct < 0.05,
+            `ΔU ${formatRuNum(Math.round(errU), 0)}\u00A0кДж (${formatRuNum(errUPct, 4)}\u00A0%)`,
+            [
+              `В том же 20-секундном окне насыщенного 1-го контура: ΔU_факт = ${formatRuNum(dU / 1000, 1)}\u00A0МДж vs интеграл потоков энергии ${formatRuNum(rhsU / 1000, 1)}\u00A0МДж.`,
+              `Абсолютная невязка: ${formatRuNum(Math.round(errU), 0)}\u00A0кДж (${formatRuNum(errUPct, 4)}\u00A0% от |ΔU|, допуск <\u00A00,05\u00A0%).`
+            ]
+          );
+        } catch (e) {
+          record('loca_mass_boron', false, 'Ошибка', [String(e.message || e)], e.message);
+          record('loca_energy', false, 'Ошибка', [String(e.message || e)], e.message);
+        }
+
+        // 7. Частота сети ОРУ и выбег ротора турбины
+        try {
+          window.resetPhysicsToNominal(s);
+          window.triggerAZ1('Проверка');
+          advance(20, 0.05);
+          const ok = s.gridFreqHz === 50.0 && !s.generatorConnected && s.turbineRpm > 2850;
+          record(
+            'grid_vs_rotor',
+            ok,
+            `сеть ${formatRuNum(s.gridFreqHz, 2)}\u00A0Гц; ${formatRuNum(Math.round(s.turbineRpm), 0)}\u00A0об/мин`,
+            [
+              `Через 20\u00A0с (400 шагов) после АЗ-1: генератор = ${s.generatorConnected ? 'включён' : 'отключён'}, частота сети ОРУ = ${formatRuNum(s.gridFreqHz, 2)}\u00A0Гц (норма 50,00\u00A0Гц).`,
+              `Обороты ротора турбины = ${formatRuNum(Math.round(s.turbineRpm), 0)}\u00A0об/мин (выбег плавный, порог >\u00A02850\u00A0об/мин).`
+            ]
+          );
+        } catch (e) { record('grid_vs_rotor', false, 'Ошибка', [String(e.message || e)], e.message); }
+
+        // 8. Устойчивость остаточного тепла после +8 ч
+        try {
+          window.resetPhysicsToNominal(s);
+          window.triggerAZ1('Проверка');
+          advance(5, 0.05);
+          window.applyTimeSkip('8h');
+          const q0 = s.decayHeatMW;
+          advance(10, 0.05);
+          const diff = Math.abs(s.decayHeatMW - q0);
+          record(
+            'decay_shelf',
+            diff < 0.05,
+            `${formatRuNum(q0, 2)} → ${formatRuNum(s.decayHeatMW, 2)}\u00A0МВт`,
+            [
+              `Сразу после перехода +8\u00A0ч: Q_ост = ${formatRuNum(q0, 2)}\u00A0МВт; через 10\u00A0с (200 шагов): Q_ост = ${formatRuNum(s.decayHeatMW, 2)}\u00A0МВт.`,
+              `Изменение за 10\u00A0с: |ΔQ| = ${formatRuNum(diff, 4)}\u00A0МВт (допуск <\u00A00,05\u00A0МВт).`
+            ]
+          );
+        } catch (e) { record('decay_shelf', false, 'Ошибка', [String(e.message || e)], e.message); }
+
+        // 9. Эффект замедлителя α_m(ρ, C_B)
+        try {
+          const r62 = window.calcModeratorReactivityPcm(195, 6.2, 140);
+          const r16 = window.calcModeratorReactivityPcm(195, 16.0, 140);
+          const ok = r62 > 1500 && r62 < 3000 && r16 > 500 && r16 < r62 * 0.7;
+          record(
+            'alpha_mod',
+            ok,
+            `${formatRuSigned(Math.round(r62), 0)} / ${formatRuSigned(Math.round(r16), 0)}\u00A0pcm`,
+            [
+              `При T = 195\u00A0°C и боре C_B = 6,2\u00A0г/кг: вклад расхолаживания = ${formatRuSigned(Math.round(r62), 0)}\u00A0pcm (интервал 1500–3000\u00A0pcm).`,
+              `При повышении бора до C_B = 16,0\u00A0г/кг: вклад снизился до ${formatRuSigned(Math.round(r16), 0)}\u00A0pcm (ослабление в ${formatRuNum(r62 / Math.max(1, r16), 2)}\u00A0раза).`
+            ]
+          );
+        } catch (e) { record('alpha_mod', false, 'Ошибка', [String(e.message || e)], e.message); }
+
+        // 10. Блокировки НП-082-07
+        try {
+          window.resetPhysicsToNominal(s);
+          s.armEnabled = false;
+          const p0 = s.group10Pos;
+          const step1 = window.requestRodStepUp(s);
+          const pAfterStep1 = s.group10Pos;
+          advance(1.5, 0.05);
+          const step2 = window.requestRodStepUp(s);
+          window.triggerAZ1('Проверка');
+          advance(5, 0.05);
+          const earlyUnlatch = window.unlatchAz1(s);
+          const c1 = window.confirmAz1CauseCleared(s);
+          const c2 = window.runAz1SafetyDiagnostic(s);
+          const c3 = window.unlatchAz1(s);
+          const blockedPlus = !window.requestRodStepUp(s);
+          const ok = step1 && !step2 && Math.abs(s.group10Pos) < 5 && !earlyUnlatch && c1 && c2 && c3 && blockedPlus && p0 > 0;
+          record(
+            'np082_interlocks',
+            ok,
+            ok ? 'шаг, пауза и возврат в норме' : 'сбой блокировки',
+            [
+              `Шаг вверх с ${formatRuNum(p0, 2)}\u00A0% → ${formatRuNum(pAfterStep1, 2)}\u00A0% (${step1 ? 'выполнен' : 'ошибка'}); повторный шаг через 1,5\u00A0с: ${step2 ? 'не заблокирован' : 'заблокирован паузой 2,5\u00A0с'}.`,
+              `После АЗ-1: ранний сброс = ${earlyUnlatch ? 'не заблокирован' : 'заблокирован'}; шаги 1→2→3 = ${c1 && c2 && c3 ? 'пройдены' : 'сбой'}; ввод +ρ при опущенных АЗ = ${blockedPlus ? 'заблокирован' : 'не заблокирован'}.`
+            ]
+          );
+        } catch (e) { record('np082_interlocks', false, 'Ошибка', [String(e.message || e)], e.message); }
+
+        // 11. Аварийные и крайние режимы
+        try {
+          window.resetPhysicsToNominal(s);
+          window.startBlackout();
+          const bTrip = s.az1Tripped && s.spotActive;
+          window.applyTimeSkip('8h');
+          advance(5, 0.05);
+          const bP1 = s.primaryPressureMPa;
+          const bKd = s.pressurizerLevelM;
+          const bSat = Boolean(s.primarySaturated);
+          const bOk = bTrip && !bSat && bP1 > 11.0 && bKd > 1.5;
+
+          window.resetPhysicsToNominal(s);
+          s.criticalBoronConc = 0.50;
+          s.boronConc = 0.50;
+          window.syncPrimaryMassAndBoron(s);
+          window.triggerAZ1('Проверка');
+          window.applyTimeSkip('1m');
+          const borVal = s.boronConc;
+          const borRho = s.rhoTotal;
+          const borOk = borVal >= 16.0 && borRho < -1000;
+
+          window.resetPhysicsToNominal(s);
+          window.startLoca(NC.LOCA.BREAK_D_SCENARIO_M);
+          s.primarySaturated = true;
+          s.primaryMixMassKg = 20000;
+          s.primaryMassKg = 20000;
+          s.primaryMixEnergyKJ = 20000 * 1100;
+          s.primaryMixH = 1200;
+          s.primaryPressureMPa = 2.0;
+          s.geWaterM3 = 0;
+          s.eccsSignal = true;
+          s.eccsManualStart = false;
+          s.acPower = false;
+          s.spotActive = false;
+          window.stepPhysics(0.02);
+          const dryBreak = s.breakFlowKgS;
+          const dryOk = dryBreak === 0;
+          record(
+            'edge_cases',
+            bOk && borOk && dryOk,
+            bOk && borOk && dryOk ? 'обест., бор 16\u00A0г/кг, 20\u00A0т — ОК' : 'нарушение предела',
+            [
+              `Обесточивание + 8\u00A0ч: АЗ-1 = ${bTrip ? 'да' : 'нет'}, СПОТ = да, P_1 = ${formatRuNum(bP1, 2)}\u00A0МПа, КД = ${formatRuNum(bKd, 2)}\u00A0м, вскипание = ${bSat ? 'да' : 'нет'}.`,
+              `Конец кампании (бор 0,50\u00A0г/кг) + АЗ-1 + 1\u00A0мес: стояночный бор = ${formatRuNum(borVal, 2)}\u00A0г/кг, реактивность = ${formatRuSigned(Math.round(borRho), 0)}\u00A0pcm.`,
+              `Течь на нижней границе массы 1К (20\u00A0т): G_течи = ${formatRuNum(dryBreak, 2)}\u00A0кг/с (фантомного уноса нет).`
+            ]
+          );
+        } catch (e) { record('edge_cases', false, 'Ошибка', [String(e.message || e)], e.message); }
+
+        // 12. Методический ориентир V1000CT-1 (качественный)
+        try {
+          window.resetPhysicsToNominal(s);
+          s.thermalPowerMW = 880.0;
+          s.neutronFlux = 0.275;
+          s.precursors = 0.275;
+          s.delayedPrecursors = NC.DELAYED_GROUPS.map(() => 0.275);
+          s.precursorsSynced = 0.275;
+          s.decayHeatMW = 215.0 * 0.275;
+          s.decayGroups = NC.DECAY_HEAT.FRACTIONS.map(f => f * s.decayHeatMW);
+          s.decaySynced = s.decayHeatMW;
+          s.iodine135 = 0.275;
+          s.xenon135 = ((1 + 2.57) * 0.275) / (1 + 2.57 * 0.275);
+          s.armEnabled = false;
+          s.group10Pos = 50.0;
+          s.groups1to9Pos = 100.0;
+          s.turbineValvePct = 27.5;
+          s.feedwaterFlowPct = 50.0;
+          s.coreInletTempC = 282.0;
+          s.coreOutletTempC = 293.4;
+          s.fuelTempC = 287.7 + 0.275 * 366.45;
+          s.steamHeaderPressMPa = 6.30;
+          s.steamTempC = window.calcSaturationTempC(6.30);
+          s.primaryPressureMPa = 15.8;
+          s.pressurizerLevelM = window.calcTargetKdLevelM(287.7);
+          s.loops[0] = { id: 1, pumpOn: true, rpm: 1000, flowPct: 100, tHot: 293.4, tCold: 282.0, sgLevelM: 2.70, sgPressMPa: 6.30 };
+          s.loops[1] = { id: 2, pumpOn: true, rpm: 1000, flowPct: 100, tHot: 293.4, tCold: 282.0, sgLevelM: 2.70, sgPressMPa: 6.30 };
+          s.loops[2] = { id: 3, pumpOn: false, rpm: 0, flowPct: 7.0, tHot: 279.0, tCold: 275.0, sgLevelM: 2.70, sgPressMPa: 6.30 };
+          s.loops[3] = { id: 4, pumpOn: true, rpm: 1000, flowPct: 100, tHot: 293.4, tCold: 282.0, sgLevelM: 2.70, sgPressMPa: 6.30 };
+          const otherRho = (s.group10Pos - 72.4) * NC.FEEDBACKS.ROD_WORTH_G10
+            - (s.fuelTempC - 680.0) * Math.abs(NC.FEEDBACKS.ALPHA_DOPPLER)
+            - (s.xenon135 - 1.0) * NC.FEEDBACKS.XENON_WORTH_FACTOR;
+          s.boronConc = window.solveCriticalBoron(6.20, 287.7, 50, otherRho);
+          window.syncPrimaryMassAndBoron(s);
+          s.loops[2].pumpOn = true;
+          let pMax = 880.0;
+          for (let i = 0; i < 600; i++) {
+            window.stepPhysics(0.05);
+            if (s.thermalPowerMW > pMax) pMax = s.thermalPowerMW;
+          }
+          const ok = !s.az1Tripped && pMax > 880.0 && Number.isFinite(s.thermalPowerMW) && s.thermalPowerMW < 1600;
+          record(
+            'v1000ct1',
+            ok,
+            `880 → ${formatRuNum(Math.round(pMax), 0)} → ${formatRuNum(Math.round(s.thermalPowerMW), 0)}\u00A0МВт`,
+            [
+              'Старт: 3\u00A0ГЦНА, N_т = 880\u00A0МВт (27,5\u00A0%), 3-я петля на ЕЦ (T_хол = 275\u00A0°C) → пуск ГЦНА-3.',
+              `За 30\u00A0с (600 шагов): пик мощности = ${formatRuNum(Math.round(pMax), 0)}\u00A0МВт, установилось = ${formatRuNum(Math.round(s.thermalPowerMW), 0)}\u00A0МВт, АЗ-1 = ${s.az1Tripped ? 'сработала' : 'не сработала'}.`
+            ]
+          );
+        } catch (e) { record('v1000ct1', false, 'Ошибка', [String(e.message || e)], e.message); }
+      } finally {
+        Object.keys(s).forEach((k) => {
+          if (!Object.prototype.hasOwnProperty.call(simSnap, k)) delete s[k];
+        });
+        Object.assign(s, simSnap);
+        if (assembliesSnap && Array.isArray(window.coreAssemblies)) {
+          window.coreAssemblies.length = 0;
+          assembliesSnap.forEach((a) => window.coreAssemblies.push(a));
+        }
+        window.__reactorlabSilentTest = prevSilent;
+        window.refreshControlsPanel = prevRefresh;
+      }
+
+      const elapsedMs = Math.max(1, Math.round(((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0));
+      const checkIds = ['iapws_nominal', 'way_wigner', 'iodine_pit', 'az1_cooldown', 'loca_mass_boron', 'loca_energy', 'grid_vs_rotor', 'decay_shelf', 'alpha_mod', 'np082_interlocks', 'edge_cases'];
+      const passedCount = checkIds.reduce((n, id) => n + (resultsById[id] && resultsById[id].ok ? 1 : 0), 0);
+      const benchmarkOk = Boolean(resultsById.v1000ct1 && resultsById.v1000ct1.ok);
+      return { elapsedMs, passedCount, totalChecks: checkIds.length, benchmarkOk, resultsById };
     }
 
     function renderTheorySection(tabKey) {
@@ -985,74 +1434,135 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
         const ver = (window.REACTOR_THEORY && window.REACTOR_THEORY.verification) || {};
         const meta = (window.REACTOR_THEORY && window.REACTOR_THEORY.meta) || {};
         const comp = ver.competencies || {};
-        const metrics = ver.metrics || [];
         const checks = ver.checks || [];
         const log = ver.changelog || [];
+        const run = lastBrowserVerification;
 
-        const renderList = (arr) => (arr || []).map(item => `<li>${escapeHtml(item)}</li>`).join('');
-        const metricsHtml = metrics.length
-          ? `<div class="theory-ver-metrics" aria-label="Ключевые показатели верификации">
-              ${metrics.map(m => `
-                <div class="theory-ver-metric">
-                  <span class="theory-ver-metric-label">${escapeHtml(m.label)}</span>
-                  <span class="theory-ver-metric-val${m.tone === 'ok' ? ' is-ok' : ''}">${escapeHtml(m.value)}</span>
-                  <span class="theory-ver-metric-sub">${escapeHtml(m.sub || '')}</span>
-                </div>`).join('')}
-            </div>`
-          : '';
-        const checksRows = checks.map(ch => `
-          <tr>
-            <td class="theory-param-sym">${escapeHtml(ch.name)}</td>
-            <td class="theory-param-val"><span class="theory-param-val-inner"><span class="theory-param-val-text">${escapeHtml(ch.result)}</span><span class="theory-status-chip theory-status-chip--inline ${getStatusToneClass(ch.status || '✔')}">${escapeHtml(ch.status || '✔')}</span></span></td>
-            <td class="theory-param-desc">${escapeHtml(ch.detail)}</td>
-          </tr>`).join('');
+        const renderList = (arr, withMath = false) => (arr || [])
+          .map(item => `<li>${withMath ? formatMathSubscripts(escapeHtml(item)) : escapeHtml(item)}</li>`)
+          .join('');
+        let statusTone = 'pending';
+        let statusText = 'В этой сессии проверка ещё не запускалась.';
+        let showJumpBtn = false;
+        if (run && run.error) {
+          statusTone = 'fail';
+          statusText = run.error;
+        } else if (run) {
+          const allOk = run.passedCount === run.totalChecks;
+          statusTone = allOk ? 'ok' : 'fail';
+          statusText = `${run.passedCount} из ${run.totalChecks} проверок пройдено в браузере за ${run.elapsedMs}\u00A0мс (+ 1 ориентир ◇).`;
+          showJumpBtn = true;
+        }
+
+        const repoBase = (meta.repoUrl || 'https://github.com/tima0011/vver-1200-simulator').replace(/\/+$/, '');
+        const allExpanded = checks.length > 0 && checks.every(ch => expandedVerificationIds.has(ch.id));
+
+        const checksRows = checks.map(ch => {
+          const res = run && run.resultsById ? run.resultsById[ch.id] : null;
+          const isBench = ch.kind === 'benchmark';
+          const isExpanded = expandedVerificationIds.has(ch.id);
+          let measured = '—';
+          let chipClass = isBench ? 'is-model' : 'is-pending';
+          let chipText = isBench ? 'Ориентир ◇' : 'Ожидает';
+          if (res) {
+            measured = res.measured || '—';
+            if (isBench) {
+              chipClass = res.ok ? 'is-model' : 'is-fail';
+              chipText = res.ok ? 'Ориентир ◇' : 'Сбой';
+            } else {
+              chipClass = res.ok ? 'is-confirmed' : 'is-fail';
+              chipText = res.ok ? 'Пройдено' : 'Ошибка';
+            }
+          }
+          const traceHtml = (res && res.trace && res.trace.length)
+            ? `<ul class="theory-ver-trace-list">${res.trace.map(line => `<li>${formatMathSubscripts(escapeHtml(line))}</li>`).join('')}</ul>`
+            : `<span class="theory-ver-trace-empty">Ещё не запускалось — нажмите «Запустить проверку» выше, чтобы увидеть числа, посчитанные в вашем браузере.</span>`;
+          const codeLinksHtml = `<span class="theory-ver-proof-links"><a class="theory-source-url" href="${escapeHtml(repoBase)}/blob/main/physics_engine.js" target="_blank" rel="noopener noreferrer">physics_engine.js ↗</a><a class="theory-source-url" href="${escapeHtml(repoBase)}/blob/main/tests/verify_physics.mjs" target="_blank" rel="noopener noreferrer">tests/verify_physics.mjs ↗</a></span>`;
+          return `
+            <tr class="theory-ver-main-row${isExpanded ? ' is-open' : ''}" data-check-id="${escapeHtml(ch.id)}">
+              <td class="theory-param-sym">
+                <button type="button" class="theory-ver-expand-btn" data-toggle-proof="${escapeHtml(ch.id)}" aria-expanded="${isExpanded ? 'true' : 'false'}" aria-controls="proof-${escapeHtml(ch.id)}">
+                  <span class="theory-ver-caret" aria-hidden="true">${isExpanded ? '▾' : '▸'}</span>
+                  <span class="theory-ver-name-text">${formatMathSubscripts(escapeHtml(ch.name))}</span>
+                </button>
+              </td>
+              <td class="theory-param-val">${formatMathSubscripts(escapeHtml(measured))}</td>
+              <td class="theory-param-desc">${formatMathSubscripts(escapeHtml(ch.criterion || ''))}</td>
+              <td class="theory-ver-status-cell"><span class="theory-status-chip theory-status-chip--inline ${chipClass}">${escapeHtml(chipText)}</span></td>
+            </tr>
+            <tr class="theory-ver-proof-row" id="proof-${escapeHtml(ch.id)}" data-proof-for="${escapeHtml(ch.id)}"${isExpanded ? '' : ' hidden'}>
+              <td colspan="4">
+                <div class="theory-ver-proof-box">
+                  <div class="theory-ver-proof-row-item"><strong>Входные данные и шаги:</strong> ${formatMathSubscripts(escapeHtml(ch.inputs || ''))}</div>
+                  <div class="theory-ver-proof-row-item"><strong>Ход расчёта (этот прогон):</strong> ${traceHtml}</div>
+                  <div class="theory-ver-proof-row-item"><strong>Как проверить самому:</strong> ${formatMathSubscripts(escapeHtml(ch.howToVerify || ''))} ${codeLinksHtml}</div>
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+
         const logItems = log.map(entry => `
           <article class="theory-card theory-ver-log-card">
             <div class="theory-eq-head">
               <div class="theory-card-header">Версия ${escapeHtml(entry.version)} · ${escapeHtml(entry.date)}</div>
               <span class="theory-status-chip is-model">${escapeHtml(entry.tag || 'Обновление')}</span>
             </div>
-            <ul class="theory-ver-list">${renderList(entry.items)}</ul>
+            <ul class="theory-ver-list">${renderList(entry.items, true)}</ul>
           </article>`).join('');
 
         contentEl.innerHTML = `
-          <div class="theory-section-lead">
-            <div class="theory-lead-text">
-              <h2 class="theory-lead-title">Верификация, открытый код и границы компетенций</h2>
-              <p class="theory-lead-desc">${escapeHtml(ver.summary || '')}</p>
+          <div class="theory-ver-runner">
+            <div class="theory-ver-runner-head">
+              <div class="theory-lead-text">
+                <h2 class="theory-lead-title">Самопроверка расчётной модели</h2>
+                <p class="theory-lead-desc">${escapeHtml(ver.summary || '')}</p>
+              </div>
+              <div class="theory-ver-runner-actions">
+                <button type="button" id="btnRunBrowserChecks" class="theory-run-btn">${run ? '↻ Запустить ещё раз' : '▶ Запустить проверку'}</button>
+                <span class="theory-status-chip is-pending">v${escapeHtml(meta.version || '6.1.7')}</span>
+                ${meta.repoUrl ? `<a class="theory-repo-link" href="${escapeHtml(meta.repoUrl)}" target="_blank" rel="noopener noreferrer">Код на GitHub (MIT) ↗</a>` : ''}
+              </div>
             </div>
-            <div class="theory-legend" aria-label="Статус версии">
-              <span class="theory-status-chip is-confirmed">v${escapeHtml(meta.version || '6.1.0')}</span>
-              ${meta.repoUrl ? `<a class="theory-repo-link" href="${escapeHtml(meta.repoUrl)}" target="_blank" rel="noopener noreferrer">Открытый код (GitHub) ↗</a>` : ''}
+            <div class="theory-ver-status-bar is-${statusTone}" role="status" aria-live="polite">
+              <span>${escapeHtml(statusText)}</span>
+              ${showJumpBtn ? '<button type="button" id="btnJumpToProofTable" class="theory-ver-jump-btn">К протоколу ↓</button>' : ''}
             </div>
           </div>
 
-          ${metricsHtml}
-
           <section class="theory-source-group" aria-labelledby="theoryCompHead">
-            <h3 class="theory-block-title" id="theoryCompHead">1. Разграничение компетенций (подход МАГАТЭ)</h3>
+            <h3 class="theory-block-title" id="theoryCompHead">1. Границы применимости (подход МАГАТЭ)</h3>
             <div class="theory-comp-grid">
               <article class="theory-card theory-comp-card is-sim">
-                <div class="theory-card-header">${escapeHtml(comp.simulatorTitle || 'Достижимо в веб-симуляторе базовых принципов')}</div>
+                <div class="theory-card-header">${escapeHtml(comp.simulatorTitle || 'Что показывает учебная модель')}</div>
                 <ul class="theory-ver-list">${renderList(comp.simulatorItems)}</ul>
               </article>
               <article class="theory-card theory-comp-card is-lab">
-                <div class="theory-card-header">${escapeHtml(comp.labTitle || 'Требует реальной лаборатории / расчётных кодов')}</div>
+                <div class="theory-card-header">${escapeHtml(comp.labTitle || 'Чего модель не заменяет')}</div>
                 <ul class="theory-ver-list">${renderList(comp.labItems)}</ul>
               </article>
             </div>
           </section>
 
           <section class="theory-source-group" aria-labelledby="theoryChecksHead">
-            <h3 class="theory-block-title" id="theoryChecksHead">2. Автотесты физики и методический ориентир V1000CT-1</h3>
-            <p class="theory-ver-cmd">Воспроизведение в терминале: <code>${escapeHtml(ver.command || 'node tests/verify_physics.mjs')}</code></p>
+            <div class="theory-ver-table-head">
+              <h3 class="theory-block-title" id="theoryChecksHead">2. Протокол проверок расчётной модели</h3>
+              <div class="theory-legend" aria-label="Обозначения статусов">
+                <button type="button" id="btnToggleAllProofs" class="theory-ver-toggle-all">${allExpanded ? 'Свернуть ход расчёта' : 'Раскрыть ход расчёта'}</button>
+                <span class="theory-legend-label">Обозначения:</span>
+                <span class="theory-status-chip is-pending">Ожидает запуска</span>
+                <span class="theory-status-chip is-confirmed">Пройдено</span>
+                <span class="theory-status-chip is-model">Ориентир ◇ — без табличной сверки</span>
+              </div>
+            </div>
+            <p class="theory-ver-helper">Нажмите на любую проверку в таблице, чтобы увидеть входные данные, живые числа расчёта и способ самостоятельной проверки.</p>
             <div class="theory-table-card">
               <table class="theory-params-table theory-ver-table">
                 <thead>
                   <tr>
                     <th class="theory-col-sym">Проверка</th>
-                    <th class="theory-col-val">Результат</th>
-                    <th class="theory-col-desc">Критерий и примечание</th>
+                    <th class="theory-col-val">Измерено</th>
+                    <th class="theory-col-desc">Критерий</th>
+                    <th class="theory-ver-col-status">Статус</th>
                   </tr>
                 </thead>
                 <tbody>${checksRows}</tbody>
@@ -1060,14 +1570,80 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
             </div>
           </section>
 
-          <section class="theory-source-group" aria-labelledby="theoryChangelogHead">
-            <h3 class="theory-block-title" id="theoryChangelogHead">3. Журнал изменений</h3>
-            <div class="theory-eq-list">${logItems}</div>
-          </section>
+          <details class="theory-ver-details">
+            <summary>3. Независимый запуск в терминале (14 тестов) и журнал версий</summary>
+            <div class="theory-ver-details-body">
+              <p class="theory-ver-cmd">Полный пакет в терминале разбивает балансы и регрессионные сценарии на 14 отдельных проверок (<code>tests/verify_physics.mjs</code>).</p>
+              <ol class="theory-ver-steps">
+                <li>Установите Node.js (LTS) и скачайте репозиторий: <code>git clone ${escapeHtml(repoBase)}.git</code></li>
+                <li>Перейдите в папку проекта: <code>cd vver-1200-simulator</code></li>
+                <li>Запустите полный набор из 14 проверок: <code>${escapeHtml(ver.command || 'node tests/verify_physics.mjs')}</code></li>
+              </ol>
+              <div class="theory-eq-list">${logItems}</div>
+            </div>
+          </details>
         `;
+        const runBtn = document.getElementById('btnRunBrowserChecks');
+        if (runBtn) {
+          runBtn.addEventListener('click', () => {
+            lastBrowserVerification = runBrowserVerificationChecks();
+            renderTheorySection('verification');
+            if (typeof sound !== 'undefined' && sound && typeof sound.click === 'function') sound.click(660);
+          });
+        }
+        const jumpBtn = document.getElementById('btnJumpToProofTable');
+        if (jumpBtn) {
+          jumpBtn.addEventListener('click', () => {
+            const target = document.getElementById('theoryChecksHead');
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }
+        const syncToggleAllLabel = () => {
+          const toggleAllBtn = document.getElementById('btnToggleAllProofs');
+          if (!toggleAllBtn) return;
+          const everyOpen = checks.length > 0 && checks.every(ch => expandedVerificationIds.has(ch.id));
+          toggleAllBtn.textContent = everyOpen ? 'Свернуть ход расчёта' : 'Раскрыть ход расчёта';
+        };
+        contentEl.querySelectorAll('.theory-ver-expand-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-toggle-proof');
+            if (!id) return;
+            const willOpen = !expandedVerificationIds.has(id);
+            if (willOpen) expandedVerificationIds.add(id);
+            else expandedVerificationIds.delete(id);
+            btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            const caret = btn.querySelector('.theory-ver-caret');
+            if (caret) caret.textContent = willOpen ? '▾' : '▸';
+            const mainRow = btn.closest('.theory-ver-main-row');
+            if (mainRow) mainRow.classList.toggle('is-open', willOpen);
+            const proofRow = document.getElementById(`proof-${id}`);
+            if (proofRow) proofRow.hidden = !willOpen;
+            syncToggleAllLabel();
+          });
+        });
+        const toggleAllBtn = document.getElementById('btnToggleAllProofs');
+        if (toggleAllBtn) {
+          toggleAllBtn.addEventListener('click', () => {
+            const shouldOpen = !(checks.length > 0 && checks.every(ch => expandedVerificationIds.has(ch.id)));
+            checks.forEach(ch => {
+              if (shouldOpen) expandedVerificationIds.add(ch.id);
+              else expandedVerificationIds.delete(ch.id);
+              const proofRow = document.getElementById(`proof-${ch.id}`);
+              if (proofRow) proofRow.hidden = !shouldOpen;
+              const btn = contentEl.querySelector(`.theory-ver-expand-btn[data-toggle-proof="${ch.id}"]`);
+              if (btn) {
+                btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+                const caret = btn.querySelector('.theory-ver-caret');
+                if (caret) caret.textContent = shouldOpen ? '▾' : '▸';
+                const mainRow = btn.closest('.theory-ver-main-row');
+                if (mainRow) mainRow.classList.toggle('is-open', shouldOpen);
+              }
+            });
+            syncToggleAllLabel();
+          });
+        }
         if (theoryDrawerEl) theoryDrawerEl.scrollTop = 0;
         contentEl.scrollTop = 0;
-        renderMathInTheory();
         return;
       }
 
@@ -1082,6 +1658,7 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
               <p class="theory-lead-desc">Библиографические записи оформлены по ГОСТ Р 7.0.5-2008. При расхождении параметров В-491 приоритет имеет учебник НИЯУ МИФИ [КН].</p>
             </div>
             <div class="theory-legend" aria-label="Условные обозначения статусов">
+              <span class="theory-legend-label">Обозначения:</span>
               <span class="theory-status-chip is-confirmed">✔ подтверждено источником</span>
               <span class="theory-status-chip is-gap">⚠ неполные выходные данные / расхождение</span>
             </div>
@@ -1120,7 +1697,9 @@ window.THERMAL_COLOR_SCALE = THERMAL_COLOR_SCALE;
             <p class="theory-lead-desc">${escapeHtml(section.summary)}</p>
           </div>
           <div class="theory-legend" aria-label="Обозначение достоверности">
+            <span class="theory-legend-label">Обозначения:</span>
             <span class="theory-status-chip is-confirmed">✔ базис / В-491</span>
+            <span class="theory-status-chip is-mixed">✔+◇ источник + модель</span>
             <span class="theory-status-chip is-model">◇ оценка модели</span>
             <span class="theory-status-chip is-gap">⚠ нет в источниках</span>
           </div>

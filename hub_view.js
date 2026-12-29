@@ -429,6 +429,7 @@
     '#theory/poisoning': 'Теория и источники — Отравление Xe',
     '#theory/thermohydraulics': 'Теория и источники — Теплогидравлика',
     '#theory/safety': 'Теория и источники — Аварии и защиты',
+    '#theory/verification': 'Теория и источники — Верификация',
     '#theory/sources': 'Теория и источники — Источники'
   };
 
@@ -1387,7 +1388,7 @@
       ![
         '#systems', '#controls', '#core', '#model3d', '#3d', '#reactor',
         '#theory', '#theory/kinetics', '#theory/feedbacks', '#theory/poisoning',
-        '#theory/thermohydraulics', '#theory/safety', '#theory/sources'
+        '#theory/thermohydraulics', '#theory/safety', '#theory/verification', '#theory/sources'
       ].includes(initLower)
     ) {
       showNotFound(initRawHash);

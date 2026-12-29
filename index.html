@@ -12,15 +12,15 @@
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
-  <script src="theory_data.js?v=6.1.5"></script>
-  <script src="physics_engine.js?v=6.1.5"></script>
+  <script src="theory_data.js?v=6.1.7"></script>
+  <script src="physics_engine.js?v=6.1.6"></script>
   <script src="view_3d.js?v=6.1.5"></script>
   <script src="views_2d.js?v=6.1.0"></script>
   <script src="core_cartogram.js?v=6.1.0"></script>
   <script src="vendor/three/three.min.js"></script>
   <script src="vendor/three/GLTFLoader.js"></script>
   <script src="vendor/three/DRACOLoader.js"></script>
-    <link rel="stylesheet" href="style.css?v=6.1.4">
+    <link rel="stylesheet" href="style.css?v=6.1.7">
     <link rel="stylesheet" href="svbu_hmi.css?v=6.1.4">
     <link rel="stylesheet" href="containment_view.css">
     <link rel="stylesheet" href="hub_view.css?v=6.1.4">
@@ -102,8 +102,8 @@
               </ul>
             </li>
             <li class="hub-top-item">
-              <button type="button" class="hub-top-trigger" data-hub-theory="sources">
-                Источники
+              <button type="button" class="hub-top-trigger" data-hub-theory="kinetics">
+                Теория и источники
               </button>
             </li>
           </ul>
@@ -401,6 +401,7 @@
               <option value="sg">ПГВ-1000МКП</option>
               <option value="rcp">ГЦНА-1391</option>
               <option value="pzr">КД (79 м³)</option>
+              <option value="bubbler">Барботер (30 м³)</option>
             </select>
             <button class="three-cam-btn active" id="btnThreeAutoRotate" type="button">Автовращение</button>
             <button class="three-cam-btn active" id="btnThreeLabels" type="button" aria-pressed="true" title="Скрыть или показать выносные подписи узлов и карточку описания для чистого осмотра 3D-модели">Подписи</button>
@@ -483,7 +484,7 @@
                   <path d="M8 7.2v3.6"/>
                   <circle cx="8" cy="4.9" r="0.65" fill="currentColor" stroke="none"/>
                 </svg>
-                <span>Учебная модель</span>
+                <span>Учебная модель ▾</span>
               </button>
               <div id="theoryStatusPopover" class="theory-status-popover" popover="auto" role="region" aria-label="Статус учебной модели">
                 <div class="theory-status-pop-head">
@@ -503,7 +504,6 @@
               </div>
               <button type="button" id="btnTheoryFeedback" class="theory-feedback-btn" data-hub-feedback
                 title="Сообщить об опечатке, ошибке в формуле, цифрах или источнике">Нашли ошибку?</button>
-              <button type="button" id="btnCloseTheory" class="theory-close-btn" title="Закрыть и вернуться к предыдущему экрану" aria-label="Закрыть">✕ Закрыть</button>
             </div>
           </div>
 
@@ -533,10 +533,10 @@
     </main>
   </div>
 
-  <script src="main.js?v=6.1.4"></script>
+  <script src="main.js?v=6.1.7"></script>
   <script src="containment_view.js?v=6.1.5"></script>
   <script src="svbu_mimics.js?v=6.1.0"></script>
-  <script src="svbu_hmi.js?v=6.1.4"></script>
+  <script src="svbu_hmi.js?v=6.1.7"></script>
   <script src="stories_view.js?v=6.1.5"></script>
   <script src="intro_basics.js?v=6.1.0"></script>
   <script src="intro_rooms.js?v=6.1.0"></script>
@@ -547,7 +547,7 @@
   <script src="universities_view.js"></script>
   <script src="starter_ch1.js"></script>
   <script src="learning_view.js"></script>
-  <script src="hub_view.js?v=6.1.2"></script>
+  <script src="hub_view.js?v=6.1.7"></script>
   <script src="reactor_passport.js"></script>
 </body>
 
